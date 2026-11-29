@@ -187,6 +187,7 @@ pub(crate) trait Systemd1Manager {
 
     fn set_environment(&self, assignments: &[&str]) -> fdo::Result<()>;
     fn unset_environment(&self, names: &[&str]) -> fdo::Result<()>;
+    fn unset_and_set_environment(&self, names: &[&str], assignments: &[&str]) -> fdo::Result<()>;
 }
 
 static SYSTEM_MANAGER: OnceCell<Systemd1ManagerProxy> = OnceCell::const_new();

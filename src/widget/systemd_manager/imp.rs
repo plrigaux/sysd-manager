@@ -5,11 +5,12 @@ use crate::{
         palette::{green, red},
         ztool::{get_array_str, value_to},
     },
-    widget::close_window_shortcut,
+    widget::{close_window_shortcut, creator::CreateUnitErr},
 };
 use adw::{prelude::*, subclass::window::AdwWindowImpl};
 use base::enums::UnitDBusLevel;
 use gettextrs::pgettext;
+use glib::GString;
 use gtk::{
     glib::{self},
     subclass::{
@@ -17,9 +18,10 @@ use gtk::{
         widget::{CompositeTemplateClass, CompositeTemplateInitializingExt, WidgetImpl},
     },
 };
+use regex::Regex;
 use std::{
-    cell::{Cell, RefCell},
-    collections::HashMap,
+    cell::{Cell, OnceCell, RefCell},
+    collections::{BTreeMap, HashMap},
     path::PathBuf,
 };
 use systemd::data::UnitInfo;
@@ -39,9 +41,12 @@ const LOG_TARGETS: &[&str; 6] = &[
     "null",
 ];
 
+const ENVIRONMENT: &str = "Environment";
 const LOGTARGET: &str = "LogTarget";
 const LOGLEVEL: &str = "LogLevel";
 const WINDOW_SIZE: &str = "systemd-manager-window-size";
+const ENV_VAR_RX: &str = r"^([a-zA-Z_][a-zA-Z0-9_]*)=(.*)";
+
 #[derive(Default, gtk::CompositeTemplate)]
 #[template(resource = "/io/github/plrigaux/sysd-manager/systemd_manager.ui")]
 pub struct SystemdManagerDialogImp {
@@ -61,11 +66,15 @@ pub struct SystemdManagerDialogImp {
     reset_button: TemplateChild<gtk::Button>,
     #[template_child]
     apply_button: TemplateChild<gtk::Button>,
+    #[template_child]
+    environment_var_group: TemplateChild<adw::PreferencesGroup>,
 
     properties: RefCell<HashMap<String, zbus::OwnedVariant>>,
     level: Cell<UnitDBusLevel>,
+    env_regex: OnceCell<Regex>,
 }
 
+#[gtk::template_callbacks]
 impl SystemdManagerDialogImp {
     fn set_config_label(&self, label: &str, row: i32) {
         let label = gtk::Label::builder()
@@ -126,12 +135,14 @@ impl SystemdManagerDialogImp {
         }
 
         row += 1;
+        //Detail section title
         let param_label = pgettext("manager", "Features");
         self.set_config_label(&param_label, row);
 
         self.set_config_value(&color_features, row);
 
         row += 1;
+        //Detail section title
         let param_label = pgettext("manager", "Log Level");
         self.set_config_label(&param_label, row);
 
@@ -139,6 +150,7 @@ impl SystemdManagerDialogImp {
         self.set_config_value(log_level, row);
 
         row += 1;
+        //Detail section title
         let param_label = pgettext("manager", "Log Target");
         self.set_config_label(&param_label, row);
 
@@ -146,14 +158,16 @@ impl SystemdManagerDialogImp {
         self.set_config_value(log_level, row);
 
         row += 1;
+        //Detail section title
         let param_label = pgettext("manager", "Environment Variables");
         self.set_config_label(&param_label, row);
 
-        let env_vars = get_vars(&map, "Environment");
+        let env_vars = get_vars(&map, ENVIRONMENT);
         let env_vars = str_array_to_string(&env_vars);
         self.set_config_value(&env_vars, row);
 
         row += 1;
+        //Detail section title
         let param_label = pgettext("manager", "Unit Paths");
         self.set_config_label(&param_label, row);
 
@@ -249,12 +263,121 @@ impl SystemdManagerDialogImp {
             warn!("Log Target not found for value {:?}", log_target);
             self.log_target_combo_row.set_sensitive(false);
         }
+
+        while let Some(child) = self.environment_var_group.row(0) {
+            self.environment_var_group.remove(&child);
+        }
+
+        let mut environments = get_vars(&map, ENVIRONMENT);
+        environments.sort();
+        if environments.is_empty() {
+            self.new_environment_variable_entry("");
+        } else {
+            for env in environments {
+                self.new_environment_variable_entry(env);
+            }
+        }
+    }
+
+    fn new_environment_variable_entry(&self, env: &str) {
+        let remove_entry_button = gtk::Button::builder()
+            .icon_name("edit-delete-symbolic")
+            .css_classes(["flat", "circular"])
+            .valign(gtk::Align::Center)
+            .halign(gtk::Align::Center)
+            .build();
+
+        let this = self.downgrade();
+        remove_entry_button.connect_clicked(move |b| {
+            let this = upgrade!(this);
+
+            let mut parent_widget = b.clone().upcast::<gtk::Widget>();
+            while let Some(parent) = parent_widget.parent() {
+                if "AdwEntryRow" == parent.type_().name() {
+                    if let Some(s) = parent.next_sibling() {
+                        s.grab_focus();
+                    } else if let Some(ps) = parent.prev_sibling() {
+                        ps.grab_focus();
+                    }
+                    this.environment_var_group.remove(&parent);
+                    break;
+                }
+                parent_widget = parent;
+            }
+        });
+
+        let entry = adw::EntryRow::builder()
+            .title(Self::entry_title_env_var())
+            .text(env)
+            .build();
+
+        entry.add_suffix(&remove_entry_button);
+
+        let event_focus = gtk::EventControllerFocus::new();
+        let this = self.downgrade();
+        event_focus.connect_leave(move |event| {
+            if let Some(entry) = event.widget().and_downcast_ref::<adw::EntryRow>() {
+                let this = upgrade!(this);
+                this.validate_environmental_variable(entry);
+            }
+        });
+        entry.add_controller(event_focus);
+        let this = self.downgrade();
+        entry.connect_changed(move |entry| {
+            let this = upgrade!(this);
+            this.validate_environmental_variable(entry);
+        });
+        self.environment_var_group.add(&entry);
+    }
+
+    fn entry_title_env_var() -> String {
+        //Systemd Manager Entry title
+        pgettext("manager", "Environment variable")
+    }
+
+    #[template_callback]
+    fn add_new_environment_variable_clicked(&self, _button: gtk::Button) {
+        self.new_environment_variable_entry("");
     }
 
     fn get_param_value(&self, key: &str) -> String {
         let map = self.properties.borrow();
         let s_value = get_var(&map, key);
         s_value.to_owned()
+    }
+
+    fn env_get_regex(&self) -> &Regex {
+        self.env_regex
+            .get_or_init(|| Regex::new(ENV_VAR_RX).expect("Valid Regex"))
+    }
+
+    fn validate_environmental_variable(&self, entry: &adw::EntryRow) {
+        let text = entry.text();
+        let text = text.trim();
+
+        let rg = self.env_get_regex();
+        let name_err = if let Some(_capture) = rg.captures(text) {
+            CreateUnitErr::NoErr
+        } else {
+            CreateUnitErr::Malformed
+        };
+
+        CreateUnitErr::apply_validation_result(entry, &name_err, &Self::entry_title_env_var());
+    }
+
+    fn find_and_fill_data(&self) {
+        let systemd_manager_window = self.downgrade();
+        glib::spawn_future_local(async move {
+            let systemd_manager_window = upgrade!(systemd_manager_window);
+            match systemd::fetch_systemd_manager_properties(systemd_manager_window.level.get()) {
+                Ok(map) => {
+                    systemd_manager_window.properties.replace(map);
+                    systemd_manager_window.fill_data();
+                    systemd_manager_window.set_controls_values();
+                }
+                Err(e) => error!("Fail to retreive Systemd Manager Properties: {e:?}"),
+            }
+        });
     }
 }
 
@@ -299,6 +422,7 @@ impl ObjectSubclass for SystemdManagerDialogImp {
     fn class_init(klass: &mut Self::Class) {
         // The layout manager determines how child widgets are laid out.
         klass.bind_template();
+        klass.bind_template_callbacks();
     }
 
     fn instance_init(obj: &glib::subclass::InitializingObject<Self>) {
@@ -315,19 +439,7 @@ impl ObjectImpl for SystemdManagerDialogImp {
 
         self.obj().connect_show(|systemd_manager_window| {
             info!("Show Systemd Manager Dialog");
-            let systemd_manager_window = systemd_manager_window.clone();
-            glib::spawn_future_local(async move {
-                match systemd::fetch_systemd_manager_properties(
-                    systemd_manager_window.imp().level.get(),
-                ) {
-                    Ok(map) => {
-                        systemd_manager_window.imp().properties.replace(map);
-                        systemd_manager_window.imp().fill_data();
-                        systemd_manager_window.imp().set_controls_values();
-                    }
-                    Err(e) => error!("Fail to retreive Systemd Manager Properties: {e:?}"),
-                }
-            });
+            systemd_manager_window.imp().find_and_fill_data();
         });
 
         let dialog_weak_ref = self.downgrade();
@@ -388,7 +500,7 @@ impl ObjectImpl for SystemdManagerDialogImp {
                     && let Some(log_level) = selected_log_level
                 {
                     if let Err(err) =
-                        systemd::set_manager_log_level_block(this.level.get(), log_level)
+                        systemd::manager_set_log_level_block(this.level.get(), log_level)
                     {
                         error!(
                             "Setting log_level {} on manager {} Failed! {:?}",
@@ -416,7 +528,7 @@ impl ObjectImpl for SystemdManagerDialogImp {
                     && let Some(log_target) = selected_log_target
                 {
                     if let Err(err) =
-                        systemd::set_manager_log_target_block(this.level.get(), log_target)
+                        systemd::manager_set_log_target_block(this.level.get(), log_target)
                     {
                         error!(
                             "Setting log_target {} on manager {} Failed! {:?}",
@@ -432,8 +544,80 @@ impl ObjectImpl for SystemdManagerDialogImp {
                     }
                 }
             }
-            this.set_controls_values();
-            this.fill_data();
+
+            {
+                let map = this.properties.borrow();
+                let rx = this.env_get_regex();
+                let mut current_environments: BTreeMap<String, String> =
+                    get_vars(&map, ENVIRONMENT)
+                        .into_iter()
+                        .filter_map(|env_var| {
+                            rx.captures(env_var)
+                                .map(|c| (c[1].to_owned(), c[2].to_owned()))
+                        })
+                        .collect();
+
+                let mut index = 0;
+                let mut assignements = Vec::new();
+                while let Some(entry) = this.environment_var_group.row(index) {
+                    index += 1;
+                    let Some(entry_row) = entry.downcast_ref::<adw::EntryRow>() else {
+                        warn!("bad downcast");
+                        continue;
+                    };
+
+                    let mut text = entry_row.text();
+                    let textt = text.trim();
+                    if textt.len() != text.len() {
+                        text = textt.into();
+                    }
+
+                    if text.is_empty() {
+                        //Do nothing
+                    } else if let Some(c) = rx.captures(&text) {
+                        let key = &c[1];
+                        let value = &c[2];
+
+                        if let Some(current_value) = current_environments.remove(key) {
+                            if current_value != value {
+                                assignements.push(text);
+                            }
+                        } else {
+                            assignements.push(text);
+                        }
+                    } else {
+                        warn!("user environment malformed {:?}", text);
+                    }
+                }
+
+                let result = if !current_environments.is_empty() && !assignements.is_empty() {
+                    let assignements: Vec<&str> =
+                        assignements.iter().map(GString::as_str).collect();
+                    let names: Vec<&str> =
+                        current_environments.keys().map(String::as_str).collect();
+                    systemd::manager_unset_and_set_environment_block(
+                        this.level.get(),
+                        &names,
+                        &assignements,
+                    )
+                } else if !current_environments.is_empty() {
+                    let names: Vec<&str> =
+                        current_environments.keys().map(String::as_str).collect();
+                    systemd::manager_unset_environment_block(this.level.get(), &names)
+                } else if !assignements.is_empty() {
+                    let assignements: Vec<&str> =
+                        assignements.iter().map(GString::as_str).collect();
+                    systemd::manager_set_environment_block(this.level.get(), &assignements)
+                } else {
+                    Ok(())
+                };
+
+                if let Err(err) = result {
+                    warn!("Environment variable Error {:?}", err);
+                }
+            }
+
+            this.find_and_fill_data();
         });
     }
 }
@@ -598,3 +782,23 @@ impl WindowImpl for SystemdManagerDialogImp {
     }
 }
 impl AdwWindowImpl for SystemdManagerDialogImp {}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn test_env_var_validation() {
+        assert_env_var_rx("a=b", "a", "b");
+        assert_env_var_rx("_=bsdfasd asdfasdf", "_", "bsdfasd asdfasdf");
+    }
+
+    fn assert_env_var_rx(param: &str, key: &str, value: &str) {
+        let rx = Regex::new(ENV_VAR_RX).expect("Valid Regex");
+        let c = rx.captures(param);
+        assert!(c.is_some());
+        let c = c.unwrap();
+        assert_eq!(&c[1], key);
+        assert_eq!(&c[2], value);
+    }
+}

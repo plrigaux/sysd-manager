@@ -14,14 +14,14 @@ use tokio::{
 use tracing::{debug, info, warn};
 use zbus::{OwnedObjectPath, fdo, proxy};
 
-static HEART_BEAT_HANDLE: OnceLock<JoinHandle<Result<(), SystemdErrors>>> = OnceLock::new();
+static HEART_BEAT_HANDLER: OnceLock<JoinHandle<Result<(), SystemdErrors>>> = OnceLock::new();
 
 #[proxy(
     interface = "io.github.plrigaux.SysDManager",
     default_service = "io.github.plrigaux.SysDManager",
     default_path = "/io/github/plrigaux/SysDManager"
 )]
-pub trait SysDManagerComLink {
+pub trait SysDManagerProxyCom {
     fn start_unit(&self, unit_name: &str, mode: &str) -> fdo::Result<OwnedObjectPath>;
     fn stop_unit(&self, unit_name: &str, mode: &str) -> fdo::Result<OwnedObjectPath>;
     fn restart_unit(&self, unit_name: &str, mode: &str) -> fdo::Result<OwnedObjectPath>;
@@ -50,7 +50,7 @@ pub trait SysDManagerComLink {
         flags: u64,
     ) -> fdo::Result<DisEnAbleUnitFilesResponse>;
 
-    fn disable_unit_files_with_flags(
+    fn disable_unit_files_with_flags_and_install_info(
         &mut self,
         files: &[&str],
         flags: u64,
@@ -65,9 +65,12 @@ pub trait SysDManagerComLink {
 
     fn set_log_level(&self, log_level: &str) -> fdo::Result<()>;
     fn set_log_target(&self, log_target: &str) -> fdo::Result<()>;
+    fn set_environment(&self, assignments: &[&str]) -> fdo::Result<()>;
+    fn unset_environment(&self, names: &[&str]) -> fdo::Result<()>;
+    fn unset_and_set_environment(&self, names: &[&str], assignments: &[&str]) -> fdo::Result<()>;
 }
 
-pub(crate) async fn get_proxy_async<'a>() -> Result<SysDManagerComLinkProxy<'a>, SystemdErrors> {
+pub(crate) async fn get_proxy_async<'a>() -> Result<SysDManagerProxyComProxy<'a>, SystemdErrors> {
     let destination = super::RUN_CONTEXT
         .get()
         .expect("Supposed to be init")
@@ -75,7 +78,7 @@ pub(crate) async fn get_proxy_async<'a>() -> Result<SysDManagerComLinkProxy<'a>,
     let connection = get_connection(UnitDBusLevel::System).await?;
 
     info!("BusName Destination {}", destination);
-    let proxy = SysDManagerComLinkProxy::builder(&connection)
+    let proxy = SysDManagerProxyComProxy::builder(&connection)
         //.path(path)?
         .destination(destination)
         .build()
@@ -136,14 +139,14 @@ pub async fn lazy_start_proxy_async() -> Result<(), SystemdErrors> {
 }
 
 pub(crate) fn start_heart_beat() {
-    if let Some(join_handle) = HEART_BEAT_HANDLE.get()
+    if let Some(join_handle) = HEART_BEAT_HANDLER.get()
         && !join_handle.is_finished()
     {
         warn!("There is already an heart beat thread running");
     } else {
         info!("Starting Heart Beat");
         let handle = tokio::spawn(send_heart_beat());
-        HEART_BEAT_HANDLE.set(handle);
+        HEART_BEAT_HANDLER.set(handle);
     }
 }
 
@@ -230,44 +233,9 @@ pub async fn create_file(file_path: &str, content: &str) -> Result<u64, SystemdE
         .map_err(|e| e.into())
 }
 
-pub async fn revert_unit_files(
-    unit_names: &[&str],
-) -> Result<Vec<DisEnAbleUnitFiles>, SystemdErrors> {
-    info!("By Proxy Revert unit File");
-    let proxy = get_proxy_async().await?;
-    proxy
-        .revert_unit_files(unit_names)
-        .await
-        .map_err(|e| e.into())
-}
-
-pub async fn enable_unit_files_with_flags(
-    unit_files: &[&str],
-    flags: u64,
-) -> Result<DisEnAbleUnitFilesResponse, SystemdErrors> {
-    info!("By Proxy Enable unit file {:?} {}", unit_files, flags);
-    let mut proxy: SysDManagerComLinkProxy<'_> = get_proxy_async().await?;
-    proxy
-        .enable_unit_files_with_flags(unit_files, flags)
-        .await
-        .map_err(|err| err.into())
-}
-
-pub async fn disable_unit_files_with_flags(
-    unit_files: &[&str],
-    flags: u64,
-) -> Result<DisEnAbleUnitFilesResponse, SystemdErrors> {
-    info!("By Proxy Enable Unit File {:?} {}", unit_files, flags);
-    let mut proxy: SysDManagerComLinkProxy<'_> = get_proxy_async().await?;
-    proxy
-        .disable_unit_files_with_flags(unit_files, flags)
-        .await
-        .map_err(|err| err.into())
-}
-
 pub async fn reset_failed_unit(unit_name: &str) -> Result<(), SystemdErrors> {
     info!("By Proxy Reset Failed Unit {:?}", unit_name);
-    let proxy: SysDManagerComLinkProxy<'_> = get_proxy_async().await?;
+    let proxy: SysDManagerProxyComProxy<'_> = get_proxy_async().await?;
     proxy
         .reset_failed_unit(unit_name)
         .await
@@ -276,24 +244,6 @@ pub async fn reset_failed_unit(unit_name: &str) -> Result<(), SystemdErrors> {
 
 pub async fn reset_failed() -> Result<(), SystemdErrors> {
     info!("By Proxy Reset Failed");
-    let proxy: SysDManagerComLinkProxy<'_> = get_proxy_async().await?;
+    let proxy: SysDManagerProxyComProxy<'_> = get_proxy_async().await?;
     proxy.reset_failed().await.map_err(|err| err.into())
-}
-
-pub async fn set_log_level(log_level: &str) -> Result<(), SystemdErrors> {
-    info!("By Proxy set log level {:?}", log_level);
-    get_proxy_async()
-        .await?
-        .set_log_level(log_level)
-        .await
-        .map_err(|err| err.into())
-}
-
-pub async fn set_log_target(log_target: &str) -> Result<(), SystemdErrors> {
-    info!("By Proxy set log target {:?}", log_target);
-    get_proxy_async()
-        .await?
-        .set_log_target(log_target)
-        .await
-        .map_err(|err| err.into())
 }

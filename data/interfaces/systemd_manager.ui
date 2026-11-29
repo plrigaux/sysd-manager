@@ -68,6 +68,7 @@
                             <child>
                               <object class="GtkBox">
                                 <property name="orientation">vertical</property>
+                                <property name="spacing">5</property>
                                 <child>
                                   <object class="AdwPreferencesGroup">
                                     <child>
@@ -80,6 +81,31 @@
                                         <property name="title">Log Target</property>
                                       </object>
                                     </child>
+                                  </object>
+                                </child>
+                                <child>
+                                  <object class="AdwPreferencesGroup" id="environment_var_group">
+                                    <property name="header-suffix">
+                                      <object class="GtkBox">
+                                        <child>
+                                          <object class="GtkButton">
+                                            <property name="css-classes">flat
+circular</property>
+                                            <property name="icon-name">list-add-symbolic</property>
+                                            <signal name="clicked" handler="add_new_environment_variable_clicked" swapped="True"/>
+                                          </object>
+                                        </child>
+                                        <child>
+                                          <object class="GtkLinkButton">
+                                            <property name="css-classes">circular
+flat</property>
+                                            <property name="icon-name">dialog-information-symbolic</property>
+                                            <property name="uri">https://www.freedesktop.org/software/systemd/man/latest/systemd.exec.html#Environment</property>
+                                          </object>
+                                        </child>
+                                      </object>
+                                    </property>
+                                    <property name="title">Environment Variables</property>
                                   </object>
                                 </child>
                                 <child>

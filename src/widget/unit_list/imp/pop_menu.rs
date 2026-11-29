@@ -1,10 +1,9 @@
-use tracing::{debug, warn};
-
 use crate::{
     gtk::subclass::prelude::*,
     widget::{unit_control_panel::UnitControlPanel, unit_list::UnitListPanel},
 };
 use gtk::prelude::*;
+use tracing::{debug, warn};
 
 glib::wrapper! {
     pub struct UnitPopMenu(ObjectSubclass<imp::UnitPopMenuImp>)

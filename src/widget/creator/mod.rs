@@ -269,7 +269,7 @@ impl CreateUnitErr {
         }
     }
 
-    fn apply_validation_result(
+    pub(crate) fn apply_validation_result(
         entry: &(impl IsA<adw::PreferencesRow> + gtk::prelude::WidgetExt),
         name_err: &CreateUnitErr,
         prefix: &str,

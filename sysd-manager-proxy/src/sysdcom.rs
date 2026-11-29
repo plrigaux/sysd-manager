@@ -38,4 +38,8 @@ pub trait SysDManagerComLink {
 
     #[zbus(property)]
     fn set_log_target(&self, log_target: &str) -> fdo::Result<()>;
+
+    fn set_environment(&self, assignments: &[&str]) -> fdo::Result<()>;
+    fn unset_environment(&self, names: &[&str]) -> fdo::Result<()>;
+    fn unset_and_set_environment(&self, names: &[&str], assignments: &[&str]) -> fdo::Result<()>;
 }

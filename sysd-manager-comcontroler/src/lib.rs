@@ -61,7 +61,7 @@ use zbus::OwnedVariant;
 pub use sysdbus::shut_down_sysd_proxy;
 
 #[cfg(not(any(feature = "flatpak", feature = "appimage")))]
-use crate::sysdbus::to_proxy::{self, SysDManagerComLinkProxy};
+use crate::sysdbus::to_proxy::{self, SysDManagerProxyComProxy};
 
 #[cfg(not(any(feature = "flatpak", feature = "appimage")))]
 use base::consts::PROXY_SERVICE;
@@ -429,7 +429,7 @@ impl ReStartStop {
     #[cfg(not(any(feature = "flatpak", feature = "appimage")))]
     async fn action<'a>(
         &self,
-        proxy: &SysDManagerComLinkProxy<'a>,
+        proxy: &SysDManagerProxyComProxy<'a>,
         unit_name: &str,
         mode: StartStopMode,
     ) -> Result<String, SystemdErrors> {
@@ -620,45 +620,53 @@ pub async fn disenable_unit_file(
     }
 }
 
+#[macro_export]
+macro_rules! manager_async_caller {
+    ($func: ident, $level: expr, $switcher: ident, $($params : expr),*) => {{
+        #[cfg(not(any(feature = "flatpak", feature = "appimage")))]
+        {
+            let result = match $level {
+                UnitDBusLevel::System | UnitDBusLevel::Both => {
+                    if proxy_switcher::PROXY_SWITCHER.$switcher() {
+                        info!("By Proxy Calling {}", stringify!($func));
+                        to_proxy::get_proxy_async().await?.$func($($params),*).await
+                    } else {
+                        let proxy = sysdbus::dbus_proxies::systemd_manager_system_async().await?;
+                        proxy.$func($($params),*).await
+                    }
+                }
+                UnitDBusLevel::UserSession => {
+                    sysdbus::dbus_proxies::systemd_manager_user_session_async()
+                        .await?
+                        .$func($($params),*)
+                        .await
+                }
+            };
+            result.map_err(|err| err.into())
+        }
+
+        #[cfg(any(feature = "flatpak", feature = "appimage"))]
+        {
+            let proxy = sysdbus::dbus_proxies::systemd_manager_async($level).await?;
+            proxy.$func($($params),*).await.map_err(|err| err.into())
+        }
+    }};
+}
+
 pub async fn enable_unit_file(
     level: UnitDBusLevel,
     unit_file: &str,
     flags: BitFlags<DisEnableFlags>,
 ) -> Result<DisEnAbleUnitFilesResponse, SystemdErrors> {
-    #[cfg(not(any(feature = "flatpak", feature = "appimage")))]
-    match level {
-        UnitDBusLevel::System | UnitDBusLevel::Both => {
-            if proxy_switcher::PROXY_SWITCHER.enable_unit_file() {
-                proxy_call_async!(
-                    enable_unit_files_with_flags,
-                    &[unit_file],
-                    flags.bits_c() as u64
-                )
-            } else {
-                use crate::sysdbus::dbus_proxies::systemd_manager_system_async;
-
-                systemd_manager_system_async()
-                    .await?
-                    .enable_unit_files_with_flags(&[unit_file], flags.bits_c() as u64)
-                    .await
-                    .map_err(|err| err.into())
-            }
-        }
-        UnitDBusLevel::UserSession => sysdbus::dbus_proxies::systemd_manager_user_session_async()
-            .await?
-            .enable_unit_files_with_flags(&[unit_file], flags.bits_c() as u64)
-            .await
-            .map_err(|err| err.into()),
-    }
-
-    #[cfg(any(feature = "flatpak", feature = "appimage"))]
-    {
-        systemd_manager_async(level)
-            .await?
-            .enable_unit_files_with_flags(&[unit_file], flags.bits_c() as u64)
-            .await
-            .map_err(|err| err.into())
-    }
+    let flags = flags.bits_c() as u64;
+    info!("Enabling unit file {:?} {}", unit_file, flags);
+    manager_async_caller!(
+        enable_unit_files_with_flags,
+        level,
+        enable_unit_file,
+        &[unit_file],
+        flags
+    )
 }
 
 pub async fn disable_unit_file(
@@ -666,44 +674,52 @@ pub async fn disable_unit_file(
     unit_file: &str,
     flags: BitFlags<DisEnableFlags>,
 ) -> Result<DisEnAbleUnitFilesResponse, SystemdErrors> {
-    info!("{:?} {} {:?}", level, unit_file, flags.bits_c());
-    #[cfg(not(any(feature = "flatpak", feature = "appimage")))]
-    match level {
-        UnitDBusLevel::System | UnitDBusLevel::Both => {
-            if proxy_switcher::PROXY_SWITCHER.disable_unit_file() {
-                proxy_call_async!(
-                    disable_unit_files_with_flags,
-                    &[unit_file],
-                    flags.bits_c() as u64
-                )
-            } else {
-                use crate::sysdbus::dbus_proxies::systemd_manager_system_async;
+    let flags = flags.bits_c() as u64;
+    info!("Disabling unit file {:?} {:?} {}", level, unit_file, flags);
+    manager_async_caller!(
+        disable_unit_files_with_flags_and_install_info,
+        level,
+        disable_unit_file,
+        &[unit_file],
+        flags
+    )
+    // #[cfg(not(any(feature = "flatpak", feature = "appimage")))]
+    // match level {
+    //     UnitDBusLevel::System | UnitDBusLevel::Both => {
+    //         if proxy_switcher::PROXY_SWITCHER.disable_unit_file() {
+    //             proxy_call_async!(
+    //                 disable_unit_files_with_flags,
+    //                 &[unit_file],
+    //                 flags.bits_c() as u64
+    //             )
+    //         } else {
+    //             use crate::sysdbus::dbus_proxies::systemd_manager_system_async;
 
-                systemd_manager_system_async()
-                    .await?
-                    .disable_unit_files_with_flags_and_install_info(
-                        &[unit_file],
-                        flags.bits_c() as u64,
-                    )
-                    .await
-                    .map_err(|err| err.into())
-            }
-        }
-        UnitDBusLevel::UserSession => sysdbus::dbus_proxies::systemd_manager_user_session_async()
-            .await?
-            .disable_unit_files_with_flags_and_install_info(&[unit_file], flags.bits_c() as u64)
-            .await
-            .map_err(|err| err.into()),
-    }
+    //             systemd_manager_system_async()
+    //                 .await?
+    //                 .disable_unit_files_with_flags_and_install_info(
+    //                     &[unit_file],
+    //                     flags.bits_c() as u64,
+    //                 )
+    //                 .await
+    //                 .map_err(|err| err.into())
+    //         }
+    //     }
+    //     UnitDBusLevel::UserSession => sysdbus::dbus_proxies::systemd_manager_user_session_async()
+    //         .await?
+    //         .disable_unit_files_with_flags_and_install_info(&[unit_file], flags.bits_c() as u64)
+    //         .await
+    //         .map_err(|err| err.into()),
+    // }
 
-    #[cfg(any(feature = "flatpak", feature = "appimage"))]
-    {
-        systemd_manager_async(level)
-            .await?
-            .disable_unit_files_with_flags_and_install_info(&[unit_file], flags.bits_c() as u64)
-            .await
-            .map_err(|err| err.into())
-    }
+    // #[cfg(any(feature = "flatpak", feature = "appimage"))]
+    // {
+    //     systemd_manager_async(level)
+    //         .await?
+    //         .disable_unit_files_with_flags_and_install_info(&[unit_file], flags.bits_c() as u64)
+    //         .await
+    //         .map_err(|err| err.into())
+    // }
 }
 
 pub async fn fetch_drop_in_paths(
@@ -1499,32 +1515,6 @@ pub async fn create_file(
     save_text_to_file(file_path, content, user_session, true).await
 }
 
-pub async fn revert_unit_file_full(
-    level: UnitDBusLevel,
-    unit_name: &str,
-) -> Result<Vec<DisEnAbleUnitFiles>, SystemdErrors> {
-    info!("Reverting unit file {unit_name:?}");
-
-    #[cfg(not(any(feature = "flatpak", feature = "appimage")))]
-    if level.user_session() || !proxy_switcher::PROXY_SWITCHER.revert_unit_file() {
-        systemd_manager_async(level)
-            .await?
-            .revert_unit_files(&[unit_name])
-            .await
-            .map_err(|err| err.into())
-    } else {
-        proxy_call_async!(revert_unit_files, &[unit_name])
-    }
-
-    #[cfg(any(feature = "flatpak", feature = "appimage"))]
-    {
-        systemd_manager_async(level)
-            .await?
-            .revert_unit_files(&[unit_name])
-            .await
-            .map_err(|err| err.into())
-    }
-}
 pub async fn fill_list_unit_files(
     level: UnitDBusLevel,
 ) -> Result<Vec<SystemdUnitFile>, SystemdErrors> {
@@ -1604,84 +1594,96 @@ pub async fn reset_failed(level: UnitDBusLevel) -> Result<(), SystemdErrors> {
     }
 }
 
-pub fn set_manager_log_level_block(
-    level: UnitDBusLevel,
-    log_level: &str,
-) -> Result<(), SystemdErrors> {
-    runtime().block_on(set_manager_log_level(level, log_level))
-}
-
-pub async fn set_manager_log_level(
-    level: UnitDBusLevel,
-    log_level: &str,
-) -> Result<(), SystemdErrors> {
-    #[cfg(not(any(feature = "flatpak", feature = "appimage")))]
-    match level {
-        UnitDBusLevel::System | UnitDBusLevel::Both => {
-            if proxy_switcher::PROXY_SWITCHER.manager() {
-                proxy_call_async!(set_log_level, log_level)
-            } else {
-                let proxy = sysdbus::dbus_proxies::systemd_manager_async(level).await?;
-                proxy
-                    .set_log_level(log_level)
-                    .await
-                    .map_err(|err| err.into())
-            }
-        }
-        UnitDBusLevel::UserSession => sysdbus::dbus_proxies::systemd_manager_user_session_async()
-            .await?
-            .set_log_level(log_level)
-            .await
-            .map_err(|err| err.into()),
-    }
-
-    #[cfg(any(feature = "flatpak", feature = "appimage"))]
-    {
-        let proxy = sysdbus::dbus_proxies::systemd_manager_async(level).await?;
-        proxy
-            .set_log_level(log_level)
-            .await
-            .map_err(|err| err.into())
-    }
-}
-
-pub fn set_manager_log_target_block(
+pub fn manager_set_log_target_block(
     level: UnitDBusLevel,
     log_target: &str,
 ) -> Result<(), SystemdErrors> {
-    runtime().block_on(set_manager_log_target(level, log_target))
+    runtime().block_on(manager_set_log_target(level, log_target))
 }
 
-pub async fn set_manager_log_target(
+pub async fn revert_unit_file_full(
     level: UnitDBusLevel,
-    log_target: &str,
-) -> Result<(), SystemdErrors> {
-    #[cfg(not(any(feature = "flatpak", feature = "appimage")))]
-    match level {
-        UnitDBusLevel::System | UnitDBusLevel::Both => {
-            if proxy_switcher::PROXY_SWITCHER.manager() {
-                proxy_call_async!(set_log_target, log_target)
-            } else {
-                let proxy = sysdbus::dbus_proxies::systemd_manager_async(level).await?;
-                proxy
-                    .set_log_target(log_target)
-                    .await
-                    .map_err(|err| err.into())
-            }
-        }
-        UnitDBusLevel::UserSession => sysdbus::dbus_proxies::systemd_manager_user_session_async()
-            .await?
-            .set_log_target(log_target)
-            .await
-            .map_err(|err| err.into()),
-    }
+    unit_name: &str,
+) -> Result<Vec<DisEnAbleUnitFiles>, SystemdErrors> {
+    info!("Reverting unit file {unit_name:?}");
+    manager_async_caller!(revert_unit_files, level, revert_unit_file, &[unit_name])
+}
 
-    #[cfg(any(feature = "flatpak", feature = "appimage"))]
-    {
-        let proxy = sysdbus::dbus_proxies::systemd_manager_async(level).await?;
-        proxy
-            .set_log_target(log_target)
-            .await
-            .map_err(|err| err.into())
-    }
+pub fn manager_set_log_level_block(
+    level: UnitDBusLevel,
+    log_level: &str,
+) -> Result<(), SystemdErrors> {
+    runtime().block_on(manager_set_log_level(level, log_level))
+}
+
+pub async fn manager_set_log_level(
+    level: UnitDBusLevel,
+    log_level: &str,
+) -> Result<(), SystemdErrors> {
+    info!("Setting Log Level {:?}", log_level);
+    manager_async_caller!(set_log_level, level, manager, log_level)
+}
+
+pub async fn manager_set_log_target(
+    level: UnitDBusLevel,
+    log_target_param: &str,
+) -> Result<(), SystemdErrors> {
+    info!("Setting Log Target {:?}", log_target_param);
+    manager_async_caller!(set_log_target, level, manager, log_target_param)
+}
+
+pub fn manager_set_environment_block(
+    level: UnitDBusLevel,
+    assignments: &[&str],
+) -> Result<(), SystemdErrors> {
+    runtime().block_on(manager_set_environment(level, assignments))
+}
+
+pub async fn manager_set_environment(
+    level: UnitDBusLevel,
+    assignments: &[&str],
+) -> Result<(), SystemdErrors> {
+    info!("Setting Environment {:?}", assignments);
+    manager_async_caller!(set_environment, level, manager, assignments)
+}
+
+pub fn manager_unset_environment_block(
+    level: UnitDBusLevel,
+    names: &[&str],
+) -> Result<(), SystemdErrors> {
+    runtime().block_on(manager_unset_environment(level, names))
+}
+
+pub async fn manager_unset_environment(
+    level: UnitDBusLevel,
+    names: &[&str],
+) -> Result<(), SystemdErrors> {
+    info!("Unsetting Environment {:?}", names);
+    manager_async_caller!(unset_environment, level, manager, names)
+}
+
+pub fn manager_unset_and_set_environment_block(
+    level: UnitDBusLevel,
+    names: &[&str],
+    assignments: &[&str],
+) -> Result<(), SystemdErrors> {
+    runtime().block_on(manager_unset_and_set_environment(level, names, assignments))
+}
+
+pub async fn manager_unset_and_set_environment(
+    level: UnitDBusLevel,
+    names: &[&str],
+    assignments: &[&str],
+) -> Result<(), SystemdErrors> {
+    info!(
+        "Unsetting and Setting Environment {:?} {:?}",
+        assignments, names
+    );
+    manager_async_caller!(
+        unset_and_set_environment,
+        level,
+        manager,
+        names,
+        assignments
+    )
 }
