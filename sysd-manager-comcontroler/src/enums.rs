@@ -1193,6 +1193,7 @@ impl From<u32> for NumMatchType {
 mod tests {
 
     use base::enums::UnitDBusLevel;
+    use test_base::init_logs;
 
     use super::*;
 
@@ -1220,5 +1221,21 @@ mod tests {
         }
         test(UnitDBusLevel::System);
         test(UnitDBusLevel::UserSession);
+    }
+
+    #[test]
+    fn test_preset() {
+        init_logs();
+
+        info!("Testing Preset");
+        for ps in Preset::iter() {
+            assert_preset(ps);
+        }
+    }
+
+    fn assert_preset(preset: Preset) {
+        let ps = preset.as_str();
+        let new_ps: Preset = ps.into();
+        assert_eq!(preset, new_ps);
     }
 }

@@ -88,6 +88,8 @@ const SELECT_LIST_VIEW: &str = "selected-list-view";
 const UNIT_LIST_VIEW_PAGE: &str = "unit_list";
 const RESTRICTIVE_FILTER_VIEW_PAGE: &str = "restrictive_filter";
 const FILTER_SAVING_DELAY_SECS: u64 = 5;
+const SPINNER_VIEW_PAGE: &str = "spinner";
+const ERROR_VIEW_PAGE: &str = "error";
 
 #[derive(Debug, Clone)]
 struct UnitKey {
@@ -254,9 +256,8 @@ pub struct UnitListPanelImp {
     #[property(get, set=Self::set_loaded_units_count)]
     loaded_units_count: Cell<u32>,
 
-    #[property(get, set=Self::set_unit_filter_count)]
-    unit_filtered_count: Cell<u32>,
-
+    #[property(get=Self::unit_filter_count, set=Self::set_unit_filter_count, name="unit-filtered-count", type=u32)]
+    //    unit_filtered_count: Cell<u32>,
     #[property(get, set=Self::set_case_insensitive_default)]
     case_insensitive_default: Cell<bool>,
 
@@ -444,8 +445,8 @@ impl UnitListPanelImp {
         let refresh_unit_list = {
             let unit_list_panel = self.obj().clone();
             gio::ActionEntry::builder(&ACTION_WIN_REFRESH_UNIT_LIST[4..])
-                .activate(move |_application: &AppWindow, _, param| {
-                    info!("Action refresh called {:?}", param);
+                .activate(move |_application: &AppWindow, _, _| {
+                    info!("Action refresh called");
 
                     unit_list_panel.imp().fill_store(None);
                 })
@@ -455,8 +456,8 @@ impl UnitListPanelImp {
         let change_bus = {
             let unit_list_panel = self.obj().clone();
             gio::ActionEntry::builder(&ACTION_WIN_CHANGE_BUS[4..])
-                .activate(move |_application: &AppWindow, _, param| {
-                    info!("Action refresh called {:?}", param);
+                .activate(move |_application: &AppWindow, _, _| {
+                    info!("Action Change Bus & refresh called",);
                     unit_list_panel.imp().save_config();
                     unit_list_panel
                         .imp()
@@ -585,9 +586,9 @@ impl UnitListPanelImp {
         if self.list_preserve_filters.get() {
             let unit_list_panel = self.obj().clone();
             glib::spawn_future_local(async move {
-                let map = unit_prop_filter::load_filters(&unit_list_panel);
-                let search_bar_open = !map.is_empty();
-                unit_list_panel.imp().unit_property_filters.replace(map);
+                let filters = unit_prop_filter::load_filters(&unit_list_panel);
+                let search_bar_open = !filters.is_empty();
+                unit_list_panel.imp().unit_property_filters.replace(filters);
                 unit_list_panel.imp().button_search_toggled(search_bar_open);
             });
         }
@@ -671,14 +672,14 @@ impl UnitListPanelImp {
 
         glib::spawn_future_local(async move {
             refresh_unit_list_button.set_sensitive(false);
-            panel_stack.set_visible_child_name("spinner");
+            panel_stack.set_visible_child_name(SPINNER_VIEW_PAGE);
 
             let Ok(retrieved_units) = unit_list
                 .imp()
                 .retrieve_unit_list(dbus_level, view, &unit_list)
                 .await
             else {
-                panel_stack.set_visible_child_name("error");
+                panel_stack.set_visible_child_name(ERROR_VIEW_PAGE);
                 return;
             };
 
@@ -791,7 +792,7 @@ impl UnitListPanelImp {
             if n_items > 0 {
                 unit_list.imp().focus_on_row(force_selected_index);
             }
-            panel_stack.set_visible_child_name(UNIT_LIST_VIEW_PAGE);
+            // panel_stack.set_visible_child_name(UNIT_LIST_VIEW_PAGE);
 
             unit_list.imp().fetch_custom_unit_properties();
         });
@@ -1699,6 +1700,7 @@ impl UnitListPanelImp {
                     warn!("UnitKey not Found: {key:?}");
                     continue;
                 };
+
                 for setter in property_value_list {
                     match setter {
                         UnitPropertySetter::FileState(unit_file_status) => {
@@ -1761,6 +1763,10 @@ impl UnitListPanelImp {
                 }
             }
 
+            if let Some(filter) = unit_list.imp().filter_list_model().filter() {
+                //FIXME Over Kill look at item_changed(..) implementation
+                filter.changed(gtk::FilterChange::Different);
+            }
             unit_list.imp().set_sorter();
             refresh_unit_list_button.set_sensitive(true);
         });
@@ -1876,21 +1882,32 @@ impl UnitListPanelImp {
         self.unit_files_count.set(count);
     }
 
-    fn set_unit_filter_count(&self, count: u32) {
-        let label = if count == 0 {
-            Cow::from("")
-        } else {
-            Cow::from(count.to_string())
-        };
-        self.unit_filtered_count_label.set_label(&label);
-        self.unit_filtered_count.set(count);
+    fn unit_filter_count(&self) -> u32 {
+        self.filter_list_model().n_items()
+    }
 
-        if count == 0 && (self.unit_files_count.get() + self.loaded_units_count.get()) != 0 {
-            self.panel_stack
-                .set_visible_child_name(RESTRICTIVE_FILTER_VIEW_PAGE);
-        } else if self.panel_stack.visible_child_name().as_deref()
-            == Some(RESTRICTIVE_FILTER_VIEW_PAGE)
-        {
+    fn set_unit_filter_count(&self, count: u32) {
+        error!("Filter Count {}", count);
+
+        // let filter_item = self.unit_filter_count();
+        if count == 0 {
+            let interval = Duration::from_millis(300); //FIXME find better
+            let this = self.downgrade();
+            glib::timeout_add_local_once(interval, move || {
+                let this = upgrade!(this);
+                //Check again
+                if this.filter_list_model().n_items() == 0 {
+                    this.panel_stack
+                        .set_visible_child_name(RESTRICTIVE_FILTER_VIEW_PAGE);
+                }
+            });
+        } else {
+            let label = if count == 0 {
+                Cow::from("")
+            } else {
+                Cow::from(count.to_string())
+            };
+            self.unit_filtered_count_label.set_label(&label);
             self.panel_stack.set_visible_child_name(UNIT_LIST_VIEW_PAGE);
         }
     }
@@ -1973,12 +1990,6 @@ impl UnitListPanelImp {
     }
 
     fn focus_on_row(&self, force_selected_index: u32) {
-        // let Some(force_selected_index) = self.force_selected_index.get() else {
-        //     return;
-        // };
-
-        // self.force_selected_index.set(None);
-
         let fitems = self.filter_list_model().n_items();
         if fitems == 0 {
             info!("No items to scroll to filter too restrictive");
@@ -2361,7 +2372,7 @@ impl ObjectImpl for UnitListPanelImp {
         self.filter_list_model().set_filter(Some(&custom_filter));
 
         self.filter_list_model()
-            .bind_property::<UnitListPanel>("n-items", &self.obj(), "unit_filtered_count")
+            .bind_property::<UnitListPanel>("n-items", &self.obj(), "unit-filtered-count")
             .build();
 
         let search_controls = UnitListSearchControls::new(&self.obj());
