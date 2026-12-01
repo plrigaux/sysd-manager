@@ -55,6 +55,7 @@ src/utils/more_colors.rs
 src/utils/palette.rs
 src/utils/text_view_hyperlink.rs
 src/utils/writer.rs
+src/utils/ztool.rs
 src/widget/app_window/imp.rs
 src/widget/app_window/menu.rs
 src/widget/app_window/mod.rs

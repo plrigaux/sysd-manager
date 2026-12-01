@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-11-23 14:47-0500\n"
+"POT-Creation-Date: 2026-12-01 15:18-0500\n"
 "PO-Revision-Date: 2026-11-27 17:29+0000\n"
 "Last-Translator: NooB9496 <noob9496@users.noreply.hosted.weblate.org>\n"
 "Language-Team: Polish <https://hosted.weblate.org/projects/sysd-manager/"
@@ -33,7 +33,6 @@ msgstr "Menedżer usług"
 
 #. Desktop File Comment
 #: data/applications/io.github.plrigaux.sysd-manager.desktop:9
-#: data/metainfo/io.github.plrigaux.sysd-manager.metainfo.xml:10
 msgid "A user-friendly application to manage systemd's units"
 msgstr ""
 "Przyjazna dla użytkownika aplikacja do zarządzania jednostkami systemu "
@@ -44,7 +43,11 @@ msgstr ""
 msgid "Systemd;Systemctl;Services;log;"
 msgstr "Systemd;Systemctl;Usługi;log;"
 
-#: data/metainfo/io.github.plrigaux.sysd-manager.metainfo.xml:13
+#: data/metainfo/io.github.plrigaux.sysd-manager.metainfo.xml:10
+msgid "Manage systemd units with ease"
+msgstr ""
+
+#: data/metainfo/io.github.plrigaux.sysd-manager.metainfo.xml:12
 msgid ""
 "Manage your Services, Timers, Sockets and other units. You can enable, "
 "disable, stop and start them. Also, you can view their config file and peak "
@@ -54,23 +57,23 @@ msgstr ""
 "Możesz je włączać, wyłączać, zatrzymywać i uruchamiać. Możesz również "
 "przeglądać ich pliki konfiguracyjne oraz zapoznać się z ich dziennikami."
 
-#: data/metainfo/io.github.plrigaux.sysd-manager.metainfo.xml:40
-#: data/metainfo/io.github.plrigaux.sysd-manager.metainfo.xml:45
+#: data/metainfo/io.github.plrigaux.sysd-manager.metainfo.xml:39
+#: data/metainfo/io.github.plrigaux.sysd-manager.metainfo.xml:44
 msgid "Unit Status"
 msgstr "Stan jednostki"
 
-#: data/metainfo/io.github.plrigaux.sysd-manager.metainfo.xml:50
-#: data/metainfo/io.github.plrigaux.sysd-manager.metainfo.xml:55
+#: data/metainfo/io.github.plrigaux.sysd-manager.metainfo.xml:49
+#: data/metainfo/io.github.plrigaux.sysd-manager.metainfo.xml:54
 msgid "Unit Dependencies"
 msgstr "Zależności między jednostkami"
 
-#: data/metainfo/io.github.plrigaux.sysd-manager.metainfo.xml:60
-#: data/metainfo/io.github.plrigaux.sysd-manager.metainfo.xml:65
+#: data/metainfo/io.github.plrigaux.sysd-manager.metainfo.xml:59
+#: data/metainfo/io.github.plrigaux.sysd-manager.metainfo.xml:64
 msgid "Unit File"
 msgstr "Plik jednostki"
 
-#: data/metainfo/io.github.plrigaux.sysd-manager.metainfo.xml:70
-#: data/metainfo/io.github.plrigaux.sysd-manager.metainfo.xml:75
+#: data/metainfo/io.github.plrigaux.sysd-manager.metainfo.xml:69
+#: data/metainfo/io.github.plrigaux.sysd-manager.metainfo.xml:74
 msgid "Unit Journal"
 msgstr "Dziennik jednostki"
 
@@ -1570,6 +1573,31 @@ msgctxt "signals"
 msgid "Watch Signals"
 msgstr ""
 
+#. Tab switcher
+#: data/interfaces/systemd_manager.ui:61
+msgctxt "manager"
+msgid "Details"
+msgstr ""
+
+#. Tab switcher
+#: data/interfaces/systemd_manager.ui:144
+msgctxt "manager"
+msgid "Edit Settings"
+msgstr ""
+
+#. Tab switcher
+#: data/interfaces/systemd_manager.ui:160
+msgctxt "manager"
+msgid "Files"
+msgstr ""
+
+#. Window title
+#: data/interfaces/systemd_manager.ui:179
+#, fuzzy
+msgctxt "manager"
+msgid "Systemd Manager"
+msgstr "SysD Manager"
+
 #. place holder text
 #: data/interfaces/text_search_entry.ui:11
 msgctxt "find_text"
@@ -2055,12 +2083,6 @@ msgctxt "menu"
 msgid "Reset all \"failed\" state"
 msgstr ""
 
-#: src/widget/app_window/imp.rs:303
-#, fuzzy
-msgctxt "menu"
-msgid "Manager"
-msgstr "SysD Manager"
-
 #: src/widget/app_window/imp.rs:308
 msgctxt "menu"
 msgid "Preferences"
@@ -2086,7 +2108,7 @@ msgctxt "toast"
 msgid "Check Proxy"
 msgstr ""
 
-#: src/widget/app_window/imp.rs:810
+#: src/widget/app_window/imp.rs:809
 #, rust-format
 msgctxt "toast"
 msgid ""
@@ -2094,7 +2116,37 @@ msgid ""
 "Reason: <red>{}</red>."
 msgstr ""
 
-#: src/widget/app_window/menu.rs:331
+#: src/widget/app_window/menu.rs:283
+msgctxt "manager"
+msgid ""
+"Need to determine the bus to use for daemon reload.\n"
+"\n"
+"Please select either <b>System</b> or <b>User Session</b> bus."
+msgstr ""
+
+#. Select bus Dialog Heading
+#: src/widget/app_window/menu.rs:288
+msgctxt "manager"
+msgid "Select bus"
+msgstr ""
+
+#: src/widget/app_window/menu.rs:297
+msgctxt "manager"
+msgid "_System"
+msgstr ""
+
+#: src/widget/app_window/menu.rs:298
+msgctxt "manager"
+msgid "_User Session"
+msgstr ""
+
+#: src/widget/app_window/menu.rs:299
+#, fuzzy
+msgctxt "manager"
+msgid "_Cancel"
+msgstr "Anuluj"
+
+#: src/widget/app_window/menu.rs:351
 #, rust-format
 msgctxt "toast"
 msgid ""
@@ -2103,7 +2155,7 @@ msgid ""
 msgstr ""
 
 #. about dialogue
-#: src/widget/app_window/menu.rs:381
+#: src/widget/app_window/menu.rs:401
 msgid "Thank you for your support"
 msgstr ""
 
@@ -2357,13 +2409,13 @@ msgctxt "creator"
 msgid "(automatically generated )"
 msgstr ""
 
-#: src/widget/creator/imp.rs:394
+#: src/widget/creator/imp.rs:392
 #, rust-format
 msgctxt "create"
 msgid "Unit {} Created!"
 msgstr ""
 
-#: src/widget/creator/imp.rs:401
+#: src/widget/creator/imp.rs:399
 #, rust-format
 msgctxt "create"
 msgid "Creation Failed! {}"
@@ -2521,7 +2573,7 @@ msgid "Systemd Info"
 msgstr ""
 
 #. Menu item label for status menu
-#: src/widget/journal/imp.rs:930 src/widget/unit_status/imp.rs:276
+#: src/widget/journal/imp.rs:942 src/widget/unit_status/imp.rs:276
 msgctxt "menu"
 msgid "Wrap Word"
 msgstr ""
@@ -2814,14 +2866,14 @@ msgid "Equivalent to SIGSYS"
 msgstr ""
 
 #. tooltip for action button
-#: src/widget/mod.rs:59
+#: src/widget/mod.rs:60
 #, rust-format
 msgctxt "controls"
 msgid "Remove {} from Favorites"
 msgstr ""
 
 #. tooltip for action button
-#: src/widget/mod.rs:65
+#: src/widget/mod.rs:66
 #, rust-format
 msgctxt "controls"
 msgid "Add {} to Favorites"
@@ -2899,54 +2951,108 @@ msgctxt "pref file style"
 msgid "None"
 msgstr ""
 
-#: src/widget/systemd_manager/imp.rs:68
+#: src/widget/systemd_manager/imp.rs:110
 msgctxt "manager"
 msgid "Version"
 msgstr ""
 
-#: src/widget/systemd_manager/imp.rs:76
+#: src/widget/systemd_manager/imp.rs:118
 msgctxt "manager"
 msgid "Architecture"
 msgstr ""
 
-#: src/widget/systemd_manager/imp.rs:98
+#. Detail section title
+#: src/widget/systemd_manager/imp.rs:141
 msgctxt "manager"
 msgid "Features"
 msgstr ""
 
-#: src/widget/systemd_manager/imp.rs:118
+#. Detail section title
+#: src/widget/systemd_manager/imp.rs:148
 msgctxt "manager"
 msgid "Log Level"
 msgstr ""
 
-#: src/widget/systemd_manager/imp.rs:125
+#. Detail section title
+#: src/widget/systemd_manager/imp.rs:156
+msgctxt "manager"
+msgid "Log Target"
+msgstr ""
+
+#. Detail section title
+#: src/widget/systemd_manager/imp.rs:164
+msgctxt "manager"
+msgid "Environment Variables"
+msgstr ""
+
+#. Detail section title
+#: src/widget/systemd_manager/imp.rs:173
 msgctxt "manager"
 msgid "Unit Paths"
 msgstr ""
 
-#: src/widget/systemd_manager/imp.rs:265
+#. Systemd Manager Entry title
+#: src/widget/systemd_manager/imp.rs:337
+msgctxt "manager"
+msgid "Environment variable"
+msgstr ""
+
+#: src/widget/systemd_manager/imp.rs:454
 msgctxt "manager"
 msgid "Configuration System"
 msgstr ""
 
-#: src/widget/systemd_manager/imp.rs:268 src/widget/systemd_manager/imp.rs:274
+#: src/widget/systemd_manager/imp.rs:457 src/widget/systemd_manager/imp.rs:463
 msgctxt "manager"
 msgid "Drop-ins"
 msgstr ""
 
-#: src/widget/systemd_manager/imp.rs:271
+#: src/widget/systemd_manager/imp.rs:460
 msgctxt "manager"
 msgid "Configuration User"
 msgstr ""
 
-#: src/widget/systemd_manager/imp.rs:278
+#: src/widget/systemd_manager/imp.rs:467
 msgctxt "manager"
 msgid "D-Bus Policies"
 msgstr ""
 
-#: src/widget/systemd_manager/imp.rs:287
+#: src/widget/systemd_manager/imp.rs:476
 msgctxt "manager"
 msgid "Preset"
+msgstr ""
+
+#. Action toast message
+#: src/widget/systemd_manager/imp.rs:512
+msgctxt "manager"
+msgid "Update Log Level"
+msgstr ""
+
+#. Action toast message
+#: src/widget/systemd_manager/imp.rs:516
+msgctxt "manager"
+msgid "Update Log Target"
+msgstr ""
+
+#. Action toast message
+#: src/widget/systemd_manager/imp.rs:520
+msgctxt "manager"
+msgid "Update Environmental Variables"
+msgstr ""
+
+#: src/widget/systemd_manager/imp.rs:529
+msgctxt "manager"
+msgid "Success"
+msgstr ""
+
+#: src/widget/systemd_manager/imp.rs:532
+msgctxt "manager"
+msgid "Failed"
+msgstr ""
+
+#: src/widget/systemd_manager/imp.rs:681
+msgctxt "manager"
+msgid "No updates"
 msgstr ""
 
 #. find count
@@ -3010,14 +3116,14 @@ msgid "Reenabling"
 msgstr ""
 
 #: src/widget/unit_control_panel/controls.rs:225
-#: src/widget/unit_list/imp/pop_menu.rs:202
+#: src/widget/unit_list/imp/pop_menu.rs:201
 #, rust-format
 msgctxt "controls"
 msgid "Disable unit {}"
 msgstr ""
 
 #: src/widget/unit_control_panel/controls.rs:227
-#: src/widget/unit_list/imp/pop_menu.rs:196
+#: src/widget/unit_list/imp/pop_menu.rs:195
 #, rust-format
 msgctxt "controls"
 msgid "Enable unit {}"
@@ -3587,31 +3693,31 @@ msgctxt "list column"
 msgid "Activates"
 msgstr ""
 
-#: src/widget/unit_list/imp/pop_menu.rs:178
+#: src/widget/unit_list/imp/pop_menu.rs:177
 #, rust-format
 msgctxt "controls"
 msgid "Start unit {}"
 msgstr ""
 
-#: src/widget/unit_list/imp/pop_menu.rs:184
+#: src/widget/unit_list/imp/pop_menu.rs:183
 #, rust-format
 msgctxt "controls"
 msgid "Stop unit {}"
 msgstr ""
 
-#: src/widget/unit_list/imp/pop_menu.rs:190
+#: src/widget/unit_list/imp/pop_menu.rs:189
 #, rust-format
 msgctxt "controls"
 msgid "Restart unit {}"
 msgstr ""
 
-#: src/widget/unit_list/imp/pop_menu.rs:208
+#: src/widget/unit_list/imp/pop_menu.rs:207
 #, rust-format
 msgctxt "controls"
 msgid "Disable and then Enable unit {}"
 msgstr ""
 
-#: src/widget/unit_list/imp/pop_menu.rs:214
+#: src/widget/unit_list/imp/pop_menu.rs:213
 #, rust-format
 msgctxt "controls"
 msgid ""
@@ -4041,3 +4147,8 @@ msgstr ""
 msgctxt "pref time style"
 msgid "Micro seconds since the epoch"
 msgstr ""
+
+#, fuzzy
+#~ msgctxt "menu"
+#~ msgid "Manager"
+#~ msgstr "SysD Manager"
