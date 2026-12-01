@@ -8,6 +8,10 @@
 				<li>Can edit the Systemd Manger folloing items : Log Leveol, Log Target, and
 Environmental Variables</li>
 			</ul>
+			<p>Changed</p>
+			<ul>
+				<li>Polish translation</li>
+			</ul>
 			<p>Fixed</p>
 			<ul>
 				<li>When filter was loaded from user saved context, it wasn&apos;t displaying any units in
