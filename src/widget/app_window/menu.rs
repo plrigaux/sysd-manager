@@ -4,7 +4,7 @@ use crate::{
         ACTION_APP_ANALYZE_BLAME, ACTION_APP_DAEMON_RELOAD_BUS, ACTION_APP_SYSTEMD_MANAGER,
         ACTION_APP_SYSTEMD_MANAGER_RESET_FAILED, ACTION_APP_SYSTEMD_PARAMS,
     },
-    systemd, systemd_gui,
+    systemd, systemd_gui, upgrade,
     widget::{
         app_window::AppWindow,
         close_window_shortcut, info_window,
@@ -101,21 +101,26 @@ pub fn on_startup(app: &adw::Application) {
 
     let systemd_info = gio::ActionEntry::builder(&ACTION_APP_SYSTEMD_MANAGER[4..])
         .activate(|application: &adw::Application, _, _| {
-            // let systemd_info_window = info_window::InfoWindow::new(None);
-            let level = match PREFERENCES.dbus_level() {
-                DbusLevel::System => UnitDBusLevel::System,
-                DbusLevel::UserSession => UnitDBusLevel::UserSession,
-                DbusLevel::SystemAndSession => UnitDBusLevel::System,
+            let Some(app_win_op) = application
+                .active_window()
+                .and_downcast_ref::<AppWindow>()
+                .cloned()
+            else {
+                error!("Not an AppWindow");
+                return;
             };
-            let systemd_info_window = SystemdManagerDialog::new(level);
 
-            if let Some(first_window) = application.windows().first() {
-                systemd_info_window.set_transient_for(Some(first_window));
+            let win = app_win_op.clone();
+            let application = application.clone();
+            system_user_dialog(app_win_op, PREFERENCES.dbus_level(), move |level| {
+                let systemd_info_window = SystemdManagerDialog::new(level);
+
+                systemd_info_window.set_transient_for(Some(&win));
                 systemd_info_window.set_modal(false);
-            }
-            application.add_window(&systemd_info_window);
+                application.add_window(&systemd_info_window);
 
-            systemd_info_window.present();
+                systemd_info_window.present();
+            });
         })
         .build();
 
@@ -249,57 +254,72 @@ fn daemon_reload_with_dialog(
     app_win_op: AppWindow,
     dbus_level: DbusLevel,
 ) {
+    let win = app_win_op.downgrade();
+    let sa = simple_action.downgrade();
+    system_user_dialog(app_win_op, dbus_level, move |a| {
+        let win = upgrade!(win);
+        let simple_action = upgrade!(sa);
+        daemon_reload(simple_action, win, a)
+    })
+}
+
+fn system_user_dialog(
+    app_win_op: AppWindow,
+    dbus_level: DbusLevel,
+    func: impl Fn(UnitDBusLevel) + 'static,
+) {
     match dbus_level {
-        DbusLevel::UserSession => {
-            daemon_reload(simple_action, app_win_op, UnitDBusLevel::UserSession)
-        }
-        DbusLevel::System => daemon_reload(simple_action, app_win_op, UnitDBusLevel::System),
+        DbusLevel::System => func(UnitDBusLevel::System),
+        DbusLevel::UserSession => func(UnitDBusLevel::UserSession),
         DbusLevel::SystemAndSession => {
-            const SYSTEM: &str = "system";
-            const USER: &str = "user";
-            const CLOSE: &str = "zclose";
-
-            let body = "Need to determine the bus to use for daemon reload.\n\n\
-                        Please select either <b>System</b> or <b>User\u{00A0}Session</b> bus.";
-
-            let alert = adw::AlertDialog::builder()
-                .heading("Select bus")
-                .body_use_markup(true)
-                .body(body)
-                .close_response(CLOSE)
-                .can_close(true)
-                .build();
-
-            alert.add_responses(&[
-                (CLOSE, "_Cancel"),
-                (USER, "_User Session"),
-                (SYSTEM, "_System"),
-            ]);
-
-            alert.set_response_appearance(SYSTEM, adw::ResponseAppearance::Suggested);
-            alert.set_response_appearance(USER, adw::ResponseAppearance::Suggested);
-
             {
-                let win = app_win_op.clone();
-                alert.connect_response(None, move |_dialog, response| {
-                    info!("Response {response}");
+                const SYSTEM: &str = "system";
+                const USER: &str = "user";
+                const CLOSE: &str = "zclose";
 
-                    match response {
-                        SYSTEM => {
-                            daemon_reload(simple_action.clone(), win.clone(), UnitDBusLevel::System)
+                //Select bus Dialog Body
+                let body = pgettext(
+                    "manager",
+                    "Need to determine the bus to use for daemon reload.\n\n\
+                        Please select either <b>System</b> or <b>User\u{00A0}Session</b> bus.",
+                );
+
+                //Select bus Dialog Heading
+                let heading = pgettext("manager", "Select bus");
+                let alert = adw::AlertDialog::builder()
+                    .heading(heading)
+                    .body_use_markup(true)
+                    .body(body)
+                    .close_response(CLOSE)
+                    .can_close(true)
+                    .build();
+
+                let system = pgettext("manager", "_System");
+                let user_session = pgettext("manager", "_User Session");
+                let cancel = pgettext("manager", "_Cancel");
+                alert.add_responses(&[(CLOSE, &cancel), (USER, &user_session), (SYSTEM, &system)]);
+
+                alert.set_response_appearance(SYSTEM, adw::ResponseAppearance::Suggested);
+                alert.set_response_appearance(USER, adw::ResponseAppearance::Suggested);
+
+                {
+                    // let win = app_win_op.clone();
+                    alert.connect_response(None, move |_dialog, response| {
+                        info!("Response {response}");
+
+                        match response {
+                            SYSTEM => func(UnitDBusLevel::System),
+                            USER => func(UnitDBusLevel::UserSession),
+
+                            _ => {
+                                warn!("Dialog response not handled: {response}");
+                            }
                         }
-                        USER => daemon_reload(
-                            simple_action.clone(),
-                            win.clone(),
-                            UnitDBusLevel::UserSession,
-                        ),
-                        _ => {
-                            warn!("Dialog response not handled: {response}");
-                        }
-                    }
-                });
+                    });
+                }
+
+                alert.present(Some(&app_win_op));
             }
-            alert.present(Some(&app_win_op));
         }
     }
 }

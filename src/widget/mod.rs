@@ -30,9 +30,10 @@ use gettextrs::pgettext;
 use glib::object::{Cast, CastNone, IsA};
 use gtk::{gdk, pango::FontDescription, prelude::*};
 use regex::Regex;
+use std::borrow::Cow;
 pub(crate) use std::{rc::Rc, sync::OnceLock};
 use systemd::format2;
-use tracing::debug;
+use tracing::{debug, info};
 
 pub enum InterPanelMessage<'a> {
     Font(Option<&'a FontDescription>),
@@ -84,46 +85,79 @@ pub fn toast_regex() -> &'static Regex {
         .get_or_init(|| Regex::new(r"<(\w+).*?>(.*?)</(\w+?)>").expect("Rexgex compile error"))
 }
 
-pub fn replace_tags(message: &str) -> String {
+pub fn replace_tags(message: &str) -> Cow<'_, str> {
     debug!("{message}");
-    let mut out = String::with_capacity(message.len() * 2);
     let re = toast_regex();
 
     let mut i: usize = 0;
-    for capture in re.captures_iter(message) {
-        let m = capture.get(0).unwrap();
-        out.push_str(&message[i..m.start()]);
+    let mut captures = re.captures_iter(message).peekable();
+    if captures.peek().is_some() {
+        let mut out = String::with_capacity(message.len() * 2);
+        for capture in captures {
+            let m = capture.get(0).unwrap();
+            out.push_str(&message[i..m.start()]);
 
-        let tag = &capture[1];
-        match tag {
-            "unit" => {
-                tag_unit(&mut out, &capture[2]);
-            }
+            let tag = &capture[1];
+            match tag {
+                "unit" => {
+                    tag_unit(&mut out, &capture[2]);
+                }
 
-            RED => {
-                out.push_str("<span fgcolor='");
-                out.push_str(dark_red().get_color());
-                out.push_str("'>");
-                out.push_str(&capture[2]);
-                out.push_str("</span>");
-            }
+                RED => {
+                    out.push_str("<span fgcolor='");
+                    out.push_str(dark_red().get_color());
+                    out.push_str("'>");
+                    out.push_str(&capture[2]);
+                    out.push_str("</span>");
+                }
 
-            GREEN => {
-                out.push_str("<span fgcolor='");
-                out.push_str(dark_green().get_color());
-                out.push_str("'>");
-                out.push_str(&capture[2]);
-                out.push_str("</span>");
+                GREEN => {
+                    out.push_str("<span fgcolor='");
+                    out.push_str(dark_green().get_color());
+                    out.push_str("'>");
+                    out.push_str(&capture[2]);
+                    out.push_str("</span>");
+                }
+                _ => {
+                    out.push_str(&capture[0]);
+                }
             }
-            _ => {
-                out.push_str(&capture[0]);
-            }
+            i = m.end();
         }
-        i = m.end();
+
+        out.push_str(&message[i..message.len()]);
+        debug!("{out}");
+        Cow::from(out)
+    } else {
+        Cow::from(message)
     }
-    out.push_str(&message[i..message.len()]);
-    debug!("{out}");
-    out
+}
+
+pub(super) fn add_toast_message(
+    message: &str,
+    use_markup: bool,
+    action: Option<(&str, String, bool)>,
+    toast_overlay: &adw::ToastOverlay,
+) {
+    let msg = if use_markup {
+        replace_tags(message)
+    } else {
+        Cow::from(message)
+    };
+
+    let toast = adw::Toast::builder()
+        .title(msg)
+        .use_markup(use_markup)
+        .build();
+
+    if let Some((action_name, ref button_label, user_session)) = action {
+        info!("Toast action {:?} user_session {user_session}", action);
+        toast.set_action_name(Some(action_name));
+        toast.set_action_target_value(Some(&user_session.to_variant()));
+        toast.set_button_label(Some(button_label));
+    }
+
+    toast_overlay.add_toast(toast)
 }
 
 fn tag_unit(out: &mut String, unit_name: &str) {
@@ -190,21 +224,6 @@ pub fn clear_on_escape() -> gtk::EventControllerKey {
 
     event_controller
 }
-
-// pub fn clear_on_escape_entry_row() -> gtk::EventControllerKey {
-//     let event_controller = gtk::EventControllerKey::new();
-
-//     event_controller.connect_key_released(|controller, key, _keycode, _state| {
-//         if key == gdk::Key::Escape {
-//             //TODO
-//             if let Some(search_entry) = controller.widget().and_downcast_ref::<adw::EntryRow>() {
-//                 search_entry.set_text("");
-//             }
-//         }
-//     });
-
-//     event_controller
-// }
 
 pub fn grab_focus_on_search_entry(search_entry: &gtk::SearchEntry) {
     search_entry.select_region(0, -1);

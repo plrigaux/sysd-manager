@@ -8,158 +8,162 @@
     <property name="content">
       <object class="AdwToolbarView">
         <property name="content">
-          <object class="GtkBox">
-            <property name="margin-bottom">5</property>
-            <property name="margin-end">5</property>
-            <property name="margin-start">5</property>
-            <property name="margin-top">5</property>
-            <property name="orientation">vertical</property>
-            <property name="vexpand">True</property>
-            <child>
-              <object class="AdwViewStack" id="systemd_manager_stack">
-                <property name="enable-transitions">True</property>
-                <property name="hhomogeneous">False</property>
+          <object class="AdwToastOverlay" id="toast_overlay">
+            <property name="child">
+              <object class="GtkBox">
+                <property name="margin-bottom">5</property>
+                <property name="margin-end">5</property>
+                <property name="margin-start">5</property>
+                <property name="margin-top">5</property>
+                <property name="orientation">vertical</property>
+                <property name="vexpand">True</property>
                 <child>
-                  <object class="AdwViewStackPage">
-                    <property name="child">
-                      <object class="GtkScrolledWindow">
-                        <property name="child">
-                          <object class="GtkBox">
-                            <property name="orientation">vertical</property>
-                            <child>
-                              <object class="GtkGrid" id="param_grid">
-                                <property name="column-spacing">5</property>
-                                <property name="margin-bottom">5</property>
-                                <property name="margin-end">5</property>
-                                <property name="margin-start">5</property>
-                                <property name="margin-top">5</property>
-                                <property name="row-spacing">5</property>
-                              </object>
-                            </child>
-                            <child>
-                              <object class="GtkButton">
-                                <property name="action-name">app.systemd-params</property>
-                                <property name="child">
-                                  <object class="AdwButtonContent">
-                                    <property name="icon-name">view-app-grid-symbolic</property>
-                                    <property name="label">Show all _Properties</property>
-                                    <property name="use-underline">True</property>
-                                  </object>
-                                </property>
-                                <property name="halign">start</property>
-                              </object>
-                            </child>
-                          </object>
-                        </property>
-                        <property name="vexpand">True</property>
-                      </object>
-                    </property>
-                    <property name="icon-name">dialog-information</property>
-                    <property name="name">details</property>
-                    <property name="title">Details</property>
-                  </object>
-                </child>
-                <child>
-                  <object class="AdwViewStackPage">
-                    <property name="child">
-                      <object class="AdwClamp">
+                  <object class="AdwViewStack" id="systemd_manager_stack">
+                    <property name="enable-transitions">True</property>
+                    <property name="hhomogeneous">False</property>
+                    <child>
+                      <object class="AdwViewStackPage">
                         <property name="child">
                           <object class="GtkScrolledWindow">
-                            <child>
+                            <property name="child">
                               <object class="GtkBox">
                                 <property name="orientation">vertical</property>
-                                <property name="spacing">5</property>
                                 <child>
-                                  <object class="AdwPreferencesGroup">
-                                    <child>
-                                      <object class="AdwComboRow" id="log_level_combo_row">
-                                        <property name="title">Log Level</property>
-                                      </object>
-                                    </child>
-                                    <child>
-                                      <object class="AdwComboRow" id="log_target_combo_row">
-                                        <property name="title">Log Target</property>
-                                      </object>
-                                    </child>
+                                  <object class="GtkGrid" id="param_grid">
+                                    <property name="column-spacing">5</property>
+                                    <property name="margin-bottom">5</property>
+                                    <property name="margin-end">5</property>
+                                    <property name="margin-start">5</property>
+                                    <property name="margin-top">5</property>
+                                    <property name="row-spacing">5</property>
                                   </object>
                                 </child>
                                 <child>
-                                  <object class="AdwPreferencesGroup" id="environment_var_group">
-                                    <property name="header-suffix">
-                                      <object class="GtkBox">
-                                        <child>
-                                          <object class="GtkButton">
-                                            <property name="css-classes">flat
-circular</property>
-                                            <property name="icon-name">list-add-symbolic</property>
-                                            <signal name="clicked" handler="add_new_environment_variable_clicked" swapped="True"/>
-                                          </object>
-                                        </child>
-                                        <child>
-                                          <object class="GtkLinkButton">
-                                            <property name="css-classes">circular
-flat</property>
-                                            <property name="icon-name">dialog-information-symbolic</property>
-                                            <property name="uri">https://www.freedesktop.org/software/systemd/man/latest/systemd.exec.html#Environment</property>
-                                          </object>
-                                        </child>
+                                  <object class="GtkButton">
+                                    <property name="action-name">app.systemd-params</property>
+                                    <property name="child">
+                                      <object class="AdwButtonContent">
+                                        <property name="icon-name">view-app-grid-symbolic</property>
+                                        <property name="label">Show all _Properties</property>
+                                        <property name="use-underline">True</property>
                                       </object>
                                     </property>
-                                    <property name="title">Environment Variables</property>
+                                    <property name="halign">start</property>
                                   </object>
                                 </child>
+                              </object>
+                            </property>
+                            <property name="vexpand">True</property>
+                          </object>
+                        </property>
+                        <property name="icon-name">dialog-information</property>
+                        <property name="name">details</property>
+                        <property name="title" translatable="yes" context="manager" comments="Tab switcher">Details</property>
+                      </object>
+                    </child>
+                    <child>
+                      <object class="AdwViewStackPage">
+                        <property name="child">
+                          <object class="AdwClamp">
+                            <property name="child">
+                              <object class="GtkScrolledWindow">
                                 <child>
                                   <object class="GtkBox">
-                                    <property name="margin-top">15</property>
+                                    <property name="orientation">vertical</property>
                                     <property name="spacing">5</property>
                                     <child>
-                                      <object class="GtkButton" id="reset_button">
-                                        <property name="css-classes">pill</property>
-                                        <property name="halign">end</property>
-                                        <property name="label">Reset</property>
-                                        <property name="valign">center</property>
+                                      <object class="AdwPreferencesGroup">
+                                        <child>
+                                          <object class="AdwComboRow" id="log_level_combo_row">
+                                            <property name="title">Log Level</property>
+                                          </object>
+                                        </child>
+                                        <child>
+                                          <object class="AdwComboRow" id="log_target_combo_row">
+                                            <property name="title">Log Target</property>
+                                          </object>
+                                        </child>
                                       </object>
                                     </child>
                                     <child>
-                                      <object class="GtkButton" id="apply_button">
-                                        <property name="css-classes">suggested-action
+                                      <object class="AdwPreferencesGroup" id="environment_var_group">
+                                        <property name="header-suffix">
+                                          <object class="GtkBox">
+                                            <child>
+                                              <object class="GtkButton">
+                                                <property name="css-classes">flat
+circular</property>
+                                                <property name="icon-name">list-add-symbolic</property>
+                                                <signal name="clicked" handler="add_new_environment_variable_clicked" swapped="True"/>
+                                              </object>
+                                            </child>
+                                            <child>
+                                              <object class="GtkLinkButton">
+                                                <property name="css-classes">circular
+flat</property>
+                                                <property name="icon-name">dialog-information-symbolic</property>
+                                                <property name="uri">https://www.freedesktop.org/software/systemd/man/latest/systemd.exec.html#Environment</property>
+                                              </object>
+                                            </child>
+                                          </object>
+                                        </property>
+                                        <property name="title">Environment Variables</property>
+                                      </object>
+                                    </child>
+                                    <child>
+                                      <object class="GtkBox">
+                                        <property name="margin-top">15</property>
+                                        <property name="spacing">5</property>
+                                        <child>
+                                          <object class="GtkButton" id="reset_button">
+                                            <property name="css-classes">pill</property>
+                                            <property name="halign">end</property>
+                                            <property name="label">Reset</property>
+                                            <property name="valign">center</property>
+                                          </object>
+                                        </child>
+                                        <child>
+                                          <object class="GtkButton" id="apply_button">
+                                            <property name="css-classes">suggested-action
 pill</property>
-                                        <property name="halign">end</property>
-                                        <property name="label">Apply</property>
-                                        <property name="valign">center</property>
+                                            <property name="halign">end</property>
+                                            <property name="label">Apply</property>
+                                            <property name="valign">center</property>
+                                          </object>
+                                        </child>
                                       </object>
                                     </child>
                                   </object>
                                 </child>
                               </object>
-                            </child>
+                            </property>
                           </object>
                         </property>
+                        <property name="icon-name">applications-engineering-symbolic</property>
+                        <property name="name">control</property>
+                        <property name="title" translatable="yes" context="manager" comments="Tab switcher">Edit Settings</property>
                       </object>
-                    </property>
-                    <property name="icon-name">applications-engineering-symbolic</property>
-                    <property name="name">control</property>
-                    <property name="title">Control</property>
-                  </object>
-                </child>
-                <child>
-                  <object class="AdwViewStackPage">
-                    <property name="child">
-                      <object class="GtkBox" id="file_container">
-                        <property name="margin-bottom">5</property>
-                        <property name="margin-end">5</property>
-                        <property name="margin-start">5</property>
-                        <property name="margin-top">5</property>
-                        <property name="orientation">vertical</property>
+                    </child>
+                    <child>
+                      <object class="AdwViewStackPage">
+                        <property name="child">
+                          <object class="GtkBox" id="file_container">
+                            <property name="margin-bottom">5</property>
+                            <property name="margin-end">5</property>
+                            <property name="margin-start">5</property>
+                            <property name="margin-top">5</property>
+                            <property name="orientation">vertical</property>
+                          </object>
+                        </property>
+                        <property name="icon-name">text-x-generic-symbolic</property>
+                        <property name="name">file</property>
+                        <property name="title" translatable="yes" context="manager" comments="Tab switcher">Files</property>
                       </object>
-                    </property>
-                    <property name="icon-name">text-x-generic-symbolic</property>
-                    <property name="name">file</property>
-                    <property name="title">Files</property>
+                    </child>
                   </object>
                 </child>
               </object>
-            </child>
+            </property>
           </object>
         </property>
         <property name="top-bar-style">raised</property>
@@ -172,7 +176,7 @@ pill</property>
                 <property name="spacing">8</property>
                 <child>
                   <object class="AdwWindowTitle" id="window_title">
-                    <property name="title">Systemd Manager</property>
+                    <property name="title" translatable="yes" context="manager" comments="Window title">Systemd Manager</property>
                   </object>
                 </child>
                 <child>

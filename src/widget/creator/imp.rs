@@ -14,7 +14,6 @@ use crate::{
             launch_creator_page::LaunchCreatorPage, navigation_row::NavigationRow,
             unit_file_creator_page::UnitFileCreatorPage,
         },
-        replace_tags,
     },
 };
 use adw::{prelude::*, subclass::window::AdwWindowImpl};
@@ -23,7 +22,6 @@ use gettextrs::pgettext;
 use gio::{SimpleActionGroup, prelude::ActionMapExtManual};
 use gtk::{TemplateChild, gio, glib, subclass::prelude::*};
 use std::{
-    borrow::Cow,
     cell::{Cell, OnceCell, Ref, RefCell},
     collections::HashSet,
     path::PathBuf,
@@ -437,26 +435,7 @@ impl UnitCreatorWindowImp {
         use_markup: bool,
         action: Option<(&str, String, bool)>,
     ) {
-        let msg = if use_markup {
-            let out = replace_tags(message);
-            Cow::from(out)
-        } else {
-            Cow::from(message)
-        };
-
-        let toast = adw::Toast::builder()
-            .title(msg)
-            .use_markup(use_markup)
-            .build();
-
-        if let Some((action_name, ref button_label, user_session)) = action {
-            info!("Toast action {:?} user_session {user_session}", action);
-            toast.set_action_name(Some(action_name));
-            toast.set_action_target_value(Some(&user_session.to_variant()));
-            toast.set_button_label(Some(button_label));
-        }
-
-        self.toast_overlay.add_toast(toast)
+        crate::widget::add_toast_message(message, use_markup, action, &self.toast_overlay)
     }
 
     fn created_unit_name(&self) -> Vec<String> {

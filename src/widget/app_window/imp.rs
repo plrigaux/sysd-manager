@@ -300,7 +300,7 @@ impl ObjectImpl for AppWindowImpl {
             Some(&pgettext("menu", "Reset all \"failed\" state")),
             Some(ACTION_APP_SYSTEMD_MANAGER_RESET_FAILED),
         );
-        main_menu.append_section(Some(&pgettext("menu", "Manager")), &menu_section);
+        main_menu.append_section(None, &menu_section);
 
         let menu_section = gio::Menu::new();
 
@@ -719,8 +719,7 @@ impl AppWindowImpl {
         action: Option<ToastAction>,
     ) {
         let msg = if use_markup {
-            let out = replace_tags(message);
-            Cow::from(out)
+            replace_tags(message)
         } else {
             Cow::from(message)
         };

@@ -68,6 +68,8 @@ pub struct SystemdManagerDialogImp {
     apply_button: TemplateChild<gtk::Button>,
     #[template_child]
     environment_var_group: TemplateChild<adw::PreferencesGroup>,
+    #[template_child]
+    toast_overlay: TemplateChild<adw::ToastOverlay>,
 
     properties: RefCell<HashMap<String, zbus::OwnedVariant>>,
     level: Cell<UnitDBusLevel>,
@@ -488,6 +490,55 @@ impl ObjectImpl for SystemdManagerDialogImp {
 
         let this = self.downgrade();
         self.apply_button.connect_clicked(move |_b| {
+            enum Apply {
+                LogLevel(bool),
+                LogTarget(bool),
+                Env(bool),
+            }
+
+            impl Apply {
+                fn message(&self) -> String {
+                    match self {
+                        Apply::LogLevel(success) => self.build_msg(*success),
+                        Apply::LogTarget(success) => self.build_msg(*success),
+                        Apply::Env(success) => self.build_msg(*success),
+                    }
+                }
+
+                fn main_message(&self) -> String {
+                    match self {
+                        Apply::LogLevel(_) => {
+                            //Action toast message
+                            pgettext("manager", "Update Log Level")
+                        }
+                        Apply::LogTarget(_) => {
+                            //Action toast message
+                            pgettext("manager", "Update Log Target")
+                        }
+                        Apply::Env(_) => {
+                            //Action toast message
+                            pgettext("manager", "Update Environmental Variables")
+                        }
+                    }
+                }
+
+                fn build_msg(&self, success: bool) -> String {
+                    let msg = self.main_message();
+
+                    let s = if success {
+                        let m = pgettext("manager", "Success");
+                        format!("<green>{m}</green>")
+                    } else {
+                        let m = pgettext("manager", "Failed");
+                        format!("<reed>{m}</red>")
+                    };
+
+                    format!("{} {}", msg, s)
+                }
+            }
+
+            let mut applies = Vec::with_capacity(3);
+
             let this = upgrade!(this);
             {
                 let log_level = this.get_param_value(LOGLEVEL);
@@ -508,11 +559,13 @@ impl ObjectImpl for SystemdManagerDialogImp {
                             this.level.get(),
                             err
                         );
+                        applies.push(Apply::LogLevel(false));
                     } else {
                         if let Ok(v) = zbus::Variant::new(log_level).try_into_owned() {
                             let mut map = this.properties.borrow_mut();
                             map.insert(LOGLEVEL.to_owned(), v.to_owned());
                         }
+                        applies.push(Apply::LogLevel(true));
                     }
                 }
             }
@@ -536,11 +589,13 @@ impl ObjectImpl for SystemdManagerDialogImp {
                             this.level.get(),
                             err
                         );
+                        applies.push(Apply::LogTarget(false));
                     } else {
                         if let Ok(v) = zbus::Variant::new(log_target).try_into_owned() {
                             let mut map = this.properties.borrow_mut();
                             map.insert(LOGTARGET.to_owned(), v.to_owned());
                         }
+                        applies.push(Apply::LogTarget(true));
                     }
                 }
             }
@@ -590,6 +645,7 @@ impl ObjectImpl for SystemdManagerDialogImp {
                     }
                 }
 
+                let mut update = true;
                 let result = if !current_environments.is_empty() && !assignements.is_empty() {
                     let assignements: Vec<&str> =
                         assignements.iter().map(GString::as_str).collect();
@@ -609,11 +665,25 @@ impl ObjectImpl for SystemdManagerDialogImp {
                         assignements.iter().map(GString::as_str).collect();
                     systemd::manager_set_environment_block(this.level.get(), &assignements)
                 } else {
+                    update = false;
                     Ok(())
                 };
 
                 if let Err(err) = result {
                     warn!("Environment variable Error {:?}", err);
+                    applies.push(Apply::Env(false));
+                } else if update {
+                    applies.push(Apply::Env(true));
+                }
+            }
+
+            if applies.is_empty() {
+                let msg = pgettext("manager", "No updates");
+                crate::widget::add_toast_message(&msg, true, None, &this.toast_overlay);
+            } else {
+                for apply in applies {
+                    let msg = apply.message();
+                    crate::widget::add_toast_message(&msg, true, None, &this.toast_overlay);
                 }
             }
 
