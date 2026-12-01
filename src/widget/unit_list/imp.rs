@@ -1887,7 +1887,7 @@ impl UnitListPanelImp {
     }
 
     fn set_unit_filter_count(&self, count: u32) {
-        error!("Filter Count {}", count);
+        debug!("Filter Count {}", count);
 
         // let filter_item = self.unit_filter_count();
         if count == 0 {

@@ -1,6 +1,23 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!--File generated from CHANGELOG.md-->
 <releases>
+	<release version="2.27.0" date="2026-12-01">
+		<description>
+			<p>Added</p>
+			<ul>
+				<li>Can edit the Systemd Manger folloing items : Log Leveol, Log Target, and
+Environmental Variables</li>
+			</ul>
+			<p>Fixed</p>
+			<ul>
+				<li>When filter was loaded from user saved context, it wasn&apos;t displaying any units in
+some cases [Issue 85]</li>
+			</ul>
+		</description>
+		<issues>
+			<issue url="https://github.com/plrigaux/sysd-manager/issues/85">Issue 85</issue>
+		</issues>
+	</release>
 	<release version="2.26.1" date="2026-11-26">
 		<description>
 			<p>Changed</p>
