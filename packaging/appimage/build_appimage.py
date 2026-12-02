@@ -281,11 +281,25 @@ def make_appimage():
     my_env["ARCH"] = "x86_64"
     my_env["VERSION"] = version
 
+    app_file_name = app_image_file_name(version)
+
     bc.cmd_run(
         [
             "appimagetool-x86_64.AppImage",
+            "--updateinformation",
+            "gh-releases-zsync|plrigaux|sysd-manager|latest|SysDManager-*-x86_64*.AppImage.zsync",
             APP_DIR,
-            f"{APP_IMAGE_DIR}/{app_image_file_name(version)}",
+            f"{APP_IMAGE_DIR}/{app_file_name}",
+        ],
+        env=my_env,
+    )
+
+    # To clean the working space
+    bc.cmd_run(
+        [
+            "mv",
+            f"{app_file_name}.zsync",
+            APP_IMAGE_DIR,
         ],
         env=my_env,
     )
@@ -404,7 +418,10 @@ def just_publish():
 
     file = f"{APP_IMAGE_DIR}/{app_image_file_name(version)}"
 
-    # bc.just_publish(version, file)
+    bc.release_upload_file(file)
+
+    file = f"{APP_IMAGE_DIR}/{app_image_file_name(version)}.zsync"
+
     bc.release_upload_file(file)
 
 
