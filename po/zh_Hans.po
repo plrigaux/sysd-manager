@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-01 15:18-0500\n"
+"POT-Creation-Date: 2026-12-02 16:36-0500\n"
 "PO-Revision-Date: 2026-09-11 01:51+0000\n"
 "Last-Translator: CGuo <CGuoXYZ@163.com>\n"
 "Language-Team: Chinese (Simplified Han script) <https://hosted.weblate.org/"
@@ -403,7 +403,7 @@ msgstr ""
 #: data/interfaces/creator/creator_page_mount.ui:37
 #: data/interfaces/creator/creator_page_service.ui:37
 #: data/interfaces/creator/creator_page_timer.ui:37
-#: src/widget/creator/launch_creator_page.rs:418
+#: src/widget/creator/launch_creator_page.rs:426
 #, fuzzy
 msgctxt "create_unit"
 msgid "Unit"
@@ -1116,78 +1116,88 @@ msgctxt "preference"
 msgid "Revert Unit Files"
 msgstr "恢复单元文件"
 
-#: data/interfaces/preferences.ui:298
+#: data/interfaces/preferences.ui:296
+msgctxt "preference"
+msgid "Update Systemd Manager properties, like log level, log target, ..."
+msgstr ""
+
+#: data/interfaces/preferences.ui:297
+msgctxt "preference"
+msgid "Update Manager properties"
+msgstr ""
+
+#: data/interfaces/preferences.ui:304
 msgctxt "preference"
 msgid "Actions"
 msgstr "操作"
 
-#: data/interfaces/preferences.ui:301
+#: data/interfaces/preferences.ui:307
 msgctxt "preference"
 msgid "Create a <b>Drop-in</b> file through the Proxy"
 msgstr "通过代理创建 <b>Drop-in</b> 文件"
 
-#: data/interfaces/preferences.ui:302
+#: data/interfaces/preferences.ui:308
 msgctxt "preference"
 msgid "Create Drop-in"
 msgstr "创建Drop-in 文件"
 
-#: data/interfaces/preferences.ui:307
+#: data/interfaces/preferences.ui:313
 msgctxt "preference"
 msgid "<b>Save file</b> through the Proxy"
 msgstr "通过代理<b>保存文件</b>"
 
-#: data/interfaces/preferences.ui:308
+#: data/interfaces/preferences.ui:314
 msgctxt "preference"
 msgid "Save file"
 msgstr "保存文件"
 
-#: data/interfaces/preferences.ui:313
+#: data/interfaces/preferences.ui:319
 #, fuzzy
 msgctxt "preference"
 msgid "<b>Create file</b> through the Proxy"
 msgstr "通过代理<b>保存文件</b>"
 
-#: data/interfaces/preferences.ui:314
+#: data/interfaces/preferences.ui:320
 #, fuzzy
 msgctxt "preference"
 msgid "Create file"
 msgstr "保存文件"
 
 #. switch subtitle
-#: data/interfaces/preferences.ui:319
+#: data/interfaces/preferences.ui:325
 #, fuzzy
 msgctxt "preference"
 msgid "<b>Delete file</b> through the Proxy"
 msgstr "通过代理<b>保存文件</b>"
 
-#: data/interfaces/preferences.ui:320
+#: data/interfaces/preferences.ui:326
 #, fuzzy
 msgctxt "preference"
 msgid "Delete file"
 msgstr "保存文件"
 
-#: data/interfaces/preferences.ui:328
+#: data/interfaces/preferences.ui:334
 msgctxt "preference"
 msgid "Proxy Behaviors"
 msgstr "代理运行行为"
 
-#: data/interfaces/preferences.ui:331
+#: data/interfaces/preferences.ui:337
 #, fuzzy
 msgid "Start the Proxy when starting SysD Manager"
 msgstr "启动 Sysd Manager 时启动代理"
 
-#: data/interfaces/preferences.ui:332
+#: data/interfaces/preferences.ui:338
 msgctxt "preference"
 msgid "Start Proxy at Start up"
 msgstr "在软件启动时启动代理"
 
-#: data/interfaces/preferences.ui:337
+#: data/interfaces/preferences.ui:343
 #, fuzzy
 msgctxt "preference"
 msgid "Stop the Proxy when closing SysD Manager"
 msgstr "启动 Sysd Manager 时启动代理"
 
-#: data/interfaces/preferences.ui:338
+#: data/interfaces/preferences.ui:344
 msgctxt "preference"
 msgid "Stop Proxy at Close"
 msgstr "关闭时停止代理"
@@ -2503,37 +2513,37 @@ msgid "Creation Failed! {}"
 msgstr ""
 
 #. Faild to reload manager at {System or User level}
-#: src/widget/creator/launch_creator_page.rs:186
+#: src/widget/creator/launch_creator_page.rs:190
 #, rust-format
 msgid "Daemon Reload failed at {} level"
 msgstr ""
 
 #. Action Row New Unit title
-#: src/widget/creator/launch_creator_page.rs:267
-#: src/widget/creator/launch_creator_page.rs:276
-#: src/widget/creator/launch_creator_page.rs:286
-#: src/widget/creator/launch_creator_page.rs:293
+#: src/widget/creator/launch_creator_page.rs:275
+#: src/widget/creator/launch_creator_page.rs:284
+#: src/widget/creator/launch_creator_page.rs:294
+#: src/widget/creator/launch_creator_page.rs:301
 #, fuzzy
 msgctxt "create_unit"
 msgid "Service File"
 msgstr "服务管理器"
 
 #. Action Row New Unit title
-#: src/widget/creator/launch_creator_page.rs:303
+#: src/widget/creator/launch_creator_page.rs:311
 #, fuzzy
 msgctxt "create_unit"
 msgid "Mount File"
 msgstr "单元文件"
 
 #. Tooltip Created new unit file
-#: src/widget/creator/launch_creator_page.rs:405
+#: src/widget/creator/launch_creator_page.rs:413
 #, fuzzy
 msgctxt "create_unit"
 msgid "Show Unit File"
 msgstr "单元文件"
 
 #. Tooltip Created new unit
-#: src/widget/creator/launch_creator_page.rs:421
+#: src/widget/creator/launch_creator_page.rs:429
 msgctxt "create_unit"
 msgid "Show Unit in Browser"
 msgstr ""
@@ -3034,7 +3044,7 @@ msgid "Top Bottom"
 msgstr ""
 
 #. unit file no preference style selected
-#: src/widget/preferences/imp.rs:464
+#: src/widget/preferences/imp.rs:467
 msgctxt "pref file style"
 msgid "None"
 msgstr ""
