@@ -133,7 +133,7 @@ mod imp {
 
             if self.daemon_reload_switch.is_active() {
                 let level = window.level();
-                info!("Call reload deamon");
+                info!("Call reload daemon");
 
                 self.daemon_reload(window.clone(), level);
             }
