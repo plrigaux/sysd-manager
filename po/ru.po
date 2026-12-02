@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-02 16:36-0500\n"
+"POT-Creation-Date: 2026-12-02 17:36-0500\n"
 "PO-Revision-Date: 2026-11-25 07:51+0000\n"
 "Last-Translator: Andrei Stepanov <adem@users.noreply.hosted.weblate.org>\n"
 "Language-Team: Russian <https://hosted.weblate.org/projects/sysd-manager/"
@@ -1237,8 +1237,9 @@ msgid "Open columns manager"
 msgstr "Открыть менеджер столбцов"
 
 #: data/interfaces/shortcuts.ui:74
+#, fuzzy
 msgctxt "shortcut window"
-msgid "Deamon Reload"
+msgid "Daemon Reload"
 msgstr "Перезагрузка демона"
 
 #: data/interfaces/shortcuts.ui:80
@@ -4268,6 +4269,10 @@ msgstr "Секунды с начала эпохи"
 msgctxt "pref time style"
 msgid "Micro seconds since the epoch"
 msgstr "Микросекунды с начала эпохи"
+
+#~ msgctxt "shortcut window"
+#~ msgid "Deamon Reload"
+#~ msgstr "Перезагрузка демона"
 
 #~ msgctxt "menu"
 #~ msgid "Manager"

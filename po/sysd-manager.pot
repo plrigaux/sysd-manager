@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-02 16:36-0500\n"
+"POT-Creation-Date: 2026-12-02 17:36-0500\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -1212,7 +1212,7 @@ msgstr ""
 
 #: data/interfaces/shortcuts.ui:74
 msgctxt "shortcut window"
-msgid "Deamon Reload"
+msgid "Daemon Reload"
 msgstr ""
 
 #: data/interfaces/shortcuts.ui:80

@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-02 16:36-0500\n"
+"POT-Creation-Date: 2026-12-02 17:36-0500\n"
 "PO-Revision-Date: 2026-09-11 01:51+0000\n"
 "Last-Translator: CGuo <CGuoXYZ@163.com>\n"
 "Language-Team: Chinese (Simplified Han script) <https://hosted.weblate.org/"
@@ -1271,7 +1271,7 @@ msgstr "打开列管理器"
 #: data/interfaces/shortcuts.ui:74
 #, fuzzy
 msgctxt "shortcut window"
-msgid "Deamon Reload"
+msgid "Daemon Reload"
 msgstr "重载所有单元配置"
 
 #: data/interfaces/shortcuts.ui:80
@@ -4269,6 +4269,11 @@ msgstr ""
 msgctxt "pref time style"
 msgid "Micro seconds since the epoch"
 msgstr ""
+
+#, fuzzy
+#~ msgctxt "shortcut window"
+#~ msgid "Deamon Reload"
+#~ msgstr "重载所有单元配置"
 
 #, fuzzy
 #~ msgctxt "menu"

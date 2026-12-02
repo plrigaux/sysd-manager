@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: \n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-02 16:36-0500\n"
+"POT-Creation-Date: 2026-12-02 17:36-0500\n"
 "PO-Revision-Date: 2026-04-10 23:09+0000\n"
 "Last-Translator: Priit Jõerüüt <jrthwlate@users.noreply.hosted.weblate.org>\n"
 "Language-Team: Estonian <https://hosted.weblate.org/projects/sysd-manager/"
@@ -1252,9 +1252,10 @@ msgid "Open columns manager"
 msgstr "Ava veergude haldur"
 
 #: data/interfaces/shortcuts.ui:74
+#, fuzzy
 msgctxt "shortcut window"
-msgid "Deamon Reload"
-msgstr "Laadi taustateenus uuesti"
+msgid "Daemon Reload"
+msgstr "Laadi taustateenused uuesti"
 
 #: data/interfaces/shortcuts.ui:80
 #, fuzzy
@@ -4263,6 +4264,10 @@ msgstr "Sekundeid epohhi algusest"
 msgctxt "pref time style"
 msgid "Micro seconds since the epoch"
 msgstr "Mikrosekundeid epohhi algusest"
+
+#~ msgctxt "shortcut window"
+#~ msgid "Deamon Reload"
+#~ msgstr "Laadi taustateenus uuesti"
 
 #, fuzzy
 #~ msgctxt "menu"

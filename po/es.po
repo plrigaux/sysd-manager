@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: \n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-02 16:36-0500\n"
+"POT-Creation-Date: 2026-12-02 17:36-0500\n"
 "PO-Revision-Date: 2025-08-14 23:57+0000\n"
 "Last-Translator: Anonymous <noreply@weblate.org>\n"
 "Language-Team: Spanish <https://hosted.weblate.org/projects/sysd-manager/"
@@ -1267,7 +1267,7 @@ msgstr ""
 #: data/interfaces/shortcuts.ui:74
 #, fuzzy
 msgctxt "shortcut window"
-msgid "Deamon Reload"
+msgid "Daemon Reload"
 msgstr "Cargado"
 
 #: data/interfaces/shortcuts.ui:80
@@ -4366,6 +4366,11 @@ msgstr "Segundos desde la época"
 msgctxt "pref time style"
 msgid "Micro seconds since the epoch"
 msgstr "Microsegundos desde la época"
+
+#, fuzzy
+#~ msgctxt "shortcut window"
+#~ msgid "Deamon Reload"
+#~ msgstr "Cargado"
 
 #, fuzzy
 #~ msgctxt "menu"

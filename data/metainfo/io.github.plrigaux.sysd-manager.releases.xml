@@ -17,6 +17,7 @@
 			<ul>
 				<li>Fixed the issue where Appimage fails to open when it has a space in the file name
 [Issue 89]</li>
+				<li>Typos</li>
 			</ul>
 		</description>
 		<issues>
@@ -652,7 +653,7 @@ panel</li>
 			</ul>
 			<p>Fixed</p>
 			<ul>
-				<li>Deamon reload on proxy</li>
+				<li>Daemon reload on proxy</li>
 				<li>Create drop-in UX</li>
 			</ul>
 		</description>

@@ -71,7 +71,7 @@
         <child>
           <object class="AdwShortcutsItem">
             <property name="action-name">app.daemon-reload</property>
-            <property name="title" translatable="yes" context="shortcut window">Deamon Reload</property>
+            <property name="title" translatable="yes" context="shortcut window">Daemon Reload</property>
           </object>
         </child>
         <child>

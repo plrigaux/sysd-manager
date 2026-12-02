@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: \n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-02 16:36-0500\n"
+"POT-Creation-Date: 2026-12-02 17:36-0500\n"
 "PO-Revision-Date: 2026-10-06 18:51+0000\n"
 "Last-Translator: Pavel Borecki <pavel.borecki@gmail.com>\n"
 "Language-Team: Czech <https://hosted.weblate.org/projects/sysd-manager/"
@@ -1273,9 +1273,10 @@ msgid "Open columns manager"
 msgstr "Otevřít správce sloupců"
 
 #: data/interfaces/shortcuts.ui:74
+#, fuzzy
 msgctxt "shortcut window"
-msgid "Deamon Reload"
-msgstr "Znovu načíst proces služby"
+msgid "Daemon Reload"
+msgstr "Znovu načíst proces služba"
 
 #: data/interfaces/shortcuts.ui:80
 msgctxt "shortcut window"
@@ -4336,6 +4337,10 @@ msgstr ""
 msgctxt "pref time style"
 msgid "Micro seconds since the epoch"
 msgstr ""
+
+#~ msgctxt "shortcut window"
+#~ msgid "Deamon Reload"
+#~ msgstr "Znovu načíst proces služby"
 
 #, fuzzy
 #~ msgctxt "menu"

@@ -108,7 +108,7 @@ mod imp {
                                 Some(&level.index().to_variant()),
                             )
                         {
-                            warn!("Action Deamon Reload Error {:?}", err);
+                            warn!("Action Daemon Reload Error {:?}", err);
                         }
                         // rem unit in browser
                         // TODO check if Daemon reload rem the unit
