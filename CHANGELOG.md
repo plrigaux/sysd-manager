@@ -15,6 +15,9 @@ If this project saves you or your company time, consider [sponsoring](https://gi
 - Include update metadata for appimage [Issue 90](https://github.com/plrigaux/sysd-manager/issues/90)
 - Add a proxy switch for updating Systemd Manager properties
 
+### Changed
+- Polish translation
+
 ### Fixed
 - Fixed the issue where Appimage fails to open when it has a space in the file name
 [Issue 89](https://github.com/plrigaux/sysd-manager/issues/89)
