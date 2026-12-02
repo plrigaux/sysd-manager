@@ -17,6 +17,8 @@ pub const KEY_PREF_USE_PROXY_DELETE_FILE: &str = "pref-use-proxy-delete-file";
 pub const KEY_PREF_USE_PROXY_REVERT_UNIT_FILE: &str = "pref-use-proxy-revert-unit-file";
 pub const KEY_PREF_PROXY_START_AT_STARTUP: &str = "pref-proxy-start-at-startup";
 pub const KEY_PREF_PROXY_STOP_AT_CLOSE: &str = "pref-proxy-stop-at-close";
+pub const KEY_PREF_USE_PROXY_UPDATE_MANAGER_PROPERTIES: &str =
+    "pref-use-proxy-update-proxy-manager";
 
 pub static PROXY_SWITCHER: LazyLock<ProxySwitcher> = LazyLock::new(|| {
     let ps = ProxySwitcher::default();
@@ -60,7 +62,8 @@ pub static PROXY_SWITCHER: LazyLock<ProxySwitcher> = LazyLock::new(|| {
         ps.set_start_at_startup(val);
         let val = settings.boolean(KEY_PREF_PROXY_STOP_AT_CLOSE);
         ps.set_stop_at_close(val);
-        ps.set_manager(true);
+        let val = settings.boolean(KEY_PREF_USE_PROXY_UPDATE_MANAGER_PROPERTIES);
+        ps.set_update_manager_properties(val);
     }
     ps
 });
@@ -224,11 +227,11 @@ impl ProxySwitcher {
         *self.reload.write().unwrap() = value;
     }
 
-    pub fn manager(&self) -> bool {
+    pub fn update_manager_properties(&self) -> bool {
         *self.manager.read().unwrap()
     }
 
-    pub fn set_manager(&self, value: bool) {
+    pub fn set_update_manager_properties(&self, value: bool) {
         *self.manager.write().unwrap() = value;
     }
 
@@ -247,5 +250,6 @@ impl ProxySwitcher {
             || self.create_file()
             || self.enable_unit_file()
             || self.revert_unit_file()
+            || self.update_manager_properties()
     }
 }

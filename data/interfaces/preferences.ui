@@ -291,6 +291,12 @@ You can set the application's Dbus level to &lt;u&gt;System&lt;/u&gt; if you wan
                 <property name="title" translatable="yes" context="preference">Revert Unit Files</property>
               </object>
             </child>
+            <child>
+              <object class="AdwSwitchRow" id="proxy_update_manager_properties_switch">
+                <property name="subtitle" translatable="yes" context="preference">Update Systemd Manager properties, like log level, log target, ...</property>
+                <property name="title" translatable="yes" context="preference">Update Manager properties</property>
+              </object>
+            </child>
           </object>
         </child>
         <child>

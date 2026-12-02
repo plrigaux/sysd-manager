@@ -87,42 +87,9 @@ pub(crate) async fn get_proxy_async<'a>() -> Result<SysDManagerProxyComProxy<'a>
     Ok(proxy)
 }
 
-// pub async fn start_unit(unit_name: &str, mode: &str) -> Result<String, SystemdErrors> {
-//     let proxy = get_proxy_async().await?;
-
-//     let s = proxy.start_unit(unit_name, mode).await?;
-//     Ok(s.to_string())
-// }
-
-// pub async fn stop_unit(unit_name: &str, mode: &str) -> Result<String, SystemdErrors> {
-//     let proxy = get_proxy_async().await?;
-
-//     let s = proxy.stop_unit(unit_name, mode).await?;
-//     Ok(s.to_string())
-// }
-
-// pub async fn restart_unit(unit_name: &str, mode: &str) -> Result<String, SystemdErrors> {
-//     let proxy = get_proxy_async().await?;
-
-//     let s = proxy.restart_unit(unit_name, mode).await?;
-//     Ok(s.to_string())
-// }
-
 pub async fn clean_unit(unit_name: &str, what: &[&str]) -> Result<(), SystemdErrors> {
     info!("By Proxy clean unit {:?}", what);
     get_proxy_async().await?.clean_unit(unit_name, what).await?;
-    Ok(())
-}
-
-pub async fn freeze_unit(unit_name: &str) -> Result<(), SystemdErrors> {
-    info!("By Proxy Freeze unit");
-    get_proxy_async().await?.freeze_unit(unit_name).await?;
-    Ok(())
-}
-
-pub async fn thaw_unit(unit_name: &str) -> Result<(), SystemdErrors> {
-    info!("By Proxy Thaw unit ");
-    get_proxy_async().await?.thaw_unit(unit_name).await?;
     Ok(())
 }
 
@@ -231,19 +198,4 @@ pub async fn create_file(file_path: &str, content: &str) -> Result<u64, SystemdE
         .create_file(file_path, content)
         .await
         .map_err(|e| e.into())
-}
-
-pub async fn reset_failed_unit(unit_name: &str) -> Result<(), SystemdErrors> {
-    info!("By Proxy Reset Failed Unit {:?}", unit_name);
-    let proxy: SysDManagerProxyComProxy<'_> = get_proxy_async().await?;
-    proxy
-        .reset_failed_unit(unit_name)
-        .await
-        .map_err(|err| err.into())
-}
-
-pub async fn reset_failed() -> Result<(), SystemdErrors> {
-    info!("By Proxy Reset Failed");
-    let proxy: SysDManagerProxyComProxy<'_> = get_proxy_async().await?;
-    proxy.reset_failed().await.map_err(|err| err.into())
 }

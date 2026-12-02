@@ -148,6 +148,9 @@ pub struct PreferencesDialogImpl {
     filter_case_insensitive_default_switch: TemplateChild<adw::SwitchRow>,
 
     #[template_child]
+    proxy_update_manager_properties_switch: TemplateChild<adw::SwitchRow>,
+
+    #[template_child]
     list_active_status_as_icon: TemplateChild<adw::SwitchRow>,
 
     #[template_child]
@@ -555,7 +558,7 @@ impl ObjectImpl for PreferencesDialogImpl {
                     KEY_PREF_USE_PROXY_RELOAD_UNIT, KEY_PREF_USE_PROXY_RESTART,
                     KEY_PREF_USE_PROXY_REVERT_UNIT_FILE, KEY_PREF_USE_PROXY_SAVE_FILE,
                     KEY_PREF_USE_PROXY_START, KEY_PREF_USE_PROXY_STOP, KEY_PREF_USE_PROXY_THAW,
-                    PROXY_SWITCHER,
+                    KEY_PREF_USE_PROXY_UPDATE_MANAGER_PROPERTIES, PROXY_SWITCHER,
                 },
             };
 
@@ -695,6 +698,14 @@ impl ObjectImpl for PreferencesDialogImpl {
                 )
                 .build();
 
+            settings
+                .bind::<adw::SwitchRow>(
+                    KEY_PREF_USE_PROXY_UPDATE_MANAGER_PROPERTIES,
+                    self.proxy_update_manager_properties_switch.as_ref(),
+                    "active",
+                )
+                .build();
+
             self.proxy_start_switch.connect_active_notify(|switch| {
                 PROXY_SWITCHER.set_start(switch.is_active());
             });
@@ -773,6 +784,11 @@ impl ObjectImpl for PreferencesDialogImpl {
                     PROXY_SWITCHER.set_stop_at_close(switch.is_active());
                 });
 
+            self.proxy_update_manager_properties_switch
+                .connect_active_notify(|switch| {
+                    PROXY_SWITCHER.set_update_manager_properties(switch.is_active());
+                });
+
             let proxy_start_switch = self.proxy_start_switch.clone();
             let proxy_stop_switch = self.proxy_stop_switch.clone();
             let proxy_restart_switch = self.proxy_restart_switch.clone();
@@ -790,6 +806,8 @@ impl ObjectImpl for PreferencesDialogImpl {
             let proxy_revert_unit_file_switch = self.proxy_revert_unit_file_switch.clone();
             let start_proxy_at_startup_switch = self.start_proxy_at_startup_switch.clone();
             let stop_proxy_at_close_switch = self.stop_proxy_at_close_switch.clone();
+            let proxy_change_manager_properties_switch =
+                self.proxy_update_manager_properties_switch.clone();
 
             let group_of_switches = [
                 proxy_start_switch,
@@ -809,6 +827,7 @@ impl ObjectImpl for PreferencesDialogImpl {
                 proxy_revert_unit_file_switch,
                 start_proxy_at_startup_switch,
                 stop_proxy_at_close_switch,
+                proxy_change_manager_properties_switch,
             ];
 
             let sum: usize = group_of_switches

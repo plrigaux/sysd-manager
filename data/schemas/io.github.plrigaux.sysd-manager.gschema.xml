@@ -342,6 +342,10 @@
       <default>true</default>
       <summary>Default settings for search and filters</summary>
     </key>
+    <key name="pref-use-proxy-update-proxy-manager" type="b">
+      <default>true</default>
+      <summary>Use Proxy to update Systemd manager properties</summary>
+    </key>
     <key name="pref-proxy-start-at-startup" type="b">
       <default>false</default>
       <summary>Start the Proxy when starting SysD Manager</summary>
