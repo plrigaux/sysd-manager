@@ -17,6 +17,7 @@ If this project saves you or your company time, consider [sponsoring](https://gi
 
 ### Changed
 - Polish translation
+- French translation
 
 ### Fixed
 - Fixed the issue where Appimage fails to open when it has a space in the file name
