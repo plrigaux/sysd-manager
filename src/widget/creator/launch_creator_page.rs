@@ -65,15 +65,19 @@ mod imp {
 
         #[template_child]
         daemon_reload_switch: TemplateChild<adw::SwitchRow>,
+
         #[template_child]
         enable_switch: TemplateChild<adw::SwitchRow>,
+
         #[template_child]
         start_switch: TemplateChild<adw::SwitchRow>,
+
         #[template_child]
         close_on_create_checkbox: TemplateChild<gtk::CheckButton>,
 
         #[template_child]
         artefacts_group: TemplateChild<adw::PreferencesGroup>,
+
         pub(super) window: OnceCell<WeakRef<UnitCreatorWindow>>,
         rows: RefCell<Vec<InfoRow>>,
     }
@@ -259,6 +263,10 @@ mod imp {
             let window = self.window.get().unwrap();
             let window = upgrade!(window);
             let creation_type = window.creation_type();
+
+            while let Some(child) = self.artefacts_group.row(0) {
+                self.artefacts_group.remove(&child);
+            }
 
             let rows = match creation_type {
                 UnitCreateType::Service => {
