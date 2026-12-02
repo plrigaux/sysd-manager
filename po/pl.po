@@ -7,8 +7,8 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-02 16:36-0500\n"
-"PO-Revision-Date: 2026-11-27 17:29+0000\n"
+"POT-Creation-Date: 2026-11-23 14:47-0500\n"
+"PO-Revision-Date: 2026-12-02 21:47+0000\n"
 "Last-Translator: NooB9496 <noob9496@users.noreply.hosted.weblate.org>\n"
 "Language-Team: Polish <https://hosted.weblate.org/projects/sysd-manager/"
 "translation/pl/>\n"
@@ -18,7 +18,7 @@ msgstr ""
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=3; plural=(n==1 ? 0 : n%10>=2 && n%10<=4 && (n%100<10 "
 "|| n%100>=20) ? 1 : 2);\n"
-"X-Generator: Weblate 2026.12.dev0\n"
+"X-Generator: Weblate 2026.12.1.dev0\n"
 
 #. Desktop File Name please do not translate
 #: data/applications/io.github.plrigaux.sysd-manager.desktop:3
@@ -173,7 +173,7 @@ msgstr ""
 #: data/interfaces/control_action_dialog.ui:66
 msgctxt "enable unit file"
 msgid "Force"
-msgstr ""
+msgstr "Wymuś"
 
 #. subtitle
 #: data/interfaces/control_action_dialog.ui:71
@@ -182,52 +182,54 @@ msgid ""
 "Add or remove the symlinks in /etc/systemd/system.attached and /run/systemd/"
 "system.attached"
 msgstr ""
+"Dodaj lub usuń dowiązania symboliczne w katalogach /etc/systemd/"
+"system.attached i /run/systemd/system.attached"
 
 #. title
 #: data/interfaces/control_action_dialog.ui:73
 msgctxt "enable unit file"
 msgid "Portable"
-msgstr ""
+msgstr "Przenośny"
 
 #. subtitle
 #: data/interfaces/control_action_dialog.ui:87
 msgctxt "enable unit file"
 msgid "Start Unit just after being enabled"
-msgstr ""
+msgstr "Uruchom moduł zaraz po jego włączeniu"
 
 #. title
 #: data/interfaces/control_action_dialog.ui:88
 msgctxt "enable unit file"
 msgid "Run now"
-msgstr ""
+msgstr "Uruchom teraz"
 
 #. title
 #: data/interfaces/control_action_dialog.ui:93
 msgctxt "enable unit file"
 msgid "Starting mode options"
-msgstr ""
+msgstr "Opcje trybu startowego"
 
 #. title
 #: data/interfaces/control_action_dialog.ui:94
 msgctxt "enable unit file"
 msgid "Run mode"
-msgstr ""
+msgstr "Tryb pracy"
 
 #. button
 #: data/interfaces/control_action_dialog.ui:106
 msgctxt "enable unit file"
 msgid "Reset"
-msgstr ""
+msgstr "Reset"
 
 #. button
 #: data/interfaces/control_action_dialog.ui:114
 msgctxt "enable unit file"
 msgid "Enable"
-msgstr ""
+msgstr "Włącz"
 
 #: data/interfaces/creator/Creator.ui:22
 msgid "How to jailbreak"
-msgstr ""
+msgstr "Jak wykonać jailbreak"
 
 #. Flatpak jail break info
 #: data/interfaces/creator/Creator.ui:24
@@ -238,12 +240,17 @@ msgid ""
 "You need to \"jailbreak\" your Flatpak application to allow it to run sub-"
 "programs or to save files on the host system."
 msgstr ""
+"Aby funkcja \"Utwórz jednostkę\" działała poprawnie, musi mieć pewne "
+"uprawnienia dostępu.\n"
+"\n"
+"Musisz \"odblokować\" swoją aplikację Flatpak, aby umożliwić jej "
+"uruchamianie podprogramów lub zapisywanie plików w systemie hosta."
 
 #. info subtitle
 #: data/interfaces/creator/create_first.ui:33
 msgctxt "create_unit"
 msgid "Create a task"
-msgstr ""
+msgstr "Utwórz zadanie"
 
 #. Unit type selection
 #. Panel title
@@ -253,25 +260,25 @@ msgstr ""
 #: data/interfaces/creator/creator_page_service.ui:65
 msgctxt "create_unit"
 msgid "Service"
-msgstr ""
+msgstr "Usługa"
 
 #. info subtitle
 #: data/interfaces/creator/create_first.ui:47
 msgctxt "create_unit"
 msgid "Create a scheduled task"
-msgstr ""
+msgstr "Utwórz zaplanowane zadanie"
 
 #. Unit type selection
 #: data/interfaces/creator/create_first.ui:48
 msgctxt "create_unit"
 msgid "Timer with Service"
-msgstr ""
+msgstr "Licznik czasu z serwisem"
 
 #. info subtitle
 #: data/interfaces/creator/create_first.ui:61
 msgctxt "create_unit"
 msgid "Trigger an existing task (service)"
-msgstr ""
+msgstr "Uruchom istniejące zadanie (usługę)"
 
 #. Unit type selection
 #. Prefererence group
@@ -279,13 +286,13 @@ msgstr ""
 #: data/interfaces/creator/creator_page_timer.ui:94
 msgctxt "create_unit"
 msgid "Timer"
-msgstr ""
+msgstr "Licznik czasu"
 
 #. info subtitle
 #: data/interfaces/creator/create_first.ui:75
 msgctxt "unit creation"
 msgid "Create a mount unit"
-msgstr ""
+msgstr "Utwórz jednostkę montowania"
 
 #. Unit type selection
 #. Panel Title
@@ -295,83 +302,84 @@ msgstr ""
 #: data/interfaces/creator/creator_page_mount.ui:55
 msgctxt "create_unit"
 msgid "Mount"
-msgstr ""
+msgstr "Zamontuj"
 
 #. Group title
 #: data/interfaces/creator/create_first.ui:90
 msgctxt "create_unit"
 msgid "Process Management Modes"
-msgstr ""
+msgstr "Tryby zarządzania procesami"
 
 #. Unit type selection
 #: data/interfaces/creator/create_first.ui:95
 msgctxt "create_unit"
 msgid "Create unit at System level"
-msgstr ""
+msgstr "Utwórz jednostkę na poziomie systemu"
 
 #: data/interfaces/creator/create_first.ui:96
 msgid "System"
-msgstr ""
+msgstr "System"
 
 #. Unit type selection
 #: data/interfaces/creator/create_first.ui:109
 msgctxt "create_unit"
 msgid "Create unit at User level"
-msgstr ""
+msgstr "Utwórz jednostkę na poziomie użytkownika"
 
 #. Unit type selection
 #: data/interfaces/creator/create_first.ui:110
 msgctxt "create_unit"
 msgid "User Session"
-msgstr ""
+msgstr "Sesja Użytkownika"
 
 #. info subtitle
 #: data/interfaces/creator/create_first.ui:127
 msgctxt "create_unit"
 msgid "Runtime units are discarded at next reboot"
 msgstr ""
+"Jednostki wykonawcze zostaną usunięte przy następnym ponownym uruchomieniu"
 
 #. info subtitle
 #: data/interfaces/creator/create_first.ui:128
 msgctxt "create_unit"
 msgid "Runtime"
-msgstr ""
+msgstr "Czas wykonania"
 
 #. Prefererence group after creation options
 #: data/interfaces/creator/creator_end_page.ui:18
 msgctxt "create_unit"
 msgid "After creation"
-msgstr ""
+msgstr "Po utworzeniu"
 
 #. switch row subtitle
 #: data/interfaces/creator/creator_end_page.ui:23
 msgctxt "create_unit"
 msgid "Reload systemd config"
-msgstr ""
+msgstr "Odśwież konfigurację systemd"
 
 #. switch row title
 #: data/interfaces/creator/creator_end_page.ui:24
 msgctxt "create_unit"
 msgid "Daemon Reload"
-msgstr ""
+msgstr "Przeładowanie Daemona"
 
 #. Switch row subtitle
 #: data/interfaces/creator/creator_end_page.ui:35
 msgctxt "create_unit"
 msgid "Start Unit after creation"
-msgstr ""
+msgstr "Uruchom jednostkę po utworzeniu"
 
 #. Option to start after creation
 #: data/interfaces/creator/creator_end_page.ui:36
 msgctxt "create_unit"
 msgid "Start"
-msgstr ""
+msgstr "Start"
 
 #. Creation end page action row subtitle
 #: data/interfaces/creator/creator_end_page.ui:41
 msgctxt "create_unit"
 msgid "Close this window after successful creation"
-msgstr ""
+msgstr "Zamknij to okno po pomyślnym utworzeniu"
 
 #. Creation end page action row title
 #: data/interfaces/creator/creator_end_page.ui:42
@@ -379,7 +387,7 @@ msgctxt ""
 "create_unit\n"
 "\n"
 msgid "Close on create"
-msgstr ""
+msgstr "Zamknij po utworzeniu"
 
 #. Preference section title
 #. Prefererence group
@@ -391,13 +399,13 @@ msgstr ""
 #: src/widget/creator/launch_creator_page.rs:426
 msgctxt "create_unit"
 msgid "Unit"
-msgstr ""
+msgstr "Jednostka"
 
 #. Preference Section title
 #: data/interfaces/creator/creator_page_mount.ui:98
 msgctxt "create_unit"
 msgid "Mount Advanced"
-msgstr ""
+msgstr "Montaż zaawansowany"
 
 #. Preference Section title
 #. Prefererence group
@@ -407,35 +415,35 @@ msgstr ""
 #: data/interfaces/creator/creator_page_timer.ui:118
 msgctxt "create_unit"
 msgid "Install"
-msgstr ""
+msgstr "Instaluj"
 
 #. Prefererence group
 #: data/interfaces/creator/creator_page_service.ui:179
 msgctxt "create_unit"
 msgid "Resource Control"
-msgstr ""
+msgstr "Kontrola zasobów"
 
 #. Button to add Monotonic timer
 #: data/interfaces/creator/creator_page_timer.ui:52
 msgctxt "create_unit"
 msgid "Add"
-msgstr ""
+msgstr "Dodaj"
 
 #. Button to add Realtime timer
 #: data/interfaces/creator/creator_page_timer.ui:60
 msgctxt "create_unit"
 msgid "Real-time Timer"
-msgstr ""
+msgstr "Licznik czasu rzeczywistego"
 
 #. Prefererence group title
 #: data/interfaces/creator/creator_page_timer.ui:81
 msgctxt "create_unit"
 msgid "Timer Triggers"
-msgstr ""
+msgstr "Wyzwalacze czasowe"
 
 #: data/interfaces/creator/creator_page_timer.ui:102
 msgid "Catch up missed runs after boot "
-msgstr ""
+msgstr "Nadrabianie pominiętych uruchomień po starcie systemu "
 
 #. Translators: placeholder text of the search entry from AdwComboRow.
 #. It should be phrased as a verb
@@ -443,36 +451,38 @@ msgstr ""
 #. It should be phrased as a verb
 #: data/interfaces/creator/mydrop.ui:30 src/widget/creator/dropdown.rs:459
 msgid "Search"
-msgstr ""
+msgstr "Wyszukaj"
 
 #: data/interfaces/creator/nav_row.ui:28
 msgid ""
 "🙏🏻 Please donate — every contribution helps me to prove to my wife that "
 "this project is more than just “another coding hobby”"
 msgstr ""
+"🙏🏻 Proszę o wsparcie finansowe — każda kwota pomaga mi udowodnić żonie, że "
+"ten projekt to coś więcej niż tylko “kolejne hobby związane z programowaniem“"
 
 #. Navigation Button
 #: data/interfaces/creator/nav_row.ui:51
 msgctxt "create_unit"
 msgid "Previous"
-msgstr ""
+msgstr "Poprzedni"
 
 #. Navigation Button
 #: data/interfaces/creator/nav_row.ui:82
 msgctxt "create_unit"
 msgid "File"
-msgstr ""
+msgstr "Plik"
 
 #. Navigation Button
 #: data/interfaces/creator/nav_row.ui:101
 msgctxt "create_unit"
 msgid "Next"
-msgstr ""
+msgstr "Następny"
 
 #: data/interfaces/ex_menu_button.ui:40
 msgctxt "extented menu button"
 msgid "Clear"
-msgstr ""
+msgstr "Wyczyść"
 
 #. toggle button tooltip text
 #: data/interfaces/journal_panel.ui:19
@@ -481,71 +491,72 @@ msgstr ""
 #: data/interfaces/unit_status_panel.ui:20 src/widget/text_search/mod.rs:60
 msgctxt "text_find"
 msgid "Find in Text"
-msgstr ""
+msgstr "Wyszukaj w tekście"
 
 #. button
 #: data/interfaces/journal_panel.ui:28
 msgctxt "journal"
 msgid "Refresh"
-msgstr ""
+msgstr "Odśwież"
 
 #: data/interfaces/journal_panel.ui:33
 msgctxt "journal"
 msgid "Clear journal events and refetch them"
-msgstr ""
+msgstr "Wyczyść zdarzenia dziennika i pobierz je ponownie"
 
 #. checkbox to follow logs
 #: data/interfaces/journal_panel.ui:39
 msgctxt "journal"
 msgid "Follow"
-msgstr ""
+msgstr "Śledź"
 
 #: data/interfaces/journal_panel.ui:40
 msgctxt "journal"
 msgid "Enable new entries continuous print as they are appended to the journal"
 msgstr ""
+"Włącz ciągłe wyświetlanie nowych wpisów w miarę ich dodawania do dziennika"
 
 #. tooltip
 #: data/interfaces/journal_panel.ui:55
 msgctxt "journal"
 msgid "Toggle events display order"
-msgstr ""
+msgstr "Przełącz kolejność wyświetlania wydarzeń"
 
 #. tooltip
 #: data/interfaces/journal_panel.ui:73
 msgctxt "journal"
 msgid "List the boots of the system"
-msgstr ""
+msgstr "Wyświetl listę bootów systemu"
 
 #. button
 #: data/interfaces/journal_panel.ui:78
 msgctxt "journal"
 msgid "List Boots"
-msgstr ""
+msgstr "Lista Bootów"
 
 #. button
 #: data/interfaces/journal_panel.ui:99
 msgctxt "journal"
 msgid "Current boot"
-msgstr ""
+msgstr "Obecny boot"
 
 #. button
 #: data/interfaces/journal_panel.ui:109
 msgctxt "journal"
 msgid "All events"
-msgstr ""
+msgstr "Wszystkie zdarzenia"
 
 #. title
 #: data/interfaces/journal_panel.ui:118
 msgctxt "journal"
 msgid "Boot id"
-msgstr ""
+msgstr "Boot id"
 
 #. wiki link
 #: data/interfaces/journal_panel.ui:165
 msgctxt "journal"
 msgid "For more information"
-msgstr ""
+msgstr "Więcej informacji"
 
 #. description
 #: data/interfaces/journal_panel.ui:169
@@ -554,101 +565,103 @@ msgid ""
 "Either there are no log events to display, or you don't have permission to "
 "access them."
 msgstr ""
+"Albo nie ma żadnych zdarzeń dziennika do wyświetlenia, albo nie masz "
+"uprawnień dostępu do nich."
 
 #. title
 #: data/interfaces/journal_panel.ui:171
 msgctxt "journal"
 msgid "No journal events"
-msgstr ""
+msgstr "Brak zdarzeń dziennika"
 
 #. group
 #: data/interfaces/kill_panel.ui:20
 msgctxt "kill"
 msgid "Parameters"
-msgstr ""
+msgstr "Parametry"
 
 #. title
 #: data/interfaces/kill_panel.ui:23
 msgctxt "kill"
 msgid "Unix signal"
-msgstr ""
+msgstr "Sygnał systemu Unix"
 
 #. subtitle
 #: data/interfaces/kill_panel.ui:29
 msgctxt "kill"
 msgid "Unit related processes"
-msgstr ""
+msgstr "Procesy związane z jednostką"
 
 #. title
 #: data/interfaces/kill_panel.ui:30
 msgctxt "kill"
 msgid "Who to kill"
-msgstr ""
+msgstr "Kogo zabić"
 
 #. title
 #: data/interfaces/kill_panel.ui:37
 msgctxt "kill"
 msgid "Signal Value"
-msgstr ""
+msgstr "Wartość sygnału"
 
 #. button
 #: data/interfaces/kill_panel.ui:51
 msgctxt "kill"
 msgid "Send"
-msgstr ""
+msgstr "Wyślij"
 
 #. description
 #: data/interfaces/kill_panel.ui:60
 msgctxt "kill"
 msgid "Most common Linux signals"
-msgstr ""
+msgstr "Najczęściej spotykane sygnały w systemie Linux"
 
 #. description
 #: data/interfaces/kill_panel.ui:62
 msgctxt "kill"
 msgid "Common Unix signals"
-msgstr ""
+msgstr "Typowe sygnały systemu Unix"
 
 #. button
 #: data/interfaces/kill_panel.ui:83
 msgctxt "kill"
 msgid "Send Kill Signal to Unit"
-msgstr ""
+msgstr "Wyślij sygnał zakończenia do jednostki"
 
 #: data/interfaces/list_boots.ui:37
 msgctxt "boot list column"
 msgid "Index"
-msgstr ""
+msgstr "Indeks"
 
 #: data/interfaces/list_boots.ui:44
 msgctxt "boot list column"
 msgid "Offset"
-msgstr ""
+msgstr "Przesunięcie"
 
 #: data/interfaces/list_boots.ui:52
 msgctxt "boot list column"
 msgid "Boot Id"
-msgstr ""
+msgstr "Boot Id"
 
 #: data/interfaces/list_boots.ui:60
 msgctxt "boot list column"
 msgid "First Entry"
-msgstr ""
+msgstr "Pierwszy wpis"
 
 #: data/interfaces/list_boots.ui:68
 msgctxt "boot list column"
 msgid "Last Entry"
-msgstr ""
+msgstr "Ostatni wpis"
 
 #: data/interfaces/list_boots.ui:75
 msgctxt "boot list column"
 msgid "Duration"
-msgstr ""
+msgstr "Czas trwania"
 
 #: data/interfaces/list_boots.ui:105
 msgctxt "boot list dialog"
 msgid "List Boots"
-msgstr ""
+msgstr "Lista Bootów"
 
 #. group
 #. button
@@ -656,19 +669,19 @@ msgstr ""
 #: data/interfaces/mask_unit_dialog.ui:75
 msgctxt "mask"
 msgid "Mask"
-msgstr ""
+msgstr "Maskuj"
 
 #. subtitle
 #: data/interfaces/mask_unit_dialog.ui:27
 msgctxt "mask"
 msgid "To mask temporarily until the next system reboot"
-msgstr ""
+msgstr "Aby tymczasowo ukryć do następnego restartu systemu"
 
 #. title
 #: data/interfaces/mask_unit_dialog.ui:28
 msgctxt "mask"
 msgid "Runtime"
-msgstr ""
+msgstr "Czas działania"
 
 #. subtitle
 #: data/interfaces/mask_unit_dialog.ui:33
@@ -677,48 +690,50 @@ msgid ""
 "Controls whether symlinks pointing to other units shall be replaced if "
 "necessary"
 msgstr ""
+"Określa, czy dowiązania symboliczne wskazujące na inne jednostki mają być w "
+"razie potrzeby zastąpione"
 
 #. title
 #: data/interfaces/mask_unit_dialog.ui:34
 msgctxt "mask"
 msgid "Force"
-msgstr ""
+msgstr "Wymuś"
 
 #. subtitle
 #: data/interfaces/mask_unit_dialog.ui:48
 msgctxt "mask"
 msgid "Ensure that the unit will be also stopped"
-msgstr ""
+msgstr "Upewnij się, że jednostka również zostanie zatrzymana"
 
 #. title
 #: data/interfaces/mask_unit_dialog.ui:49
 msgctxt "mask"
 msgid "Stop Now"
-msgstr ""
+msgstr "Zatrzymaj teraz"
 
 #. subtitle
 #: data/interfaces/mask_unit_dialog.ui:54
 msgctxt "mask"
 msgid "Argument for the stopping mode"
-msgstr ""
+msgstr "Argument dotyczący trybu zatrzymania"
 
 #. title
 #: data/interfaces/mask_unit_dialog.ui:55
 msgctxt "mask"
 msgid "Stop mode"
-msgstr ""
+msgstr "Tryb zatrzymania"
 
 #. button
 #: data/interfaces/mask_unit_dialog.ui:67
 msgctxt "mask"
 msgid "Reset"
-msgstr ""
+msgstr "Reset"
 
 #. dialog title
 #: data/interfaces/mask_unit_dialog.ui:89
 msgctxt "mask"
 msgid "Mask Unit"
-msgstr ""
+msgstr "Maskuj jednostke"
 
 #. First connection message
 #: data/interfaces/preferences.ui:12
@@ -728,214 +743,222 @@ msgid ""
 "You can set the application's Dbus level to <u>System</u> if you want to see "
 "all Systemd units."
 msgstr ""
+"To twoje pierwsze połączenie\n"
+"Jeśli chcesz wyświetlić wszystkie jednostki Systemd, możesz ustawić poziom "
+"Dbus aplikacji na <u>System</u>."
 
 #: data/interfaces/preferences.ui:19
 msgctxt "preference"
 msgid "_Main"
-msgstr ""
+msgstr "_Główna"
 
 #. group
 #: data/interfaces/preferences.ui:23
 msgctxt "preference"
 msgid "General"
-msgstr ""
+msgstr "Ogólne"
 
 #. row
 #: data/interfaces/preferences.ui:26
 msgctxt "preference"
 msgid "Preferred Color Scheme"
-msgstr ""
+msgstr "Preferowana kolorystyka"
 
 #. row subtitle
 #: data/interfaces/preferences.ui:31
 msgctxt "preference"
 msgid "Application's division orientation mode"
-msgstr ""
+msgstr "Tryb orientacji aplikacji"
 
 #. row
 #: data/interfaces/preferences.ui:32
 msgctxt "preference"
 msgid "Orientation"
-msgstr ""
+msgstr "Orientacja"
 
 #. row
 #: data/interfaces/preferences.ui:37
 msgctxt "preference"
 msgid "Change the format of printed timestamps"
-msgstr ""
+msgstr "Zmiana formatu wyświetlanych znaczników czasu"
 
 #. row
 #: data/interfaces/preferences.ui:38
 msgctxt "preference"
 msgid "Timestamp style"
-msgstr ""
+msgstr "Styl znacznika czasu"
 
 #. row
 #: data/interfaces/preferences.ui:43
 msgctxt "preference"
 msgid "The Monospace Font"
-msgstr ""
+msgstr "Czcionka Monospace"
 
 #. row
 #: data/interfaces/preferences.ui:44
 msgctxt "preference"
 msgid "Text font"
-msgstr ""
+msgstr "Czcionka tekstu"
 
 #: data/interfaces/preferences.ui:48
 msgctxt "preference"
 msgid "Default"
-msgstr ""
+msgstr "Domyślna"
 
 #. button
 #: data/interfaces/preferences.ui:56
 msgctxt "preference"
 msgid "Select Font"
-msgstr ""
+msgstr "Wybierz czcionke"
 
 #. group
 #: data/interfaces/preferences.ui:67
 msgctxt "preference"
 msgid "Unit List"
-msgstr ""
+msgstr "Lista jednostek"
 
 #. subtitle
 #: data/interfaces/preferences.ui:70
 msgctxt "preference"
 msgid "Display Colors on unit list table cells, according to their content."
 msgstr ""
+"Wyświetlanie kolorów w komórkach tabeli listy jednostek w zależności od ich "
+"zawartości."
 
 #. title
 #: data/interfaces/preferences.ui:71
 msgctxt "preference"
 msgid "Display Colors"
-msgstr ""
+msgstr "Kolory wyświetlacza"
 
 #. subtitle
 #: data/interfaces/preferences.ui:76
 msgctxt "preference"
 msgid "Display different totals regarding retrieved units"
-msgstr ""
+msgstr "Wyświetlanie różnych sum dotyczących pobranych jednostek"
 
 #. title
 #: data/interfaces/preferences.ui:77
 msgctxt "preference"
 msgid "Display Totals Summary"
-msgstr ""
+msgstr "Podsumowanie sum wyświetlanych"
 
 #. subtitle
 #: data/interfaces/preferences.ui:99
 msgctxt "preference"
 msgid "Search and filtering case insensitivity default option"
 msgstr ""
+"Domyślna opcja wyszukiwania i filtrowania bez rozróżniania wielkości liter"
 
 #. title
 #: data/interfaces/preferences.ui:100
 msgctxt "preference"
 msgid "Case Insensitive"
-msgstr ""
+msgstr "Bez rozróżniania wielkości liter"
 
 #. subtitle
 #: data/interfaces/preferences.ui:105
 msgctxt "preference"
 msgid "Display Unit's Active Status as an icon rather than text"
 msgstr ""
+"Wyświetlanie statusu aktywności jednostki w postaci ikony zamiast tekstu"
 
 #. title
 #: data/interfaces/preferences.ui:106
 msgctxt "preference"
 msgid "Active State as Icon"
-msgstr ""
+msgstr "Stan aktywności jako ikona"
 
 #. subtitle
 #: data/interfaces/preferences.ui:111
 msgctxt "preference"
 msgid "Preserve the Filters across application restarts"
-msgstr ""
+msgstr "Zachowaj ustawienia filtrów po ponownym uruchomieniu aplikacji"
 
 #. title
 #: data/interfaces/preferences.ui:112
 msgctxt "preference"
 msgid "Preserve Filters"
-msgstr ""
+msgstr "Zachowaj ustawienia filtrów"
 
 #. group
 #: data/interfaces/preferences.ui:119
 msgctxt "preference"
 msgid "Unit Status"
-msgstr ""
+msgstr "Status jednostki"
 
 #. subtitle
 #: data/interfaces/preferences.ui:122
 msgctxt "preference"
 msgid "Wrap the unit status long text lines"
-msgstr ""
+msgstr "Zawijaj długie wiersze tekstu opisujące stan urządzenia"
 
 #. title
 #: data/interfaces/preferences.ui:123
 msgctxt "preference"
 msgid "Wrap unit status text"
-msgstr ""
+msgstr "Zawijanie tekstu opisującego stan urządzenia"
 
 #. subtitle
 #: data/interfaces/preferences.ui:128
 msgctxt "preference"
 msgid "Otherwise those buttons are displayed according to context"
 msgstr ""
+"W przeciwnym razie przyciski te są wyświetlane w zależności od kontekstu"
 
 #. title
 #: data/interfaces/preferences.ui:129
 msgctxt "preference"
 msgid "Always shows Start and Stop Buttons"
-msgstr ""
+msgstr "Zawsze wyświetla przyciski Start i Stop"
 
 #. group
 #: data/interfaces/preferences.ui:136
 msgctxt "preference"
 msgid "Unit File"
-msgstr ""
+msgstr "Plik jednostki"
 
 #. subtitle
 #: data/interfaces/preferences.ui:139
 msgctxt "preference"
 msgid "Display unit file line number"
-msgstr ""
+msgstr "Wyświetlanie numeru wiersza pliku jednostki"
 
 #. title
 #: data/interfaces/preferences.ui:140
 msgctxt "preference"
 msgid "Line number"
-msgstr ""
+msgstr "Numer wiersza"
 
 #. subtitle
 #: data/interfaces/preferences.ui:145
 msgctxt "preference"
 msgid "Unit file highlight style"
-msgstr ""
+msgstr "Styl podświetlania plików jednostek"
 
 #. title
 #: data/interfaces/preferences.ui:146
 msgctxt "preference"
 msgid "Text Highlight"
-msgstr ""
+msgstr "Podświetlenie tekstu"
 
 #. subtitle
 #: data/interfaces/preferences.ui:156
 msgctxt "preference"
 msgid "To see the logs in color"
-msgstr ""
+msgstr "Aby wyświetlić dzienniki w kolorze"
 
 #. title
 #: data/interfaces/preferences.ui:157
 msgctxt "preference"
 msgid "Journal colors"
-msgstr ""
+msgstr "Kolory dziennika"
 
 #. title
 #: data/interfaces/preferences.ui:173
 msgctxt "preference"
 msgid "Journal's events batch size"
-msgstr ""
+msgstr "Rozmiar partii zdarzeń dziennika"
 
 #. subtitle
 #: data/interfaces/preferences.ui:186
@@ -944,128 +967,132 @@ msgid ""
 "Journal's event maximum characters\n"
 "<i>0 to no limit</i>"
 msgstr ""
+"Maksymalna liczba znaków w wydarzeniu w dzienniku\n"
+"<i>Od 0 do nieograniczonej liczby</i>"
 
 #. title
 #: data/interfaces/preferences.ui:189
 msgctxt "preference"
 msgid "Journal's event max size"
-msgstr ""
+msgstr "Maksymalny rozmiar wydarzenia w dzienniku"
 
 #: data/interfaces/preferences.ui:213
 msgctxt "preference"
 msgid "_Proxy Preferences"
-msgstr ""
+msgstr "_Ustawienia serwera proxy"
 
 #: data/interfaces/preferences.ui:219
 msgid "Switch that controls other switches"
-msgstr ""
+msgstr "Przełącznik sterujący innymi przełącznikami"
 
 #. group title
 #: data/interfaces/preferences.ui:227
 msgctxt "preference"
 msgid "Systemd Manager Method Calls"
-msgstr ""
+msgstr "Wywołania metod w menedżerze systemd"
 
 #: data/interfaces/preferences.ui:230
 msgctxt "preference"
 msgid "<b>Start</b> method call through the Proxy"
-msgstr ""
+msgstr "Wywołanie metody <b>Start</b> za pośrednictwem Proxy"
 
 #: data/interfaces/preferences.ui:231
 msgctxt "preference"
 msgid "Start"
-msgstr ""
+msgstr "Start"
 
 #: data/interfaces/preferences.ui:236
 msgctxt "preference"
 msgid "<b>Stop</b> method call through the Proxy"
-msgstr ""
+msgstr "Wywołanie metody <b>Stop</b> za pośrednictwem Proxy"
 
 #: data/interfaces/preferences.ui:237
 msgctxt "preference"
 msgid "Stop"
-msgstr ""
+msgstr "Stop"
 
 #: data/interfaces/preferences.ui:242
 msgctxt "preference"
 msgid "<b>Restart</b> method call through the Proxy"
-msgstr ""
+msgstr "Wywołanie metody <b>Restart</b> za pośrednictwem serwera Proxy"
 
 #: data/interfaces/preferences.ui:243
 msgctxt "preference"
 msgid "Restart"
-msgstr ""
+msgstr "Restart"
 
 #: data/interfaces/preferences.ui:248
 msgctxt "preference"
 msgid "<b>Reload Unit</b> method call through the Proxy"
-msgstr ""
+msgstr "Wywołanie metody <b>Przeładuj jednostkę</b> za pośrednictwem Proxy"
 
 #: data/interfaces/preferences.ui:249
 msgctxt "preference"
 msgid "Reload Unit"
-msgstr ""
+msgstr "Przeładuj jednostkę"
 
 #: data/interfaces/preferences.ui:254
 msgctxt "preference"
 msgid "<b>Clean</b> method call through the Proxy"
-msgstr ""
+msgstr "Wywołanie metody <b>Wyczyść</b> za pośrednictwem Proxy"
 
 #: data/interfaces/preferences.ui:255
 msgctxt "preference"
 msgid "Clean"
-msgstr ""
+msgstr "Wyczyść"
 
 #: data/interfaces/preferences.ui:260
 msgctxt "preference"
 msgid "<b>Freeze</b> method call through the Proxy"
-msgstr ""
+msgstr "Wywołanie metody <b>Wstrzymaj</b> za pośrednictwem Proxy"
 
 #: data/interfaces/preferences.ui:261
 msgctxt "preference"
 msgid "Freeze"
-msgstr ""
+msgstr "Wstrzymaj"
 
 #: data/interfaces/preferences.ui:266
 msgctxt "preference"
 msgid "<b>Thaw</b> method call through the Proxy"
-msgstr ""
+msgstr "Wywołanie metody <b>Wznów</b> za pośrednictwem Proxy"
 
 #: data/interfaces/preferences.ui:267
 msgctxt "preference"
 msgid "Thaw"
-msgstr ""
+msgstr "Wznów"
 
 #: data/interfaces/preferences.ui:272
 msgctxt "preference"
 msgid "<b>Enable Unit File</b> method call through the Proxy"
-msgstr ""
+msgstr "Wywołanie metody <b>Włącz plik jednostki</b> za pośrednictwem Proxy"
 
 #: data/interfaces/preferences.ui:273
 msgctxt "preference"
 msgid "Enable Unit File"
-msgstr ""
+msgstr "Włącz plik jednostki"
 
 #: data/interfaces/preferences.ui:278
 msgctxt "preference"
 msgid "<b>Disable Unit File</b> method call through the Proxy"
-msgstr ""
+msgstr "Wywołanie metody <b>Wyłącz plik jednostki</b> za pośrednictwem Proxy"
 
 #: data/interfaces/preferences.ui:279
 msgctxt "preference"
 msgid "Disable Unit File"
-msgstr ""
+msgstr "Wyłącz plik jednostki"
 
 #: data/interfaces/preferences.ui:284
 msgctxt "preference"
 msgid ""
 "<b>Reload</b> Systemd Manager configuration method call through the Proxy"
 msgstr ""
+"Wywołanie metody <b>Przeładuj</b> konfiguracje Menedżera Systemd za "
+"pośrednictwem Proxy"
 
 #: data/interfaces/preferences.ui:285
 msgctxt "preference"
 msgid "Daemon Reload"
-msgstr ""
+msgstr "Przeładuj Daemona"
 
 #: data/interfaces/preferences.ui:290
 msgctxt "preference"
