@@ -134,7 +134,8 @@ translating = { version = "0.4.2", path = "./sysd-manager-translating", package 
 [package.metadata.deb]
 section = "utilities"
 maintainer = "Pierre-Luc Rigaux <plrigaux@users.noreply.github.com>"
-depends = "libgtk-4-1 (>=4.21), libadwaita-1-0 (>=1.8), libsystemd0 (>=257), libgtksourceview-5-0 (>=5.16), libgtextutils0v5"
+# depends = "libgtk-4-1 (>=4.21), libadwaita-1-0 (>=1.8), libsystemd0 (>=257), libgtksourceview-5-0 (>=5.16), libgtextutils0v5"
+depends = "libgtk-4-1 (>=4.21), libadwaita-1-0 (>=1.8), libsystemd0 (>=257), libgtksourceview-5-0 (>=5.16)"
 systemd-units = { unit-name = "sysd-manager-proxy", unit-scripts = "target/generated", enable = false }
 changelog = "target/generated/changelog"
 assets = [
