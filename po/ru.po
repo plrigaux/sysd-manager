@@ -8,7 +8,7 @@ msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
 "POT-Creation-Date: 2026-12-02 17:36-0500\n"
-"PO-Revision-Date: 2026-11-25 07:51+0000\n"
+"PO-Revision-Date: 2026-12-04 08:51+0000\n"
 "Last-Translator: Andrei Stepanov <adem@users.noreply.hosted.weblate.org>\n"
 "Language-Team: Russian <https://hosted.weblate.org/projects/sysd-manager/"
 "translation/ru/>\n"
@@ -18,7 +18,7 @@ msgstr ""
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=3; plural=(n%10==1 && n%100!=11 ? 0 : n%10>=2 && "
 "n%10<=4 && (n%100<10 || n%100>=20) ? 1 : 2);\n"
-"X-Generator: Weblate 2026.12.dev0\n"
+"X-Generator: Weblate 2026.12.1.dev0\n"
 
 #. Desktop File Name please do not translate
 #: data/applications/io.github.plrigaux.sysd-manager.desktop:3
@@ -43,7 +43,7 @@ msgstr "Systemd;Systemctl;Services;log;"
 
 #: data/metainfo/io.github.plrigaux.sysd-manager.metainfo.xml:10
 msgid "Manage systemd units with ease"
-msgstr ""
+msgstr "Управляйте модулями systemd с лёгкостью"
 
 #: data/metainfo/io.github.plrigaux.sysd-manager.metainfo.xml:12
 msgid ""
@@ -1097,11 +1097,13 @@ msgstr "Возврат юнит-файлов"
 msgctxt "preference"
 msgid "Update Systemd Manager properties, like log level, log target, ..."
 msgstr ""
+"Обновить свойства Systemd Manager, такие как уровень журналирования, цель "
+"журналирования и т. д."
 
 #: data/interfaces/preferences.ui:297
 msgctxt "preference"
 msgid "Update Manager properties"
-msgstr ""
+msgstr "Обновить свойства менеджера"
 
 #: data/interfaces/preferences.ui:304
 msgctxt "preference"
@@ -1237,7 +1239,6 @@ msgid "Open columns manager"
 msgstr "Открыть менеджер столбцов"
 
 #: data/interfaces/shortcuts.ui:74
-#, fuzzy
 msgctxt "shortcut window"
 msgid "Daemon Reload"
 msgstr "Перезагрузка демона"
@@ -1621,31 +1622,27 @@ msgstr "Отслеживать сигналы"
 
 #. Tab switcher
 #: data/interfaces/systemd_manager.ui:61
-#, fuzzy
 msgctxt "manager"
 msgid "Details"
 msgstr "Подробности"
 
 #. Tab switcher
 #: data/interfaces/systemd_manager.ui:144
-#, fuzzy
 msgctxt "manager"
 msgid "Edit Settings"
-msgstr "Редактирование"
+msgstr "Редактирование настроек"
 
 #. Tab switcher
 #: data/interfaces/systemd_manager.ui:160
-#, fuzzy
 msgctxt "manager"
 msgid "Files"
-msgstr "Файлов"
+msgstr "Файлы"
 
 #. Window title
 #: data/interfaces/systemd_manager.ui:179
-#, fuzzy
 msgctxt "manager"
 msgid "Systemd Manager"
-msgstr "SysD Manager"
+msgstr "Systemd Manager"
 
 #. place holder text
 #: data/interfaces/text_search_entry.ui:11
@@ -2178,28 +2175,27 @@ msgid ""
 "\n"
 "Please select either <b>System</b> or <b>User Session</b> bus."
 msgstr ""
+"Необходимо определить шину для перезагрузки демона.\n"
+"\n"
+"Выберите шину <b>Системы</b> или <b>Сеанса пользователя</b>."
 
 #. Select bus Dialog Heading
 #: src/widget/app_window/menu.rs:288
-#, fuzzy
 msgctxt "manager"
 msgid "Select bus"
-msgstr "Выбрать"
+msgstr "Выбор шины"
 
 #: src/widget/app_window/menu.rs:297
-#, fuzzy
 msgctxt "manager"
 msgid "_System"
-msgstr "Система"
+msgstr "_Системная"
 
 #: src/widget/app_window/menu.rs:298
-#, fuzzy
 msgctxt "manager"
 msgid "_User Session"
-msgstr "Сеанс пользователя"
+msgstr "_Сеанс пользователя"
 
 #: src/widget/app_window/menu.rs:299
-#, fuzzy
 msgctxt "manager"
 msgid "_Cancel"
 msgstr "_Отмена"
@@ -3040,13 +3036,13 @@ msgstr "Уровень журналирования"
 #: src/widget/systemd_manager/imp.rs:156
 msgctxt "manager"
 msgid "Log Target"
-msgstr ""
+msgstr "Цель журналирования"
 
 #. Detail section title
 #: src/widget/systemd_manager/imp.rs:164
 msgctxt "manager"
 msgid "Environment Variables"
-msgstr ""
+msgstr "Переменные окружения"
 
 #. Detail section title
 #: src/widget/systemd_manager/imp.rs:173
@@ -3058,7 +3054,7 @@ msgstr "Пути юнитов"
 #: src/widget/systemd_manager/imp.rs:337
 msgctxt "manager"
 msgid "Environment variable"
-msgstr ""
+msgstr "Переменная окружения"
 
 #: src/widget/systemd_manager/imp.rs:454
 msgctxt "manager"
@@ -3087,37 +3083,36 @@ msgstr "Preset-правила"
 
 #. Action toast message
 #: src/widget/systemd_manager/imp.rs:512
-#, fuzzy
 msgctxt "manager"
 msgid "Update Log Level"
-msgstr "Уровень журналирования"
+msgstr "Обновление уровня журналирования"
 
 #. Action toast message
 #: src/widget/systemd_manager/imp.rs:516
 msgctxt "manager"
 msgid "Update Log Target"
-msgstr ""
+msgstr "Обновление цели журналирования"
 
 #. Action toast message
 #: src/widget/systemd_manager/imp.rs:520
 msgctxt "manager"
 msgid "Update Environmental Variables"
-msgstr ""
+msgstr "Обновление переменных окружения"
 
 #: src/widget/systemd_manager/imp.rs:529
 msgctxt "manager"
 msgid "Success"
-msgstr ""
+msgstr "Успешно"
 
 #: src/widget/systemd_manager/imp.rs:532
 msgctxt "manager"
 msgid "Failed"
-msgstr ""
+msgstr "Не удалось"
 
 #: src/widget/systemd_manager/imp.rs:681
 msgctxt "manager"
 msgid "No updates"
-msgstr ""
+msgstr "Нет обновлений"
 
 #. find count
 #. find count initial
