@@ -3,6 +3,7 @@ mod filter;
 pub mod imp;
 pub mod menus;
 mod search_controls;
+mod tracking_utils;
 
 use crate::{
     consts::*,

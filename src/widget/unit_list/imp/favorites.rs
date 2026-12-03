@@ -1,5 +1,5 @@
 use crate::widget::{
-    unit_list::imp::UnitKey,
+    unit_list::tracking_utils::UnitKey,
     unit_properties_selector::save::{get_sysd_manager_config_dir, save_to_toml_file},
 };
 use serde::{Deserialize, Serialize};
@@ -23,8 +23,8 @@ pub struct Favorite {
 impl Favorite {
     fn from(key: &UnitKey) -> Self {
         Self {
-            bus: key.level.as_str().to_owned(),
-            unit: key.primary.to_owned(),
+            bus: key.level().as_str().to_owned(),
+            unit: key.unit_names().to_owned(),
         }
     }
 }

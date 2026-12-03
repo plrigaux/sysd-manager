@@ -4,6 +4,7 @@ mod construct;
 mod favorites;
 pub mod pop_menu;
 
+use super::tracking_utils::*;
 use crate::{
     consts::{
         ACTION_UNIT_LIST_FILTER, ACTION_UNIT_LIST_FILTER_CLEAR, ACTION_WIN_CHANGE_BUS,
@@ -13,7 +14,7 @@ use crate::{
         KEY_PREF_UNIT_LIST_DISPLAY_SUMMARY, WIN_ACTION_INCLUDE_UNIT_FILES,
     },
     systemd::{
-        ListUnitResponse, UnitProperties, UnitPropertiesFlags,
+        ListUnitResponse,
         data::{UnitInfo, UnitPropertySetter},
         enums::{LoadState, UnitFileStatus, UnitType},
         socket_unit::SocketUnitInfo,
@@ -49,7 +50,6 @@ use crate::{
     },
 };
 use base::enums::UnitDBusLevel;
-use flagset::FlagSet;
 use gtk::{
     Adjustment, TemplateChild,
     gio::{self, glib::VariantTy},
@@ -69,7 +69,6 @@ use std::{
     borrow::Cow,
     cell::{Cell, OnceCell, Ref, RefCell, RefMut},
     collections::{HashMap, HashSet, hash_map},
-    hash::{Hash, Hasher},
     rc::Rc,
     sync::OnceLock,
     time::{Duration, SystemTime},
@@ -91,122 +90,6 @@ const FILTER_SAVING_DELAY_SECS: u64 = 5;
 const SPINNER_VIEW_PAGE: &str = "spinner";
 const ERROR_VIEW_PAGE: &str = "error";
 
-#[derive(Debug, Clone)]
-struct UnitKey {
-    level: UnitDBusLevel,
-    primary: String,
-    update_properties: Cell<UnitProperties>,
-}
-
-impl UnitKey {
-    fn new(unit: &UnitInfo) -> Self {
-        Self::new_string(unit.dbus_level(), unit.primary())
-    }
-
-    fn new_string(level: UnitDBusLevel, primary: String) -> Self {
-        let f = FlagSet::<UnitPropertiesFlags>::empty();
-        Self::new_string_flags(level, primary, f)
-    }
-
-    fn new_string_flags(
-        level: UnitDBusLevel,
-        primary: String,
-        flags: impl Into<FlagSet<UnitPropertiesFlags>>,
-    ) -> Self {
-        UnitKey {
-            level,
-            primary,
-            update_properties: Cell::new(UnitProperties(flags.into())),
-        }
-    }
-
-    fn intersec(&self, flags: impl Into<FlagSet<UnitPropertiesFlags>>) {
-        let f = self.update_properties.get().0 & flags;
-        self.update_properties.set(UnitProperties(f));
-    }
-}
-
-impl PartialEq for UnitKey {
-    fn eq(&self, other: &UnitKey) -> bool {
-        self.level == other.level && self.primary == other.primary
-    }
-}
-
-impl Eq for UnitKey {}
-
-#[derive(Debug, Copy, Clone, Eq, PartialEq, Hash)]
-struct UnitKeyRef<'a> {
-    level: UnitDBusLevel,
-    primary: &'a str,
-}
-
-trait UnitKeyInterface {
-    fn as_key_ref(&self) -> UnitKeyRef<'_>;
-}
-
-impl UnitKeyInterface for UnitKey {
-    fn as_key_ref(&self) -> UnitKeyRef<'_> {
-        UnitKeyRef {
-            level: self.level,
-            primary: self.primary.as_str(),
-        }
-    }
-}
-
-impl<'a> UnitKeyInterface for UnitKeyRef<'a> {
-    fn as_key_ref(&self) -> UnitKeyRef<'_> {
-        *self
-    }
-}
-
-impl<'a> PartialEq for dyn UnitKeyInterface + 'a {
-    fn eq(&self, other: &Self) -> bool {
-        self.as_key_ref() == other.as_key_ref()
-    }
-}
-
-impl<'a> Eq for dyn UnitKeyInterface + 'a {}
-
-impl<'a> Hash for dyn UnitKeyInterface + 'a {
-    fn hash<H: Hasher>(&self, state: &mut H) {
-        self.as_key_ref().hash(state);
-    }
-}
-
-impl Hash for UnitKey {
-    fn hash<H: Hasher>(&self, state: &mut H) {
-        self.as_key_ref().hash(state);
-    }
-}
-
-impl<'a> std::borrow::Borrow<dyn UnitKeyInterface + 'a> for UnitKey {
-    fn borrow(&self) -> &(dyn UnitKeyInterface + 'a) {
-        self
-    }
-}
-
-impl<'a> UnitKeyRef<'a> {
-    fn new(level: UnitDBusLevel, primary: &'a str) -> Self {
-        UnitKeyRef { level, primary }
-    }
-
-    fn key_owned(self, flags: impl Into<FlagSet<UnitPropertiesFlags>>) -> UnitKey {
-        UnitKey::new_string_flags(self.level, self.primary.to_owned(), flags)
-    }
-}
-
-impl<'a> PartialEq<UnitKey> for UnitKeyRef<'a> {
-    fn eq(&self, other: &UnitKey) -> bool {
-        self.level == other.level && self.primary == other.primary
-    }
-}
-
-impl<'a> PartialEq<UnitKeyRef<'a>> for UnitKey {
-    fn eq(&self, other: &UnitKeyRef<'a>) -> bool {
-        self.level == other.level && self.primary == other.primary
-    }
-}
-
 type UnitPropertyFiltersContainer =
     RefCell<IndexMap<String, Rc<RefCell<Box<dyn UnitPropertyFilter>>>>>;
 type AppliedUnitPropertyFilters = OnceCell<Rc<RefCell<Vec<Box<dyn UnitPropertyAssessor>>>>>;
@@ -217,7 +100,7 @@ type AppliedUnitPropertyFilters = OnceCell<Rc<RefCell<Vec<Box<dyn UnitPropertyAs
 pub struct UnitListPanelImp {
     list_store: OnceCell<gio::ListStore>,
 
-    units_map: Rc<RefCell<HashMap<UnitKey, UnitInfo>>>,
+    units_map: Rc<RefCell<UnitTracker>>,
 
     favorites: RefCell<HashMap<UnitKey, Option<UnitInfo>>>,
 
@@ -655,7 +538,7 @@ impl UnitListPanelImp {
 
     fn fill_browser(&self) {
         let list_store = self.list_store.get().expect("LIST STORE NOT NONE").clone();
-        let main_unit_map_rc: Rc<RefCell<HashMap<UnitKey, UnitInfo>>> = self.units_map.clone();
+        let main_unit_map_rc = self.units_map.clone();
         let panel_stack = self.panel_stack.clone();
         let single_selection = single_selection!(self).clone();
         let unit_list = self.obj().clone();
@@ -697,7 +580,7 @@ impl UnitListPanelImp {
             let total = retrieved_units.iter().fold(0, |acc, i| acc + i.t_len());
 
             #[allow(clippy::mutable_key_type)]
-            let mut all_units: HashMap<UnitKey, UnitInfo> = HashMap::with_capacity(total);
+            let mut all_units = UnitTracker::with_capacity(total);
 
             for (system_unit_file, flags) in retrieved_units.into_iter().map(|s| {
                 let f = s.update_flags();
@@ -745,7 +628,7 @@ impl UnitListPanelImp {
             if view == UnitCuratedList::Favorites {
                 for key in unit_list.imp().favorites.borrow().keys() {
                     if !all_units.contains_key(key) {
-                        let unit = UnitInfo::from_unit_key(&key.primary, key.level);
+                        let unit = UnitInfo::from_unit_key(key.unit_names(), key.level());
                         list_store.append(&unit);
                         all_units.insert(key.clone(), unit);
                     }
@@ -855,7 +738,7 @@ impl UnitListPanelImp {
             self.unit_list_sort_list_model.borrow().n_items()
         );
 
-        if let Some(unit2) = self.units_map.borrow().get(&UnitKey::new(unit)) {
+        if let Some(unit2) = self.units_map.borrow().get(unit) {
             self.unit.replace(Some(unit2.clone()));
         } else {
             self.add_one_unit(unit, true); // requires a delay
@@ -1016,11 +899,12 @@ impl UnitListPanelImp {
             return;
         }
 
-        let panel = self.obj().clone();
+        let panel = self.downgrade();
         let unit = unit.clone();
 
         //TODO need set of use cases to test
         glib::spawn_future_local(async move {
+            let panel = upgrade!(panel);
             if add_unit {
                 info!("Adding unit {} {:?}", unit.dbus_level(), unit.primary());
 
@@ -1028,10 +912,9 @@ impl UnitListPanelImp {
                 //FIXME calling bellow migth freeze the app because it continiouly make receive add unit or remove unit signals
                 // let _result = complete_unit_information(&unit).await; //FIXME commented for now
 
-                let key = UnitKey::new(&unit);
-                let mut unit_map = panel.imp().units_map.borrow_mut();
-                if let hash_map::Entry::Vacant(vacant_entry) = unit_map.entry(key) {
-                    let Some(list_store) = panel.imp().list_store.get() else {
+                let mut unit_map = panel.units_map.borrow_mut();
+                if let hash_map::Entry::Vacant(vacant_entry) = unit_map.entry(&unit) {
+                    let Some(list_store) = panel.list_store.get() else {
                         error!("list_store not initialized");
                         return;
                     };
@@ -1040,14 +923,14 @@ impl UnitListPanelImp {
                     vacant_entry.insert(unit.clone());
 
                     if LoadState::Loaded == unit.load_state() {
-                        let count = panel.loaded_units_count();
+                        let count = panel.obj().loaded_units_count();
                         if count > 0 {
                             panel.set_loaded_units_count(count - 1)
                         }
                     }
 
                     if unit.enable_status() != UnitFileStatus::Unknown {
-                        let count = panel.unit_files_count();
+                        let count = panel.obj().unit_files_count();
                         if count > 0 {
                             panel.set_unit_files_count(count - 1);
                         }
@@ -1059,7 +942,7 @@ impl UnitListPanelImp {
                 // match systemd::get_unit_file_state_block(unit.dbus_level(), &unit.primary()) {
                 //     Ok(state) => unit.set_enable_status(state),
                 //     Err(SystemdErrors::ZFileNotFound(_)) => {
-                let Some(list_store) = panel.imp().list_store.get() else {
+                let Some(list_store) = panel.list_store.get() else {
                     error!("list_store not initialized");
                     return;
                 };
@@ -1075,12 +958,11 @@ impl UnitListPanelImp {
                     list_store.remove(position);
                 }
 
-                let key = UnitKey::new(&unit);
-                let mut unit_map = panel.imp().units_map.borrow_mut();
-                unit_map.remove(&key);
-                let count = panel.loaded_units_count();
+                let mut unit_map = panel.units_map.borrow_mut();
+                unit_map.remove(&unit);
+                let count = panel.obj().loaded_units_count();
                 panel.set_loaded_units_count(count + 1);
-                let count = panel.unit_files_count();
+                let count = panel.obj().unit_files_count();
                 panel.set_unit_files_count(count + 1);
             }
         });
@@ -1644,7 +1526,7 @@ impl UnitListPanelImp {
                         unit.primary(),
                         unit.object_path(),
                         unit.unit_type(),
-                        key.update_properties.get(),
+                        key.update_properties(),
                     )
                 })
                 .collect();
@@ -1682,7 +1564,10 @@ impl UnitListPanelImp {
                     .unwrap_or(vec![]);
 
                     let result = sender
-                        .send((UnitKey::new_string(level, primary_name), properties_setter))
+                        .send((
+                            UnitKey::new_string(level, primary_name.to_owned()),
+                            properties_setter,
+                        ))
                         .await;
                     if let Err(err) = result {
                         error!("The channel needs to be open. {err:?}");
@@ -1696,7 +1581,7 @@ impl UnitListPanelImp {
             info!("Fetching properties WAIT");
             while let Some((key, property_value_list)) = receiver.recv().await {
                 let map_ref = units_map.borrow();
-                let Some(unit) = map_ref.get(&key) else {
+                let Some(unit) = map_ref.get_from_key(&key) else {
                     warn!("UnitKey not Found: {key:?}");
                     continue;
                 };
@@ -2110,10 +1995,10 @@ impl UnitListPanelImp {
             let mut system: Vec<String> = Vec::new();
             let mut user_session: Vec<String> = Vec::new();
             for key in self.favorites.borrow().keys() {
-                if key.level == UnitDBusLevel::System {
-                    system.push(key.primary.clone());
+                if key.level() == UnitDBusLevel::System {
+                    system.push(key.unit_names().to_owned());
                 } else {
-                    user_session.push(key.primary.clone());
+                    user_session.push(key.unit_names().to_owned());
                 }
             }
 
