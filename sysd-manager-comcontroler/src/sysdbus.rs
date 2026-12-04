@@ -59,21 +59,6 @@ const METHOD_PRESET_UNIT_FILES: &str = "PresetUnitFiles";
 const METHOD_LINK_UNIT_FILES: &str = "LinkUnitFiles";
 const METHOD_REENABLE_UNIT_FILES: &str = "ReenableUnitFiles";
 
-#[derive(Deserialize, Type, PartialEq, Debug)]
-pub struct ListedUnitFile {
-    pub unit_file_path: String,
-    pub enablement_status: String,
-}
-impl ListedUnitFile {
-    pub fn unit_primary_name(&self) -> &str {
-        let Some((_prefix, full_name)) = self.unit_file_path.rsplit_once('/') else {
-            error!("MALFORMED rsplit_once(\"/\") {:?}", self.unit_file_path,);
-            return &self.unit_file_path;
-        };
-        full_name
-    }
-}
-
 pub static CON_ASYNC_SYST: RwLock<Option<zbus::Connection>> = RwLock::new(None);
 pub static CON_ASYNC_USER: RwLock<Option<zbus::Connection>> = RwLock::new(None);
 

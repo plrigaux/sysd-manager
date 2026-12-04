@@ -1,14 +1,11 @@
 use super::UpdatedUnitInfo;
-use crate::{
-    enums::{ActiveState, LoadState, Preset, UnitFileStatus},
-    sysdbus::ListedUnitFile,
-};
+use crate::enums::{ActiveState, LoadState, Preset, UnitFileStatus};
 use base::enums::UnitDBusLevel;
 use glib::{self, object::ObjectExt, subclass::types::ObjectSubclassIsExt};
 use serde::Deserialize;
 use std::{cmp::Ordering, fmt::Debug};
-use tracing::warn;
-use zbus::{OwnedObjectPath, OwnedVariant, Variant};
+use tracing::{error, warn};
+use zbus::{OwnedObjectPath, OwnedVariant, Type, Variant};
 
 pub const SYSD_SOCKET_LISTEN_IDX: &str = "sysdSocketListenIdx";
 pub const PRIMARY: &str = "primary";
@@ -232,12 +229,167 @@ where
         .copied()
 }
 
+#[derive(Debug, Eq, PartialEq)]
+pub struct UnitProcess {
+    pub path: String,
+    pub pid: u32,
+    pub name: String,
+    pub(crate) unit_name: usize,
+}
+
+impl UnitProcess {
+    pub fn unit_name(&self) -> &str {
+        &self.path[self.unit_name..]
+    }
+}
+
+impl Ord for UnitProcess {
+    fn cmp(&self, other: &Self) -> Ordering {
+        let cmp: Ordering = self.unit_name().cmp(other.unit_name());
+        if self.unit_name().cmp(other.unit_name()) == Ordering::Equal {
+            self.pid.cmp(&other.pid)
+        } else {
+            cmp
+        }
+    }
+}
+
+impl PartialOrd for UnitProcess {
+    fn partial_cmp(&self, other: &UnitProcess) -> Option<Ordering> {
+        Some(self.cmp(other))
+    }
+}
+
+#[derive(Deserialize, zbus::Type, PartialEq, Debug)]
+pub struct ListedLoadedUnit {
+    pub primary_unit_name: String,
+    pub description: String,
+    pub load_state: String,
+    pub active_state: String,
+    pub sub_state: String,
+    pub followed_unit: String,
+
+    pub unit_object_path: OwnedObjectPath,
+    ///If there is a job queued for the job unit the numeric job id, 0 otherwise
+    pub numeric_job_id: u32,
+    pub job_type: String,
+    pub job_object_path: OwnedObjectPath,
+}
+
+pub fn convert_to_string(value: &Variant) -> Option<String> {
+    match value {
+        Variant::Bool(b) => Some(b.to_string()),
+        Variant::U8(i) => Some(i.to_string()),
+        Variant::I16(i) => Some(i.to_string()),
+        Variant::U16(i) => Some(i.to_string()),
+        Variant::I32(i) => Some(i.to_string()),
+        Variant::U32(i) => Some(i.to_string()),
+        Variant::I64(i) => Some(i.to_string()),
+        Variant::U64(i) => Some(i.to_string()),
+        Variant::F64(i) => Some(i.to_string()),
+        Variant::Str(s) => Some(s.to_string()),
+        Variant::Signature(s) => Some(s.to_string()),
+        Variant::ObjectPath(op) => Some(op.to_string()),
+        Variant::Variant(v) => Some(v.to_string()),
+        Variant::Array(a) => {
+            if a.is_empty() {
+                None
+            } else {
+                let mut d_str = String::from("");
+
+                let mut it = a.iter().peekable();
+                while let Some(mi) = it.next() {
+                    if let Some(v) = convert_to_string(mi) {
+                        d_str.push_str(&v);
+                    }
+                    if it.peek().is_some() {
+                        d_str.push_str(", ");
+                    }
+                }
+
+                Some(d_str)
+            }
+        }
+        Variant::Dict(d) => {
+            let mut it = d.iter().peekable();
+            if it.peek().is_none() {
+                None
+            } else {
+                let mut d_str = String::from("{ ");
+
+                for (mik, miv) in it {
+                    if let Some(k) = convert_to_string(mik) {
+                        d_str.push_str(&k);
+                    }
+                    d_str.push_str(" : ");
+
+                    if let Some(v) = convert_to_string(miv) {
+                        d_str.push_str(&v);
+                    }
+                }
+                d_str.push_str(" }");
+                Some(d_str)
+            }
+        }
+        Variant::Structure(stc) => {
+            let mut it = stc.fields().iter().peekable();
+
+            if it.peek().is_none() {
+                None
+            } else {
+                let mut d_str = String::from("");
+
+                while let Some(mi) = it.next() {
+                    if let Some(v) = convert_to_string(mi) {
+                        d_str.push_str(&v);
+                    }
+
+                    if it.peek().is_some() {
+                        d_str.push_str(", ");
+                    }
+                }
+
+                Some(d_str)
+            }
+        }
+        Variant::Fd(fd) => Some(fd.to_string()),
+        //Variant::Maybe(maybe) => (maybe.to_string(), false),
+    }
+}
+
+#[derive(Debug)]
+pub enum UnitPropertySetter {
+    FileState(UnitFileStatus),
+    Description(String),
+    ActiveState(ActiveState),
+    LoadState(LoadState),
+    FragmentPath(String),
+    UnitFilePreset(Preset),
+    SubState(String),
+    Custom(glib::Quark, OwnedVariant),
+}
+
+#[derive(Deserialize, Type, PartialEq, Debug)]
+pub struct ListedUnitFile {
+    pub unit_file_path: String,
+    pub enablement_status: String,
+}
+
+impl ListedUnitFile {
+    pub fn unit_primary_name(&self) -> &str {
+        let Some((_prefix, full_name)) = self.unit_file_path.rsplit_once('/') else {
+            error!("MALFORMED rsplit_once(\"/\") {:?}", self.unit_file_path,);
+            return &self.unit_file_path;
+        };
+        full_name
+    }
+}
+
 mod imp {
     use crate::{
         UpdatedUnitInfo,
-        data::ListedLoadedUnit,
+        data::{ListedLoadedUnit, ListedUnitFile},
         enums::{ActiveState, LoadState, Preset, UnitFileStatus, UnitType},
-        sysdbus::ListedUnitFile,
     };
     use base::enums::UnitDBusLevel;
     use glib::{
@@ -419,144 +571,4 @@ mod imp {
             s.ends_with('@')
         }
     }
-}
-
-#[derive(Debug, Eq, PartialEq)]
-pub struct UnitProcess {
-    pub path: String,
-    pub pid: u32,
-    pub name: String,
-    pub(crate) unit_name: usize,
-}
-
-impl UnitProcess {
-    pub fn unit_name(&self) -> &str {
-        &self.path[self.unit_name..]
-    }
-}
-
-impl Ord for UnitProcess {
-    fn cmp(&self, other: &Self) -> Ordering {
-        let cmp: Ordering = self.unit_name().cmp(other.unit_name());
-        if self.unit_name().cmp(other.unit_name()) == Ordering::Equal {
-            self.pid.cmp(&other.pid)
-        } else {
-            cmp
-        }
-    }
-}
-
-impl PartialOrd for UnitProcess {
-    fn partial_cmp(&self, other: &UnitProcess) -> Option<Ordering> {
-        Some(self.cmp(other))
-    }
-}
-
-#[derive(Deserialize, zbus::Type, PartialEq, Debug)]
-pub struct ListedLoadedUnit {
-    pub primary_unit_name: String,
-    pub description: String,
-    pub load_state: String,
-    pub active_state: String,
-    pub sub_state: String,
-    pub followed_unit: String,
-
-    pub unit_object_path: OwnedObjectPath,
-    ///If there is a job queued for the job unit the numeric job id, 0 otherwise
-    pub numeric_job_id: u32,
-    pub job_type: String,
-    pub job_object_path: OwnedObjectPath,
-}
-
-pub fn convert_to_string(value: &Variant) -> Option<String> {
-    match value {
-        Variant::Bool(b) => Some(b.to_string()),
-        Variant::U8(i) => Some(i.to_string()),
-        Variant::I16(i) => Some(i.to_string()),
-        Variant::U16(i) => Some(i.to_string()),
-        Variant::I32(i) => Some(i.to_string()),
-        Variant::U32(i) => Some(i.to_string()),
-        Variant::I64(i) => Some(i.to_string()),
-        Variant::U64(i) => Some(i.to_string()),
-        Variant::F64(i) => Some(i.to_string()),
-        Variant::Str(s) => Some(s.to_string()),
-        Variant::Signature(s) => Some(s.to_string()),
-        Variant::ObjectPath(op) => Some(op.to_string()),
-        Variant::Variant(v) => Some(v.to_string()),
-        Variant::Array(a) => {
-            if a.is_empty() {
-                None
-            } else {
-                let mut d_str = String::from("");
-
-                let mut it = a.iter().peekable();
-                while let Some(mi) = it.next() {
-                    if let Some(v) = convert_to_string(mi) {
-                        d_str.push_str(&v);
-                    }
-                    if it.peek().is_some() {
-                        d_str.push_str(", ");
-                    }
-                }
-
-                Some(d_str)
-            }
-        }
-        Variant::Dict(d) => {
-            let mut it = d.iter().peekable();
-            if it.peek().is_none() {
-                None
-            } else {
-                let mut d_str = String::from("{ ");
-
-                for (mik, miv) in it {
-                    if let Some(k) = convert_to_string(mik) {
-                        d_str.push_str(&k);
-                    }
-                    d_str.push_str(" : ");
-
-                    if let Some(v) = convert_to_string(miv) {
-                        d_str.push_str(&v);
-                    }
-                }
-                d_str.push_str(" }");
-                Some(d_str)
-            }
-        }
-        Variant::Structure(stc) => {
-            let mut it = stc.fields().iter().peekable();
-
-            if it.peek().is_none() {
-                None
-            } else {
-                let mut d_str = String::from("");
-
-                while let Some(mi) = it.next() {
-                    if let Some(v) = convert_to_string(mi) {
-                        d_str.push_str(&v);
-                    }
-
-                    if it.peek().is_some() {
-                        d_str.push_str(", ");
-                    }
-                }
-
-                Some(d_str)
-            }
-        }
-        Variant::Fd(fd) => Some(fd.to_string()),
-        //Variant::Maybe(maybe) => (maybe.to_string(), false),
-    }
-}
-
-#[derive(Debug)]
-pub enum UnitPropertySetter {
-    FileState(UnitFileStatus),
-    Description(String),
-    ActiveState(ActiveState),
-    LoadState(LoadState),
-    FragmentPath(String),
-    UnitFilePreset(Preset),
-    SubState(String),
-    Custom(glib::Quark, OwnedVariant),
 }

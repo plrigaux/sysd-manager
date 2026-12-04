@@ -2,6 +2,7 @@ use super::*;
 
 use crate::{
     SystemdUnitFile,
+    data::ListedUnitFile,
     enums::{DependencyType, StartStopMode},
     get_unit_file_state,
 };

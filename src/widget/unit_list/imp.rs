@@ -73,7 +73,7 @@ use std::{
     sync::OnceLock,
     time::{Duration, SystemTime},
 };
-use systemd::{SystemdSignal, init_signal_watcher, runtime};
+use systemd::{SystemdSignal, data::ListedUnitFile, init_signal_watcher, runtime};
 use tokio::{
     sync::{broadcast::Receiver, mpsc},
     task::AbortHandle,
@@ -100,7 +100,7 @@ type AppliedUnitPropertyFilters = OnceCell<Rc<RefCell<Vec<Box<dyn UnitPropertyAs
 pub struct UnitListPanelImp {
     list_store: OnceCell<gio::ListStore>,
 
-    units_map: Rc<RefCell<UnitTracker>>,
+    units_map: RefCell<UnitTracker>,
 
     favorites: RefCell<HashMap<UnitKey, Option<UnitInfo>>>,
 
@@ -215,6 +215,10 @@ impl UnitListPanelImp {
 }
 
 impl UnitListPanelImp {
+    fn list_store(&self) -> &gio::ListStore {
+        self.list_store.get_or_init(gio::ListStore::new::<UnitInfo>)
+    }
+
     pub(super) fn register_selection_change(
         &self,
         app_window: &AppWindow,
@@ -537,14 +541,9 @@ impl UnitListPanelImp {
     }
 
     fn fill_browser(&self) {
-        let list_store = self.list_store.get().expect("LIST STORE NOT NONE").clone();
-        let main_unit_map_rc = self.units_map.clone();
-        let panel_stack = self.panel_stack.clone();
-        let single_selection = single_selection!(self).clone();
-        let unit_list = self.obj().clone();
-        let view = self.selected_list_view.get();
+        // let main_unit_map_rc = self.units_map.clone();
+        let unit_list = self.downgrade();
         let dbus_level = PREFERENCES.dbus_level();
-        let refresh_unit_list_button = upgrade!(self.refresh_unit_list_button);
 
         //Rem sorting before adding lot of items for performance reasons
         self.unit_list_sort_list_model
@@ -554,26 +553,26 @@ impl UnitListPanelImp {
         self.aborts_handles();
 
         glib::spawn_future_local(async move {
+            let this = upgrade!(unit_list);
+            let refresh_unit_list_button = upgrade!(this.refresh_unit_list_button);
             refresh_unit_list_button.set_sensitive(false);
-            panel_stack.set_visible_child_name(SPINNER_VIEW_PAGE);
+            this.panel_stack.set_visible_child_name(SPINNER_VIEW_PAGE);
 
-            let Ok(retrieved_units) = unit_list
-                .imp()
-                .retrieve_unit_list(dbus_level, view, &unit_list)
-                .await
-            else {
-                panel_stack.set_visible_child_name(ERROR_VIEW_PAGE);
+            let Ok(mut retrieved_units) = this.retrieve_unit_list(dbus_level).await else {
+                this.panel_stack.set_visible_child_name(ERROR_VIEW_PAGE);
                 return;
             };
+            println!("vec ter {}", retrieved_units.len());
 
+            retrieved_units.sort();
             let (loaded_count, file_count) = retrieved_units.iter().fold((0, 0), |a, b| {
                 let l = b.r_len();
                 (a.0 + l.0, a.1 + l.1)
             });
 
-            unit_list.set_loaded_units_count(loaded_count as u32);
-            unit_list.set_unit_files_count(file_count as u32);
-
+            this.obj().set_loaded_units_count(loaded_count as u32);
+            this.obj().set_unit_files_count(file_count as u32);
+            let list_store = this.list_store();
             let n_items = list_store.n_items();
             list_store.remove_all();
 
@@ -582,60 +581,64 @@ impl UnitListPanelImp {
             #[allow(clippy::mutable_key_type)]
             let mut all_units = UnitTracker::with_capacity(total);
 
-            for (system_unit_file, flags) in retrieved_units.into_iter().map(|s| {
-                let f = s.update_flags();
-                (s, f)
-            }) {
-                match system_unit_file {
+            // let mut vec = Vec::new();
+            for retrieve_type in retrieved_units.into_iter() {
+                let flags = retrieve_type.update_flags();
+                match retrieve_type {
                     ListUnitResponse::Loaded(level, lunits) => {
                         for loaded_unit in lunits.into_iter() {
                             let key = UnitKeyRef::new(level, &loaded_unit.primary_unit_name);
 
-                            if let Some((key, unit)) =
+                            if let Some((key, track)) =
                                 all_units.get_key_value(&key as &dyn UnitKeyInterface)
                             {
                                 key.intersec(flags);
-                                unit.update_from_loaded_unit(loaded_unit);
+                                track.unit.update_from_loaded_unit(loaded_unit);
                             } else {
                                 let key = key.key_owned(flags);
                                 let unit = UnitInfo::from_listed_unit(loaded_unit, level);
 
-                                list_store.append(&unit);
-                                all_units.insert(key, unit);
+                                insert_unit(list_store, &mut all_units, key, unit);
                             }
+                            // vec.push((key, flags));
                         }
                     }
                     ListUnitResponse::File(level, items) => {
                         for unit_file in items {
                             let key = UnitKeyRef::new(level, unit_file.unit_primary_name());
-                            if let Some((key, unit)) =
+                            if let Some((key, track)) =
                                 all_units.get_key_value(&key as &dyn UnitKeyInterface)
                             {
-                                key.intersec(flags);
-                                unit.update_from_unit_file(unit_file);
+                                update_unit(
+                                    list_store,
+                                    &all_units,
+                                    flags,
+                                    unit_file,
+                                    key,
+                                    &track.unit,
+                                );
                             } else {
                                 let key = key.key_owned(flags);
                                 let unit = UnitInfo::from_unit_file(unit_file, level);
-                                list_store.append(&unit);
-                                all_units.insert(key, unit);
+                                insert_unit(list_store, &mut all_units, key, unit);
                             }
+                            // vec.push((key, flags));
                         }
                     }
                 };
             }
 
             //To diplay the "Dead" favorite units
-            if view == UnitCuratedList::Favorites {
-                for key in unit_list.imp().favorites.borrow().keys() {
+            if this.selected_list_view.get() == UnitCuratedList::Favorites {
+                for key in this.favorites.borrow().keys() {
                     if !all_units.contains_key(key) {
                         let unit = UnitInfo::from_unit_key(key.unit_names(), key.level());
-                        list_store.append(&unit);
-                        all_units.insert(key.clone(), unit);
+                        insert_unit(list_store, &mut all_units, key.clone(), unit);
                     }
                 }
             }
 
-            main_unit_map_rc.replace(all_units);
+            this.units_map.replace(all_units);
 
             // The sort function needs to be the same of the  first column sorter
             let sort_func = column_sorter_lambda!(primary, dbus_level);
@@ -647,7 +650,7 @@ impl UnitListPanelImp {
             let mut force_selected_index = gtk::INVALID_LIST_POSITION;
 
             //Handle unit selection
-            let selected_unit = unit_list.imp().selected_unit();
+            let selected_unit = this.selected_unit();
             if let Some(selected_unit) = selected_unit {
                 let selected_unit_name = selected_unit.primary();
 
@@ -657,6 +660,7 @@ impl UnitListPanelImp {
                     selected_unit_name
                 );
 
+                let single_selection = single_selection!(this);
                 for position in 0..single_selection.n_items() {
                     let object = single_selection.item(position);
                     let Some(unit) = object.and_downcast_ref::<UnitInfo>() else {
@@ -673,11 +677,11 @@ impl UnitListPanelImp {
 
             //cause no scrollwindow v adjustment
             if n_items > 0 {
-                unit_list.imp().focus_on_row(force_selected_index);
+                this.focus_on_row(force_selected_index);
             }
             // panel_stack.set_visible_child_name(UNIT_LIST_VIEW_PAGE);
 
-            unit_list.imp().fetch_custom_unit_properties();
+            this.fetch_custom_unit_properties();
         });
     }
 
@@ -730,16 +734,13 @@ impl UnitListPanelImp {
         info!(
             "Unit {:?}, list_store_list {} filter_size {} sort_model_size {}",
             unit_name,
-            self.list_store
-                .get()
-                .map(|ls| ls.n_items())
-                .unwrap_or_default(),
+            self.list_store().n_items(),
             self.filter_list_model().n_items(),
             self.unit_list_sort_list_model.borrow().n_items()
         );
 
-        if let Some(unit2) = self.units_map.borrow().get(unit) {
-            self.unit.replace(Some(unit2.clone()));
+        if let Some(track) = self.units_map.borrow().get(unit) {
+            self.unit.replace(Some(track.unit.clone()));
         } else {
             self.add_one_unit(unit, true); // requires a delay
         }
@@ -913,39 +914,41 @@ impl UnitListPanelImp {
                 // let _result = complete_unit_information(&unit).await; //FIXME commented for now
 
                 let mut unit_map = panel.units_map.borrow_mut();
-                if let hash_map::Entry::Vacant(vacant_entry) = unit_map.entry(&unit) {
-                    let Some(list_store) = panel.list_store.get() else {
-                        error!("list_store not initialized");
-                        return;
-                    };
 
-                    list_store.append(&unit);
-                    vacant_entry.insert(unit.clone());
-
-                    if LoadState::Loaded == unit.load_state() {
-                        let count = panel.obj().loaded_units_count();
-                        if count > 0 {
-                            panel.set_loaded_units_count(count - 1)
-                        }
+                match unit_map.entry(&unit) {
+                    hash_map::Entry::Occupied(_occupied_entry) => {
+                        warn!(
+                            "Occupied Adding unit {} {:?}",
+                            unit.dbus_level(),
+                            unit.primary()
+                        );
                     }
+                    hash_map::Entry::Vacant(vacant_entry) => {
+                        let list_store = panel.list_store();
 
-                    if unit.enable_status() != UnitFileStatus::Unknown {
-                        let count = panel.obj().unit_files_count();
-                        if count > 0 {
-                            panel.set_unit_files_count(count - 1);
+                        let position = list_store.n_items();
+                        list_store.append(&unit);
+                        vacant_entry.insert(TrackUnit::new(unit.clone(), position));
+
+                        if LoadState::Loaded == unit.load_state() {
+                            let count = panel.obj().loaded_units_count();
+                            if count > 0 {
+                                panel.set_loaded_units_count(count - 1)
+                            }
+                        }
+
+                        if unit.enable_status() != UnitFileStatus::Unknown {
+                            let count = panel.obj().unit_files_count();
+                            if count > 0 {
+                                panel.set_unit_files_count(count - 1);
+                            }
                         }
                     }
                 }
             } else {
                 info!("Removing unit {} {:?}", unit.dbus_level(), unit.primary());
 
-                // match systemd::get_unit_file_state_block(unit.dbus_level(), &unit.primary()) {
-                //     Ok(state) => unit.set_enable_status(state),
-                //     Err(SystemdErrors::ZFileNotFound(_)) => {
-                let Some(list_store) = panel.list_store.get() else {
-                    error!("list_store not initialized");
-                    return;
-                };
+                let list_store = panel.list_store();
 
                 if let Some(position) = list_store.find_with_equal_func(|object| {
                     let Some(unit_item) = object.downcast_ref::<UnitInfo>() else {
@@ -1507,11 +1510,7 @@ impl UnitListPanelImp {
         let units_map = self.units_map.clone();
         let display_color = self.display_color.get();
         let unit_list = self.obj().clone();
-        let Some(list_store) = self.list_store.get() else {
-            error!("list_store not initialized");
-            return;
-        };
-        let list_store = list_store.clone();
+        let list_store = self.list_store().clone();
 
         let refresh_unit_list_button = upgrade!(self.refresh_unit_list_button);
 
@@ -1519,8 +1518,9 @@ impl UnitListPanelImp {
             let units_list: Vec<_> = units_map
                 .borrow()
                 .iter()
-                .filter(|(_, unit)| !unit.is_template_unit_file())
-                .map(|(key, unit)| {
+                .filter(|(_, track)| !track.unit.is_template_unit_file())
+                .map(|(key, track)| {
+                    let unit = &track.unit;
                     (
                         unit.dbus_level(),
                         unit.primary(),
@@ -1581,10 +1581,12 @@ impl UnitListPanelImp {
             info!("Fetching properties WAIT");
             while let Some((key, property_value_list)) = receiver.recv().await {
                 let map_ref = units_map.borrow();
-                let Some(unit) = map_ref.get_from_key(&key) else {
+                let Some(track) = map_ref.get_from_key(&key) else {
                     warn!("UnitKey not Found: {key:?}");
                     continue;
                 };
+
+                let unit = &track.unit;
 
                 for setter in property_value_list {
                     match setter {
@@ -1915,6 +1917,44 @@ impl UnitListPanelImp {
     }
 }
 
+fn update_unit(
+    list_store: &gio::ListStore,
+    all_units: &UnitTracker,
+    flags: flagset::FlagSet<systemd::UnitPropertiesFlags>,
+    unit_file: ListedUnitFile,
+    key: &UnitKey,
+    unit: &UnitInfo,
+) {
+    key.intersec(flags);
+    unit.update_from_unit_file(unit_file);
+    if let Some(track) = all_units.get_from_key(key) {
+        let position = track.position();
+        list_store.items_changed(position, 1, 1);
+    }
+}
+
+fn insert_unit(
+    list_store: &gio::ListStore,
+    all_units: &mut UnitTracker,
+    key: UnitKey,
+    unit: UnitInfo,
+) {
+    let position = list_store.n_items();
+    list_store.append(&unit);
+    all_units.insert(key, unit, position);
+}
+
+fn insert_units(
+    list_store: &gio::ListStore,
+    all_units: &mut UnitTracker,
+    key: UnitKey,
+    unit: UnitInfo,
+) {
+    let position = list_store.n_items();
+    list_store.append(&unit);
+    all_units.insert(key, unit, position);
+}
+
 fn get_sorted_column(
     column_view: &gtk::ColumnView,
 ) -> (Option<gtk::ColumnViewColumn>, gtk::SortType) {
@@ -1967,16 +2007,18 @@ async fn unit_load_batch(sender: mpsc::Sender<SystemdSignal>) {
 }
 
 macro_rules! dbus_call {
-    ($int_level:expr, $handles:expr, $module:ident :: $f:ident) => {{
-        if matches!($int_level, DbusLevel::System | DbusLevel::SystemAndSession) {
-            $handles.push(tokio::spawn($module::$f(UnitDBusLevel::System)));
-        }
-
-        if matches!(
-            $int_level,
-            DbusLevel::UserSession | DbusLevel::SystemAndSession
-        ) {
-            $handles.push(tokio::spawn($module::$f(UnitDBusLevel::UserSession)));
+    ($int_level:expr, $handles:expr, $module:ident :: $func:ident) => {{
+        match $int_level {
+            DbusLevel::SystemAndSession => {
+                $handles.push(tokio::spawn($module::$func(UnitDBusLevel::System)));
+                $handles.push(tokio::spawn($module::$func(UnitDBusLevel::UserSession)));
+            }
+            DbusLevel::System => {
+                $handles.push(tokio::spawn($module::$func(UnitDBusLevel::System)));
+            }
+            DbusLevel::UserSession => {
+                $handles.push(tokio::spawn($module::$func(UnitDBusLevel::UserSession)));
+            }
         }
     }};
 }
@@ -1985,12 +2027,10 @@ impl UnitListPanelImp {
     async fn retrieve_unit_list(
         &self,
         int_level: DbusLevel,
-        view: UnitCuratedList,
-        unit_list: &UnitListPanel,
     ) -> Result<Vec<ListUnitResponse>, bool> {
         let (sender_syst, receiver_syst) = tokio::sync::oneshot::channel();
-        let include_unit_files = unit_list.imp().include_unit_files.get();
-
+        let include_unit_files = self.include_unit_files.get();
+        let view = self.selected_list_view.get();
         let handle = if view == UnitCuratedList::Favorites {
             let mut system: Vec<String> = Vec::new();
             let mut user_session: Vec<String> = Vec::new();
@@ -2091,7 +2131,7 @@ impl UnitListPanelImp {
             })
         };
 
-        unit_list.imp().add_tokio_handle(handle);
+        self.add_tokio_handle(handle);
 
         receiver_syst.await.unwrap_or_else(|err| {
             error!("Tokio receiver works, {err:?}");
@@ -2186,13 +2226,9 @@ impl ObjectImpl for UnitListPanelImp {
         let unit_list_panel = self.obj().clone();
 
         //Store -> Filter -> Sort -> Selection
-        let list_store = gio::ListStore::new::<UnitInfo>();
-        self.list_store
-            .set(list_store.clone())
-            .expect("Set only Once");
 
         let filter_list_model =
-            gtk::FilterListModel::new(Some(list_store.clone()), None::<gtk::Filter>);
+            gtk::FilterListModel::new(Some(self.list_store().clone()), None::<gtk::Filter>);
         let sort_list_model =
             gtk::SortListModel::new(Some(filter_list_model.clone()), None::<gtk::Sorter>);
         let single_selection = gtk::SingleSelection::builder()

@@ -14,17 +14,14 @@ pub(crate) mod sysdbus;
 pub mod time_handling;
 
 use crate::{
-    data::{ListedLoadedUnit, UnitInfo, UnitProcess, UnitPropertySetter},
+    data::{ListedLoadedUnit, ListedUnitFile, UnitInfo, UnitProcess, UnitPropertySetter},
     enums::{
         ActiveState, CleanOption, DependencyType, DisEnableFlags, KillWho, LoadState,
         StartStopMode, UnitFileStatus, UnitType,
     },
     file::save_text_to_file,
     journal_data::Boot,
-    sysdbus::{
-        ListedUnitFile,
-        dbus_proxies::{Systemd1ManagerProxy, systemd_manager_async},
-    },
+    sysdbus::dbus_proxies::{Systemd1ManagerProxy, systemd_manager_async},
     time_handling::TimestampStyle,
 };
 use base::{
@@ -39,6 +36,7 @@ use glib::Quark;
 use journal_data::{EventRange, JournalEventChunk};
 use std::{
     any::Any,
+    cmp::Ordering,
     collections::{BTreeMap, BTreeSet, HashMap},
     fs::File,
     io::Read,
@@ -231,6 +229,7 @@ impl ListUnitResponse {
             ListUnitResponse::File(_, items) => items.len(),
         }
     }
+
     pub fn update_flags(&self) -> FlagSet<UnitPropertiesFlags> {
         match self {
             ListUnitResponse::Loaded(_, _) => {
@@ -251,6 +250,58 @@ impl ListUnitResponse {
         }
     }
 }
+
+impl PartialOrd for ListUnitResponse {
+    fn partial_cmp(&self, other: &Self) -> Option<std::cmp::Ordering> {
+        Some(self.cmp(other))
+    }
+}
+
+impl Ord for ListUnitResponse {
+    fn cmp(&self, other: &Self) -> Ordering {
+        let (dbus, resp) = match (self, other) {
+            (ListUnitResponse::Loaded(level1, _), ListUnitResponse::Loaded(level2, _)) => {
+                (level1.cmp(level2), Ordering::Equal)
+            }
+            (ListUnitResponse::Loaded(level1, _), ListUnitResponse::File(level2, _)) => {
+                (level1.cmp(level2), Ordering::Equal)
+            }
+            (ListUnitResponse::File(level1, _), ListUnitResponse::Loaded(level2, _)) => {
+                (level1.cmp(level2), Ordering::Equal)
+            }
+            (ListUnitResponse::File(level1, _), ListUnitResponse::File(level2, _)) => {
+                (level1.cmp(level2), Ordering::Equal)
+            }
+        };
+
+        match (dbus, resp) {
+            (Ordering::Less, _) => dbus,
+            (Ordering::Equal, _) => resp,
+            (Ordering::Greater, _) => dbus,
+        }
+    }
+}
+
+impl PartialEq for ListUnitResponse {
+    fn eq(&self, other: &Self) -> bool {
+        match (self, other) {
+            (ListUnitResponse::Loaded(level1, _), ListUnitResponse::Loaded(level2, _)) => {
+                level1.eq(level2) && true
+            }
+            (ListUnitResponse::Loaded(level1, _), ListUnitResponse::File(level2, _)) => {
+                level1.eq(level2) && false
+            }
+            (ListUnitResponse::File(level1, _), ListUnitResponse::Loaded(level2, _)) => {
+                level1.eq(level2) && false
+            }
+            (ListUnitResponse::File(level1, _), ListUnitResponse::File(level2, _)) => {
+                level1.eq(level2) && true
+            }
+        }
+    }
+}
+
+impl Eq for ListUnitResponse {}
 
 pub async fn list_loaded_units(level: UnitDBusLevel) -> Result<ListUnitResponse, SystemdErrors> {
     let v = systemd_manager_async(level).await?.list_units().await?;

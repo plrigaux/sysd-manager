@@ -135,22 +135,49 @@ impl<'a> PartialEq<UnitKeyRef<'a>> for UnitKey {
     }
 }
 
+#[derive(Debug, Clone)]
+pub(super) struct TrackUnit {
+    pub(super) unit: UnitInfo,
+    position: u32,
+}
+
+impl TrackUnit {
+    pub(super) fn new(unit: UnitInfo, position: u32) -> Self {
+        Self { unit, position }
+    }
+
+    pub(super) fn position(&self) -> u32 {
+        self.position
+    }
+}
+
 #[derive(Debug, Clone, Default)]
 pub(super) struct UnitTracker {
-    map: HashMap<UnitKey, UnitInfo>,
+    map: HashMap<UnitKey, TrackUnit>,
 }
 
 impl UnitTracker {
+    #[allow(clippy::mutable_key_type)]
     pub(super) fn with_capacity(capacity: usize) -> UnitTracker {
         let map = HashMap::with_capacity(capacity);
         Self { map }
     }
 
-    pub(crate) fn insert(&mut self, key: UnitKey, unit: UnitInfo) -> Option<UnitInfo> {
-        self.map.insert(key, unit)
+    // pub(crate) fn insert_unit(&mut self, unit: UnitInfo) -> Option<UnitInfo> {
+    //     let key = UnitKey::new(&unit);
+    //     self.insert(key, unit)
+    // }
+
+    pub(crate) fn insert(
+        &mut self,
+        key: UnitKey,
+        unit: UnitInfo,
+        position: u32,
+    ) -> Option<TrackUnit> {
+        self.map.insert(key, TrackUnit::new(unit, position))
     }
 
-    pub(super) fn remove(&mut self, unit: &UnitInfo) -> Option<UnitInfo> {
+    pub(super) fn remove(&mut self, unit: &UnitInfo) -> Option<TrackUnit> {
         let key = UnitKey::new(unit);
         self.map.remove(&key)
     }
@@ -158,17 +185,17 @@ impl UnitTracker {
     pub(super) fn entry(
         &mut self,
         unit: &UnitInfo,
-    ) -> std::collections::hash_map::Entry<'_, UnitKey, UnitInfo> {
+    ) -> std::collections::hash_map::Entry<'_, UnitKey, TrackUnit> {
         let key = UnitKey::new(unit);
         self.map.entry(key)
     }
 
-    pub(super) fn get(&self, unit: &UnitInfo) -> Option<&UnitInfo> {
+    pub(super) fn get(&self, unit: &UnitInfo) -> Option<&TrackUnit> {
         let key = UnitKey::new(unit);
         self.get_from_key(&key)
     }
 
-    pub(super) fn get_from_key(&self, key: &UnitKey) -> Option<&UnitInfo> {
+    pub(super) fn get_from_key(&self, key: &UnitKey) -> Option<&TrackUnit> {
         self.map.get(key)
     }
 
@@ -179,11 +206,11 @@ impl UnitTracker {
     pub(crate) fn get_key_value(
         &self,
         key: &dyn UnitKeyInterface,
-    ) -> Option<(&UnitKey, &UnitInfo)> {
+    ) -> Option<(&UnitKey, &TrackUnit)> {
         self.map.get_key_value(key)
     }
 
-    pub(super) fn iter(&self) -> std::collections::hash_map::Iter<'_, UnitKey, UnitInfo> {
+    pub(super) fn iter(&self) -> std::collections::hash_map::Iter<'_, UnitKey, TrackUnit> {
         self.map.iter()
     }
 }

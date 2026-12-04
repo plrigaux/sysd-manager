@@ -1,9 +1,9 @@
 use std::collections::HashMap;
 
 use crate::{
-    data::ListedLoadedUnit,
+    data::{ListedLoadedUnit, ListedUnitFile},
     errors::SystemdErrors,
-    sysdbus::{ListedUnitFile, get_connection},
+    sysdbus::get_connection,
 };
 use base::{
     enums::UnitDBusLevel,
