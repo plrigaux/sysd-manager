@@ -229,6 +229,15 @@ where
         .copied()
 }
 
+pub fn compare_units(this: &UnitInfo, other: &UnitInfo) -> Ordering {
+    let cmp: Ordering = this.dbus_level().cmp(&other.dbus_level());
+    if cmp == Ordering::Equal {
+        this.primary().cmp(&other.primary())
+    } else {
+        cmp
+    }
+}
+
 #[derive(Debug, Eq, PartialEq)]
 pub struct UnitProcess {
     pub path: String,

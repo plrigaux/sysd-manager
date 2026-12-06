@@ -264,10 +264,10 @@ impl Ord for ListUnitResponse {
                 (level1.cmp(level2), Ordering::Equal)
             }
             (ListUnitResponse::Loaded(level1, _), ListUnitResponse::File(level2, _)) => {
-                (level1.cmp(level2), Ordering::Equal)
+                (level1.cmp(level2), Ordering::Less)
             }
             (ListUnitResponse::File(level1, _), ListUnitResponse::Loaded(level2, _)) => {
-                (level1.cmp(level2), Ordering::Equal)
+                (level1.cmp(level2), Ordering::Greater)
             }
             (ListUnitResponse::File(level1, _), ListUnitResponse::File(level2, _)) => {
                 (level1.cmp(level2), Ordering::Equal)
@@ -275,9 +275,8 @@ impl Ord for ListUnitResponse {
         };
 
         match (dbus, resp) {
-            (Ordering::Less, _) => dbus,
             (Ordering::Equal, _) => resp,
-            (Ordering::Greater, _) => dbus,
+            (_, _) => dbus,
         }
     }
 }

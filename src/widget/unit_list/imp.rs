@@ -73,7 +73,11 @@ use std::{
     sync::OnceLock,
     time::{Duration, SystemTime},
 };
-use systemd::{SystemdSignal, data::ListedUnitFile, init_signal_watcher, runtime};
+use systemd::{
+    SystemdSignal,
+    data::{self, ListedUnitFile},
+    init_signal_watcher, runtime,
+};
 use tokio::{
     sync::{broadcast::Receiver, mpsc},
     task::AbortHandle,
@@ -83,12 +87,12 @@ use tracing::{debug, error, info, trace, warn};
 
 static SOCKET_LISTEN_QUARK: OnceLock<glib::Quark> = OnceLock::new();
 static PATH_QUARK: OnceLock<glib::Quark> = OnceLock::new();
-const SELECT_LIST_VIEW: &str = "selected-list-view";
-const UNIT_LIST_VIEW_PAGE: &str = "unit_list";
-const RESTRICTIVE_FILTER_VIEW_PAGE: &str = "restrictive_filter";
 const FILTER_SAVING_DELAY_SECS: u64 = 5;
-const SPINNER_VIEW_PAGE: &str = "spinner";
-const ERROR_VIEW_PAGE: &str = "error";
+const SELECT_LIST_VIEW: &str = "selected-list-view";
+const VIEW_PAGE_UNIT_LIST: &str = "unit_list";
+const VIEW_PAGE_RESTRICTIVE_FILTER: &str = "restrictive_filter";
+const VIEW_PAGE_SPINNER: &str = "spinner";
+const VIEW_PAGE_ERROR: &str = "error";
 
 type UnitPropertyFiltersContainer =
     RefCell<IndexMap<String, Rc<RefCell<Box<dyn UnitPropertyFilter>>>>>;
@@ -100,7 +104,7 @@ type AppliedUnitPropertyFilters = OnceCell<Rc<RefCell<Vec<Box<dyn UnitPropertyAs
 pub struct UnitListPanelImp {
     list_store: OnceCell<gio::ListStore>,
 
-    units_map: RefCell<UnitTracker>,
+    tracker: RefCell<UnitTracker>,
 
     favorites: RefCell<HashMap<UnitKey, Option<UnitInfo>>>,
 
@@ -556,13 +560,12 @@ impl UnitListPanelImp {
             let this = upgrade!(unit_list);
             let refresh_unit_list_button = upgrade!(this.refresh_unit_list_button);
             refresh_unit_list_button.set_sensitive(false);
-            this.panel_stack.set_visible_child_name(SPINNER_VIEW_PAGE);
+            this.panel_stack.set_visible_child_name(VIEW_PAGE_SPINNER);
 
             let Ok(mut retrieved_units) = this.retrieve_unit_list(dbus_level).await else {
-                this.panel_stack.set_visible_child_name(ERROR_VIEW_PAGE);
+                this.panel_stack.set_visible_child_name(VIEW_PAGE_ERROR);
                 return;
             };
-            println!("vec ter {}", retrieved_units.len());
 
             retrieved_units.sort();
             let (loaded_count, file_count) = retrieved_units.iter().fold((0, 0), |a, b| {
@@ -578,76 +581,99 @@ impl UnitListPanelImp {
 
             let total = retrieved_units.iter().fold(0, |acc, i| acc + i.t_len());
 
-            #[allow(clippy::mutable_key_type)]
-            let mut all_units = UnitTracker::with_capacity(total);
+            let mut tracker = UnitTracker::with_capacity(total);
 
-            // let mut vec = Vec::new();
+            let mut did_loaded = false;
             for retrieve_type in retrieved_units.into_iter() {
                 let flags = retrieve_type.update_flags();
                 match retrieve_type {
                     ListUnitResponse::Loaded(level, lunits) => {
                         for loaded_unit in lunits.into_iter() {
-                            let key = UnitKeyRef::new(level, &loaded_unit.primary_unit_name);
-
-                            if let Some((key, track)) =
-                                all_units.get_key_value(&key as &dyn UnitKeyInterface)
-                            {
-                                key.intersec(flags);
-                                track.unit.update_from_loaded_unit(loaded_unit);
-                            } else {
-                                let key = key.key_owned(flags);
-                                let unit = UnitInfo::from_listed_unit(loaded_unit, level);
-
-                                insert_unit(list_store, &mut all_units, key, unit);
-                            }
-                            // vec.push((key, flags));
+                            let key = UnitKey::new_string_flags(
+                                level,
+                                loaded_unit.primary_unit_name.clone(),
+                                flags,
+                            );
+                            let unit = UnitInfo::from_listed_unit(loaded_unit, level);
+                            add_unit_async(list_store, &unit, &mut tracker, key).await;
                         }
+                        did_loaded = true;
                     }
                     ListUnitResponse::File(level, items) => {
-                        for unit_file in items {
-                            let key = UnitKeyRef::new(level, unit_file.unit_primary_name());
-                            if let Some((key, track)) =
-                                all_units.get_key_value(&key as &dyn UnitKeyInterface)
-                            {
-                                update_unit(
-                                    list_store,
-                                    &all_units,
-                                    flags,
-                                    unit_file,
-                                    key,
-                                    &track.unit,
-                                );
-                            } else {
+                        if did_loaded {
+                            for unit_file in items {
+                                let unit_name = unit_file.unit_primary_name();
+                                let key = UnitKeyRef::new(level, unit_name);
+                                if let Some((key, unit)) =
+                                    tracker.get_key_value(&key as &dyn UnitKeyInterface)
+                                {
+                                    update_unit(list_store, flags, unit_file, key, unit).await;
+                                } else {
+                                    let key = key.key_owned(flags);
+                                    let unit = UnitInfo::from_unit_file(unit_file, level);
+                                    add_unit_async(list_store, &unit, &mut tracker, key).await;
+                                }
+                            }
+                        } else {
+                            for unit_file in items {
+                                let key = UnitKeyRef::new(level, unit_file.unit_primary_name());
                                 let key = key.key_owned(flags);
                                 let unit = UnitInfo::from_unit_file(unit_file, level);
-                                insert_unit(list_store, &mut all_units, key, unit);
+                                add_unit_async(list_store, &unit, &mut tracker, key).await;
                             }
-                            // vec.push((key, flags));
                         }
+                        did_loaded = false
                     }
                 };
             }
 
             //To diplay the "Dead" favorite units
             if this.selected_list_view.get() == UnitCuratedList::Favorites {
-                for key in this.favorites.borrow().keys() {
-                    if !all_units.contains_key(key) {
+                let favorites = this.favorites.borrow();
+                for key in favorites.keys() {
+                    if !tracker.contains_key(key) {
                         let unit = UnitInfo::from_unit_key(key.unit_names(), key.level());
-                        insert_unit(list_store, &mut all_units, key.clone(), unit);
+                        add_unit(list_store, &unit, &mut tracker, key.clone());
                     }
                 }
             }
 
-            this.units_map.replace(all_units);
+            this.tracker.replace(tracker);
 
             // The sort function needs to be the same of the  first column sorter
-            let sort_func = column_sorter_lambda!(primary, dbus_level);
+            // let sort_func = column_sorter_lambda!(primary, dbus_level);
 
-            list_store.sort(sort_func);
+            // list_store.sort(sort_func);
 
             info!("Unit list refreshed! list size {}", list_store.n_items());
 
             let mut force_selected_index = gtk::INVALID_LIST_POSITION;
+
+            //Force the factory to display data by setting the factory after the value set (no data binding)
+            {
+                let display_color = this.display_color.get();
+                let units_browser = units_browser!(this);
+                let current_property_list =
+                    this.current_column_view_column_definition_list.borrow();
+                for column in units_browser
+                    .columns()
+                    .iter::<gtk::ColumnViewColumn>()
+                    .filter_map(|item| item.ok())
+                {
+                    if let Some(id) = column.id() {
+                        let prop_type = current_property_list.get_key_value(id.as_str());
+
+                        if let Some((_, p)) = prop_type {
+                            construct::set_column_factory_and_sorter(
+                                &column,
+                                display_color,
+                                &p.sysd_column(),
+                            );
+                        }
+                    }
+                }
+                this.set_sorter();
+            }
 
             //Handle unit selection
             let selected_unit = this.selected_unit();
@@ -681,7 +707,7 @@ impl UnitListPanelImp {
             }
             // panel_stack.set_visible_child_name(UNIT_LIST_VIEW_PAGE);
 
-            this.fetch_custom_unit_properties();
+            this.fetch_custom_unit_properties().await;
         });
     }
 
@@ -735,14 +761,14 @@ impl UnitListPanelImp {
             "Unit {:?}, list_store_list {} filter_size {} sort_model_size {}",
             unit_name,
             self.list_store().n_items(),
-            self.filter_list_model().n_items(),
+            self.unit_filter_count(),
             self.unit_list_sort_list_model.borrow().n_items()
         );
 
-        if let Some(track) = self.units_map.borrow().get(unit) {
-            self.unit.replace(Some(track.unit.clone()));
+        if let Some(unit) = self.tracker.borrow().get(unit) {
+            self.unit.replace(Some(unit.clone()));
         } else {
-            self.add_one_unit(unit, true); // requires a delay
+            self.add_one_unit(unit, true);
         }
 
         let this = self.downgrade();
@@ -905,17 +931,13 @@ impl UnitListPanelImp {
 
         //TODO need set of use cases to test
         glib::spawn_future_local(async move {
-            let panel = upgrade!(panel);
+            let this = upgrade!(panel);
             if add_unit {
                 info!("Adding unit {} {:?}", unit.dbus_level(), unit.primary());
 
-                //FIXME not complete to the view (could miss some params)
-                //FIXME calling bellow migth freeze the app because it continiouly make receive add unit or remove unit signals
-                // let _result = complete_unit_information(&unit).await; //FIXME commented for now
+                let mut tracker = this.tracker.borrow_mut();
 
-                let mut unit_map = panel.units_map.borrow_mut();
-
-                match unit_map.entry(&unit) {
+                match tracker.entry(&unit) {
                     hash_map::Entry::Occupied(_occupied_entry) => {
                         warn!(
                             "Occupied Adding unit {} {:?}",
@@ -924,49 +946,45 @@ impl UnitListPanelImp {
                         );
                     }
                     hash_map::Entry::Vacant(vacant_entry) => {
-                        let list_store = panel.list_store();
+                        let list_store = this.list_store();
 
-                        let position = list_store.n_items();
-                        list_store.append(&unit);
-                        vacant_entry.insert(TrackUnit::new(unit.clone(), position));
+                        list_store.insert_sorted(&unit, compare_units_func);
+                        vacant_entry.insert(unit.clone());
 
                         if LoadState::Loaded == unit.load_state() {
-                            let count = panel.obj().loaded_units_count();
-                            if count > 0 {
-                                panel.set_loaded_units_count(count - 1)
-                            }
+                            let count = this.obj().loaded_units_count();
+                            this.set_loaded_units_count(count + 1)
                         }
 
                         if unit.enable_status() != UnitFileStatus::Unknown {
-                            let count = panel.obj().unit_files_count();
-                            if count > 0 {
-                                panel.set_unit_files_count(count - 1);
-                            }
+                            let count = this.obj().unit_files_count();
+                            this.set_unit_files_count(count + 1);
                         }
                     }
                 }
             } else {
                 info!("Removing unit {} {:?}", unit.dbus_level(), unit.primary());
 
-                let list_store = panel.list_store();
+                let list_store = this.list_store();
 
-                if let Some(position) = list_store.find_with_equal_func(|object| {
-                    let Some(unit_item) = object.downcast_ref::<UnitInfo>() else {
-                        error!("item.downcast_ref::<UnitInfo>()");
-                        return false;
-                    };
-
-                    unit.equals(unit_item)
-                }) {
+                if let Some((position, _)) = list_store_binary_search(list_store, &unit) {
                     list_store.remove(position);
                 }
 
-                let mut unit_map = panel.units_map.borrow_mut();
-                unit_map.remove(&unit);
-                let count = panel.obj().loaded_units_count();
-                panel.set_loaded_units_count(count + 1);
-                let count = panel.obj().unit_files_count();
-                panel.set_unit_files_count(count + 1);
+                this.tracker.borrow_mut().remove(&unit);
+                if LoadState::Loaded == unit.load_state() {
+                    let count = this.obj().loaded_units_count();
+                    if count > 1 {
+                        this.set_loaded_units_count(count - 1);
+                    }
+                }
+
+                if unit.enable_status() != UnitFileStatus::Unknown {
+                    let count = this.obj().unit_files_count();
+                    if count > 1 {
+                        this.set_unit_files_count(count - 1);
+                    }
+                }
             }
         });
     }
@@ -1484,179 +1502,171 @@ impl UnitListPanelImp {
         force_expand_on_the_last_visible_column(&columns_list_model);
 
         if fetch_custom_props {
-            self.fetch_custom_unit_properties();
+            let this = self.downgrade();
+            glib::spawn_future_local(async move {
+                let this = upgrade!(this);
+                this.fetch_custom_unit_properties().await
+            });
         }
     }
 
-    fn fetch_custom_unit_properties(&self) {
-        let current_property_list = self.current_column_view_column_definition_list.borrow();
+    async fn fetch_custom_unit_properties(&self) {
+        let property_list_send = {
+            let current_property_list = self.current_column_view_column_definition_list.borrow();
 
-        if current_property_list.is_empty() {
-            info!("No extra properties to fetch");
-            return;
-        }
+            if current_property_list.is_empty() {
+                info!("No extra properties to fetch");
+                return;
+            }
 
-        info!("!!! Fetching custom unit properties !!!");
-        let current_property_list = current_property_list.clone();
+            info!("!!! Fetching custom unit properties !!!");
+            let mut property_list_send = HashSet::with_capacity(current_property_list.len());
 
-        let mut property_list_send = HashSet::with_capacity(current_property_list.len());
+            for (_, unit_property_selection) in current_property_list.iter() {
+                //Add custom factory
+                unit_property_selection.fill_property_fetcher(&mut property_list_send)
+            }
 
-        for (_, unit_property_selection) in current_property_list.iter() {
-            //Add custom factory
-            unit_property_selection.fill_property_fetcher(&mut property_list_send)
-        }
-
-        let units_browser = units_browser!(self).clone();
-        let units_map = self.units_map.clone();
-        let display_color = self.display_color.get();
-        let unit_list = self.obj().clone();
-        let list_store = self.list_store().clone();
+            property_list_send
+        };
 
         let refresh_unit_list_button = upgrade!(self.refresh_unit_list_button);
 
-        glib::spawn_future_local(async move {
-            let units_list: Vec<_> = units_map
-                .borrow()
-                .iter()
-                .filter(|(_, track)| !track.unit.is_template_unit_file())
-                .map(|(key, track)| {
-                    let unit = &track.unit;
-                    (
-                        unit.dbus_level(),
-                        unit.primary(),
-                        unit.object_path(),
-                        unit.unit_type(),
-                        key.update_properties(),
-                    )
-                })
-                .collect();
+        let units_list: Vec<_> = self
+            .tracker
+            .borrow()
+            .iter()
+            .filter(|(_, unit)| !unit.is_template_unit_file())
+            .map(|(key, unit)| {
+                (
+                    unit.dbus_level(),
+                    unit.primary(),
+                    unit.object_path(),
+                    unit.unit_type(),
+                    key.update_properties(),
+                )
+            })
+            .collect();
 
-            let (sender, mut receiver) = tokio::sync::mpsc::channel(100);
-            let handle = systemd::runtime().spawn(async move {
-                info!("Fetching properties START for {} units", units_list.len());
-                for (level, primary_name, object_path, unit_type, update_property_flag) in
-                    units_list.into_iter()
-                {
-                    let mut cleaned_props: Vec<_> = Vec::with_capacity(property_list_send.len());
-                    for unitcol in property_list_send
-                        .iter()
-                        .filter(|item| item.utype() == UnitType::Unit || item.utype() == unit_type)
-                    {
-                        cleaned_props.push((
-                            unitcol.utype(),
-                            unitcol.property(),
-                            unitcol.generate_quark(),
-                        ));
-                    }
-
-                    trace!("orignal {:?}", property_list_send);
-                    trace!("cleaned {:?}", cleaned_props);
-
-                    let properties_setter = systemd::fetch_unit_properties(
-                        level,
-                        &primary_name,
-                        &object_path,
-                        update_property_flag,
-                        cleaned_props,
-                    )
-                    .await
-                    .inspect_err(|err| warn!("Some Error : {err:?}"))
-                    .unwrap_or(vec![]);
-
-                    let result = sender
-                        .send((
-                            UnitKey::new_string(level, primary_name.to_owned()),
-                            properties_setter,
-                        ))
-                        .await;
-                    if let Err(err) = result {
-                        error!("The channel needs to be open. {err:?}");
-                        break;
-                    }
-                }
-            });
-
-            unit_list.imp().add_tokio_handle(handle);
-
-            info!("Fetching properties WAIT");
-            while let Some((key, property_value_list)) = receiver.recv().await {
-                let map_ref = units_map.borrow();
-                let Some(track) = map_ref.get_from_key(&key) else {
-                    warn!("UnitKey not Found: {key:?}");
-                    continue;
-                };
-
-                let unit = &track.unit;
-
-                for setter in property_value_list {
-                    match setter {
-                        UnitPropertySetter::FileState(unit_file_status) => {
-                            unit.set_enable_status(unit_file_status)
-                        }
-                        UnitPropertySetter::Description(description) => {
-                            unit.set_description(description)
-                        }
-                        UnitPropertySetter::ActiveState(active_state) => {
-                            unit.set_active_state(active_state)
-                        }
-                        UnitPropertySetter::LoadState(load_state) => {
-                            unit.set_load_state(load_state)
-                        }
-                        UnitPropertySetter::FragmentPath(_) => {}
-                        UnitPropertySetter::UnitFilePreset(preset) => unit.set_preset(preset),
-                        UnitPropertySetter::SubState(substate) => unit.set_sub_state(substate),
-                        UnitPropertySetter::Custom(quark, owned_value) => {
-                            trace!("Custom Prop key: {:?} value: {:?}", quark, owned_value);
-                            if &quark
-                                == SOCKET_LISTEN_QUARK
-                                    .get_or_init(|| SysdColumn::SocketListen.generate_quark())
-                            {
-                                let listens = unit.insert_socket_listen(quark, owned_value.into());
-                                for idx in 1..listens {
-                                    //Frankeinstein
-                                    let usocket = SocketUnitInfo::from_unit_socket(unit, idx);
-                                    list_store.append(&usocket);
-                                }
-                            } else if &quark
-                                == PATH_QUARK.get_or_init(|| SysdColumn::Path.generate_quark())
-                            {
-                                let _listens = unit.insert_socket_listen(quark, owned_value.into());
-                            } else {
-                                unit.insert_unit_property_value(quark, owned_value.into())
-                            }
-                        }
-                    }
-                }
-            }
-
-            info!("Fetching properties FINISHED");
-
-            //Force the factory to display data by setting the factory after the value set (no data binding)
-            for column in units_browser
-                .columns()
-                .iter::<gtk::ColumnViewColumn>()
-                .filter_map(|item| item.ok())
+        let (sender, mut receiver) = tokio::sync::mpsc::channel(100);
+        let handle = systemd::runtime().spawn(async move {
+            info!("Fetching properties START for {} units", units_list.len());
+            for (level, primary_name, object_path, unit_type, update_property_flag) in
+                units_list.into_iter()
             {
-                if let Some(id) = column.id() {
-                    let prop_type = current_property_list.get_key_value(id.as_str());
+                let mut cleaned_props: Vec<_> = Vec::with_capacity(property_list_send.len());
+                for unitcol in property_list_send
+                    .iter()
+                    .filter(|item| item.utype() == UnitType::Unit || item.utype() == unit_type)
+                {
+                    cleaned_props.push((
+                        unitcol.utype(),
+                        unitcol.property(),
+                        unitcol.generate_quark(),
+                    ));
+                }
 
-                    if let Some((_, p)) = prop_type {
-                        construct::set_column_factory_and_sorter(
-                            &column,
-                            display_color,
-                            &p.sysd_column(),
-                        );
+                trace!("orignal {:?}", property_list_send);
+                trace!("cleaned {:?}", cleaned_props);
+
+                let properties_setter = systemd::fetch_unit_properties(
+                    level,
+                    &primary_name,
+                    &object_path,
+                    update_property_flag,
+                    cleaned_props,
+                )
+                .await
+                .inspect_err(|err| warn!("Some Error : {err:?}"))
+                .unwrap_or(vec![]);
+
+                let result = sender
+                    .send((
+                        UnitKey::new_string(level, primary_name.to_owned()),
+                        properties_setter,
+                    ))
+                    .await;
+                if let Err(err) = result {
+                    error!("The channel needs to be open. {err:?}");
+                    break;
+                }
+            }
+        });
+
+        self.add_tokio_handle(handle);
+
+        info!("Fetching properties WAIT");
+        let list_store = self.list_store();
+        while let Some((key, property_value_list)) = receiver.recv().await {
+            let unit_map = self.tracker.borrow();
+            let Some(unit) = unit_map.get_from_key(&key) else {
+                warn!("UnitKey not Found: {key:?}");
+                continue;
+            };
+            let Some((position, _)) = list_store_binary_search(list_store, unit) else {
+                warn!("Unit position not Found: {key:?}");
+                continue;
+            };
+
+            for setter in property_value_list {
+                match setter {
+                    UnitPropertySetter::FileState(unit_file_status) => {
+                        unit.set_enable_status(unit_file_status)
+                    }
+                    UnitPropertySetter::Description(description) => {
+                        unit.set_description(description)
+                    }
+                    UnitPropertySetter::ActiveState(active_state) => {
+                        unit.set_active_state(active_state)
+                    }
+                    UnitPropertySetter::LoadState(load_state) => unit.set_load_state(load_state),
+                    UnitPropertySetter::FragmentPath(_) => {}
+                    UnitPropertySetter::UnitFilePreset(preset) => unit.set_preset(preset),
+                    UnitPropertySetter::SubState(substate) => unit.set_sub_state(substate),
+                    UnitPropertySetter::Custom(quark, owned_value) => {
+                        trace!("Custom Prop key: {:?} value: {:?}", quark, owned_value);
+                        if &quark
+                            == SOCKET_LISTEN_QUARK
+                                .get_or_init(|| SysdColumn::SocketListen.generate_quark())
+                        {
+                            let listens = unit.insert_socket_listen(quark, owned_value.into());
+                            for idx in 1..listens {
+                                //Frankeinstein
+                                let usocket = SocketUnitInfo::from_unit_socket(unit, idx);
+                                list_store.append(&usocket);
+                            }
+                        } else if &quark
+                            == PATH_QUARK.get_or_init(|| SysdColumn::Path.generate_quark())
+                        {
+                            let _listens = unit.insert_socket_listen(quark, owned_value.into());
+                        } else {
+                            unit.insert_unit_property_value(quark, owned_value.into())
+                        }
                     }
                 }
             }
+            list_store.items_changed(position, 1, 1);
+        }
 
-            if let Some(filter) = unit_list.imp().filter_list_model().filter() {
-                //FIXME Over Kill look at item_changed(..) implementation
-                filter.changed(gtk::FilterChange::Different);
+        info!("Fetching properties FINISHED");
+
+        if self.unit_filter_count() == 0 {
+            if self.list_store().n_items() == 0 {
+                self.panel_stack.set_visible_child_name(VIEW_PAGE_UNIT_LIST);
+            } else {
+                println!("&&&&&&&&&&&&&&&&&&&&&&&777");
+                self.panel_stack
+                    .set_visible_child_name(VIEW_PAGE_RESTRICTIVE_FILTER);
             }
-            unit_list.imp().set_sorter();
-            refresh_unit_list_button.set_sensitive(true);
-        });
+        }
+        // if let Some(filter) = self.filter_list_model().filter() {
+        //     //FIXME Over Kill look at item_changed(..) implementation
+        //     filter.changed(gtk::FilterChange::Different);
+        // }
+        //
+        //FIXME should no be there
+        // self.set_sorter();
+        refresh_unit_list_button.set_sensitive(true);
     }
 
     pub fn print_scroll_adj_logs(&self) {
@@ -1778,14 +1788,15 @@ impl UnitListPanelImp {
 
         // let filter_item = self.unit_filter_count();
         if count == 0 {
-            let interval = Duration::from_millis(300); //FIXME find better
+            let interval = Duration::from_millis(500); //FIXME find better
             let this = self.downgrade();
             glib::timeout_add_local_once(interval, move || {
                 let this = upgrade!(this);
                 //Check again
-                if this.filter_list_model().n_items() == 0 {
+                if this.unit_filter_count() == 0 {
+                    println!("xvvxvxvxvxvxvxv");
                     this.panel_stack
-                        .set_visible_child_name(RESTRICTIVE_FILTER_VIEW_PAGE);
+                        .set_visible_child_name(VIEW_PAGE_RESTRICTIVE_FILTER);
                 }
             });
         } else {
@@ -1795,7 +1806,7 @@ impl UnitListPanelImp {
                 Cow::from(count.to_string())
             };
             self.unit_filtered_count_label.set_label(&label);
-            self.panel_stack.set_visible_child_name(UNIT_LIST_VIEW_PAGE);
+            self.panel_stack.set_visible_child_name(VIEW_PAGE_UNIT_LIST);
         }
     }
 
@@ -1877,11 +1888,11 @@ impl UnitListPanelImp {
     }
 
     fn focus_on_row(&self, force_selected_index: u32) {
-        let fitems = self.filter_list_model().n_items();
+        let fitems = self.unit_filter_count();
         if fitems == 0 {
             info!("No items to scroll to filter too restrictive");
             self.panel_stack
-                .set_visible_child_name(RESTRICTIVE_FILTER_VIEW_PAGE);
+                .set_visible_child_name(VIEW_PAGE_RESTRICTIVE_FILTER);
             return;
         }
 
@@ -1917,43 +1928,113 @@ impl UnitListPanelImp {
     }
 }
 
-fn update_unit(
+fn compare_units_func(a: &glib::Object, b: &glib::Object) -> std::cmp::Ordering {
+    let ua = a.downcast_ref::<UnitInfo>().unwrap();
+    let ub = b.downcast_ref::<UnitInfo>().unwrap();
+    data::compare_units(ua, ub)
+}
+
+async fn add_unit_async(
     list_store: &gio::ListStore,
-    all_units: &UnitTracker,
+    unit: &UnitInfo,
+    tracker: &mut UnitTracker,
+    key: UnitKey,
+) -> u32 {
+    tracker.insert(key, unit.clone());
+    list_store.insert_sorted(unit, compare_units_func)
+}
+
+fn add_unit(
+    list_store: &gio::ListStore,
+    unit: &UnitInfo,
+    tracker: &mut UnitTracker,
+    key: UnitKey,
+) -> u32 {
+    tracker.insert(key, unit.clone());
+    list_store.insert_sorted(unit, compare_units_func)
+}
+
+fn list_store_binary_search(store: &gio::ListStore, unit: &UnitInfo) -> Option<(u32, UnitInfo)> {
+    let mut low = 0;
+    let mut high = store.n_items();
+
+    while low < high {
+        let mid = low + (high - low) / 2;
+
+        // debug!("{low} {high} {mid}");
+
+        // Retrieve and downcast the item at `mid` (automatically unreffed when dropped)
+        let item = store.item(mid);
+        let cmp_item = item.and_downcast::<UnitInfo>().expect("Item type mismatch");
+
+        // let cmp = data::compare_units(unit, cmp_item);
+        // debug!("cmp {:?}", cmp);
+
+        match data::compare_units(unit, &cmp_item) {
+            std::cmp::Ordering::Greater => low = mid + 1,
+            std::cmp::Ordering::Less => high = mid,
+            std::cmp::Ordering::Equal => {
+                return Some((mid, cmp_item));
+            }
+        }
+    }
+    None
+}
+
+// async fn add_unit_in_map(
+//     all_units: &mut UnitTracker,
+//     list_store: &gio::ListStore,
+//     keys: Vec<UnitKey>,
+//     units: Vec<UnitInfo>,
+// ) {
+//     let position = list_store.n_items();
+//     list_store.splice(position, 0, &units);
+//     (position..)
+//         .zip(units.into_iter().zip(keys))
+//         .for_each(|(position, (unit, key))| {
+//             // println!("{position} {}", unit.primary());
+//             all_units.insert(key, unit, position);
+//         });
+// }
+
+async fn update_unit(
+    list_store: &gio::ListStore,
     flags: flagset::FlagSet<systemd::UnitPropertiesFlags>,
     unit_file: ListedUnitFile,
     key: &UnitKey,
     unit: &UnitInfo,
 ) {
     key.intersec(flags);
-    unit.update_from_unit_file(unit_file);
-    if let Some(track) = all_units.get_from_key(key) {
-        let position = track.position();
+
+    if let Some((position, unit_found)) = list_store_binary_search(list_store, unit) {
         list_store.items_changed(position, 1, 1);
+        unit_found.update_from_unit_file(unit_file);
+    } else {
+        warn!("Unit not found {} {}", unit.dbus_level(), unit.primary());
     }
 }
 
-fn insert_unit(
-    list_store: &gio::ListStore,
-    all_units: &mut UnitTracker,
-    key: UnitKey,
-    unit: UnitInfo,
-) {
-    let position = list_store.n_items();
-    list_store.append(&unit);
-    all_units.insert(key, unit, position);
-}
+// fn insert_unit(
+//     list_store: &gio::ListStore,
+//     all_units: &mut UnitTracker,
+//     key: UnitKey,
+//     unit: UnitInfo,
+// ) {
+//     let position = list_store.n_items();
+//     list_store.append(&unit);
+//     all_units.insert(key, unit, position);
+// }
 
-fn insert_units(
-    list_store: &gio::ListStore,
-    all_units: &mut UnitTracker,
-    key: UnitKey,
-    unit: UnitInfo,
-) {
-    let position = list_store.n_items();
-    list_store.append(&unit);
-    all_units.insert(key, unit, position);
-}
+// fn insert_units(
+//     list_store: &gio::ListStore,
+//     all_units: &mut UnitTracker,
+//     key: UnitKey,
+//     unit: UnitInfo,
+// ) {
+//     let position = list_store.n_items();
+//     list_store.append(&unit);
+//     all_units.insert(key, unit, position);
+// }
 
 fn get_sorted_column(
     column_view: &gtk::ColumnView,
@@ -2352,10 +2433,55 @@ impl BoxImpl for UnitListPanelImp {}
 
 #[cfg(test)]
 mod test {
+    use gio::prelude::ListModelExt;
+    use glib::object::Cast;
+    use systemd::data::UnitInfo;
+    use test_base::init_logs;
+    use tracing::info;
+
+    use super::*;
+
     #[test]
     fn test_reverse() {
         for i in (0..10).rev() {
             println!("{i}")
+        }
+    }
+
+    #[test]
+    fn test_insert_in_order() {
+        init_logs();
+        let list = [
+            UnitInfo::from_unit_key("test2.service", base::enums::UnitDBusLevel::UserSession),
+            UnitInfo::from_unit_key("test2.service", base::enums::UnitDBusLevel::System),
+            UnitInfo::from_unit_key("test1.service", base::enums::UnitDBusLevel::System),
+            UnitInfo::from_unit_key("test1.service", base::enums::UnitDBusLevel::UserSession),
+        ];
+
+        let store = gio::ListStore::new::<UnitInfo>();
+        for unit in list.iter() {
+            store.insert_sorted(unit, compare_units_func);
+        }
+
+        let mut vec = Vec::new();
+        for position in 0..store.n_items() {
+            if let Some(item) = store.item(position)
+                && let Ok(unit) = item.downcast::<UnitInfo>()
+            {
+                info!("{} {}", unit.dbus_level(), unit.primary());
+
+                vec.push((unit, position));
+            }
+        }
+
+        //Test if we can find all items
+        for (unit, pos) in vec {
+            let found = list_store_binary_search(&store, &unit);
+
+            assert!(found.is_some());
+            if let Some((found_pos, _)) = found {
+                assert_eq!(pos, found_pos);
+            }
         }
     }
 }

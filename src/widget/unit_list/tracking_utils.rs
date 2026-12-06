@@ -20,11 +20,11 @@ impl UnitKey {
     }
 
     pub(super) fn new_string(level: UnitDBusLevel, primary: String) -> Self {
-        let f = FlagSet::<UnitPropertiesFlags>::empty();
-        Self::new_string_flags(level, primary, f)
+        let flags = FlagSet::<UnitPropertiesFlags>::empty();
+        Self::new_string_flags(level, primary, flags)
     }
 
-    fn new_string_flags(
+    pub(super) fn new_string_flags(
         level: UnitDBusLevel,
         unit_name: String,
         flags: impl Into<FlagSet<UnitPropertiesFlags>>,
@@ -135,25 +135,9 @@ impl<'a> PartialEq<UnitKeyRef<'a>> for UnitKey {
     }
 }
 
-#[derive(Debug, Clone)]
-pub(super) struct TrackUnit {
-    pub(super) unit: UnitInfo,
-    position: u32,
-}
-
-impl TrackUnit {
-    pub(super) fn new(unit: UnitInfo, position: u32) -> Self {
-        Self { unit, position }
-    }
-
-    pub(super) fn position(&self) -> u32 {
-        self.position
-    }
-}
-
 #[derive(Debug, Clone, Default)]
 pub(super) struct UnitTracker {
-    map: HashMap<UnitKey, TrackUnit>,
+    map: HashMap<UnitKey, UnitInfo>,
 }
 
 impl UnitTracker {
@@ -168,16 +152,11 @@ impl UnitTracker {
     //     self.insert(key, unit)
     // }
 
-    pub(crate) fn insert(
-        &mut self,
-        key: UnitKey,
-        unit: UnitInfo,
-        position: u32,
-    ) -> Option<TrackUnit> {
-        self.map.insert(key, TrackUnit::new(unit, position))
+    pub(crate) fn insert(&mut self, key: UnitKey, unit: UnitInfo) -> Option<UnitInfo> {
+        self.map.insert(key, unit)
     }
 
-    pub(super) fn remove(&mut self, unit: &UnitInfo) -> Option<TrackUnit> {
+    pub(super) fn remove(&mut self, unit: &UnitInfo) -> Option<UnitInfo> {
         let key = UnitKey::new(unit);
         self.map.remove(&key)
     }
@@ -185,17 +164,17 @@ impl UnitTracker {
     pub(super) fn entry(
         &mut self,
         unit: &UnitInfo,
-    ) -> std::collections::hash_map::Entry<'_, UnitKey, TrackUnit> {
+    ) -> std::collections::hash_map::Entry<'_, UnitKey, UnitInfo> {
         let key = UnitKey::new(unit);
         self.map.entry(key)
     }
 
-    pub(super) fn get(&self, unit: &UnitInfo) -> Option<&TrackUnit> {
+    pub(super) fn get(&self, unit: &UnitInfo) -> Option<&UnitInfo> {
         let key = UnitKey::new(unit);
         self.get_from_key(&key)
     }
 
-    pub(super) fn get_from_key(&self, key: &UnitKey) -> Option<&TrackUnit> {
+    pub(super) fn get_from_key(&self, key: &UnitKey) -> Option<&UnitInfo> {
         self.map.get(key)
     }
 
@@ -206,11 +185,44 @@ impl UnitTracker {
     pub(crate) fn get_key_value(
         &self,
         key: &dyn UnitKeyInterface,
-    ) -> Option<(&UnitKey, &TrackUnit)> {
+    ) -> Option<(&UnitKey, &UnitInfo)> {
         self.map.get_key_value(key)
     }
 
-    pub(super) fn iter(&self) -> std::collections::hash_map::Iter<'_, UnitKey, TrackUnit> {
+    pub(super) fn iter(&self) -> std::collections::hash_map::Iter<'_, UnitKey, UnitInfo> {
         self.map.iter()
+    }
+}
+
+#[cfg(test)]
+mod tests {
+
+    use std::collections::BTreeMap;
+
+    use test_base::init_logs;
+    use tracing::info;
+
+    #[test]
+    fn test_treemap_range() {
+        init_logs();
+
+        let map: BTreeMap<u32, u32> = [
+            (20, 1),
+            (25, 2),
+            (50, 3),
+            (60, 4),
+            (70, 5),
+            (80, 6),
+            (99, 7),
+        ]
+        .into();
+
+        let mut r = map.range(65..);
+
+        info!("range {:?} ", r);
+
+        if let Some((key, value)) = r.next_back() {
+            info!("kv {key} {value}");
+        }
     }
 }
