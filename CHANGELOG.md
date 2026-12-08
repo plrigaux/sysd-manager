@@ -12,7 +12,8 @@ If this project saves you or your company time, consider [sponsoring](https://gi
 ## [2.27.2] - 2026-12-07
 
 ### Changed
-Smooter unit loading in browser
+- Smooter unit loading in browser
+- Russian translation
 
 ### Fixed
 - Remove a deb package dependency [Issue 88](https://github.com/plrigaux/sysd-manager/issues/88)
