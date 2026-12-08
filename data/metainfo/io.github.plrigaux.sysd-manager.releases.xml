@@ -5,7 +5,14 @@
 		<description>
 			<p>Changed</p>
 			<p>Smooter unit loading in browser</p>
+			<p>Fixed</p>
+			<ul>
+				<li>Remove a deb package dependency [Issue 88]</li>
+			</ul>
 		</description>
+		<issues>
+			<issue url="https://github.com/plrigaux/sysd-manager/issues/88">Issue 88</issue>
+		</issues>
 	</release>
 	<release version="2.27.1" date="2026-12-02">
 		<description>
