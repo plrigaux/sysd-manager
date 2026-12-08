@@ -4,7 +4,10 @@
 	<release version="2.27.2" date="2026-12-07">
 		<description>
 			<p>Changed</p>
-			<p>Smooter unit loading in browser</p>
+			<ul>
+				<li>Smooter unit loading in browser</li>
+				<li>Russian translation</li>
+			</ul>
 			<p>Fixed</p>
 			<ul>
 				<li>Remove a deb package dependency [Issue 88]</li>
