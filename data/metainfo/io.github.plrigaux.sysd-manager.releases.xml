@@ -1,6 +1,12 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!--File generated from CHANGELOG.md-->
 <releases>
+	<release version="2.27.2" date="2026-12-07">
+		<description>
+			<p>Changed</p>
+			<p>Smooter unit loading in browser</p>
+		</description>
+	</release>
 	<release version="2.27.1" date="2026-12-02">
 		<description>
 			<p>Added</p>
