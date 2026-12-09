@@ -3216,7 +3216,6 @@ dependencies = [
  "sysd-manager-test-base",
  "systemd",
  "tokio",
- "tokio-util",
  "tracing",
  "tracing-subscriber",
  "zbus",
