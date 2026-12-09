@@ -1,7 +1,11 @@
 use super::UpdatedUnitInfo;
 use crate::enums::{ActiveState, LoadState, Preset, UnitFileStatus};
 use base::enums::UnitDBusLevel;
-use glib::{self, object::ObjectExt, subclass::types::ObjectSubclassIsExt};
+use glib::{
+    self,
+    object::{Cast, ObjectExt},
+    subclass::types::ObjectSubclassIsExt,
+};
 use serde::Deserialize;
 use std::{cmp::Ordering, fmt::Debug};
 use tracing::{error, warn};
@@ -229,10 +233,16 @@ where
         .copied()
 }
 
+pub fn compare_units_func(a: &glib::Object, b: &glib::Object) -> std::cmp::Ordering {
+    let ua = a.downcast_ref::<UnitInfo>().unwrap();
+    let ub = b.downcast_ref::<UnitInfo>().unwrap();
+    compare_units(ua, ub)
+}
+
 pub fn compare_units(this: &UnitInfo, other: &UnitInfo) -> Ordering {
     let cmp: Ordering = this.dbus_level().cmp(&other.dbus_level());
     if cmp == Ordering::Equal {
-        this.primary().cmp(&other.primary())
+        this.imp().primary.get().cmp(&other.imp().primary.get())
     } else {
         cmp
     }
@@ -520,7 +530,6 @@ mod imp {
 
             let unit_type = UnitType::new(&primary[(split_char_index)..]);
             self.unit_type.set(unit_type);
-
             self.primary.set(primary);
         }
 

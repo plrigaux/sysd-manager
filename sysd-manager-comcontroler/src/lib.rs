@@ -1086,34 +1086,7 @@ pub async fn clean_unit(
         what.iter().map(|s| s.as_str()).collect()
     };
 
-    #[cfg(not(any(feature = "flatpak", feature = "appimage")))]
-    match level {
-        UnitDBusLevel::System | UnitDBusLevel::Both => {
-            if proxy_switcher::PROXY_SWITCHER.clean() {
-                proxy_call_async!(clean_unit, unit_name, &clean_what)
-            } else {
-                let proxy = sysdbus::dbus_proxies::systemd_manager_system_async().await?;
-                proxy
-                    .clean_unit(unit_name, &clean_what)
-                    .await
-                    .map_err(|err| err.into())
-            }
-        }
-        UnitDBusLevel::UserSession => sysdbus::dbus_proxies::systemd_manager_user_session_async()
-            .await?
-            .clean_unit(unit_name, &clean_what)
-            .await
-            .map_err(|err| err.into()),
-    }
-
-    #[cfg(any(feature = "flatpak", feature = "appimage"))]
-    {
-        let proxy = sysdbus::dbus_proxies::systemd_manager_async(level).await?;
-        proxy
-            .clean_unit(unit_name, &clean_what)
-            .await
-            .map_err(|err| err.into())
-    }
+    manager_async_caller!(clean_unit, level, clean, unit_name, &clean_what)
 }
 
 pub async fn delete_unit_file(level: UnitDBusLevel, file_path: &str) -> Result<(), SystemdErrors> {
@@ -1230,28 +1203,7 @@ pub async fn daemon_reload(level: UnitDBusLevel) -> Result<(), SystemdErrors> {
 }
 
 async fn daemon_reload_core(level: UnitDBusLevel) -> Result<(), SystemdErrors> {
-    #[cfg(not(any(feature = "flatpak", feature = "appimage")))]
-    if level.user_session() || !proxy_switcher::PROXY_SWITCHER.reload() {
-        info!("Reloading Daemon - Direct");
-        systemd_manager_async(level)
-            .await?
-            .reload()
-            .await
-            .map_err(|err| err.into())
-    } else {
-        info!("Reloading Daemon - Proxy");
-        proxy_call_async!(reload)
-    }
-
-    #[cfg(any(feature = "flatpak", feature = "appimage"))]
-    {
-        info!("Reloading Daemon - Direct");
-        systemd_manager_async(level)
-            .await?
-            .reload()
-            .await
-            .map_err(|err| err.into())
-    }
+    manager_async_caller!(reload, level, reload)
 }
 
 #[derive(Debug, PartialEq, Eq)]
@@ -1616,4 +1568,43 @@ pub async fn manager_unset_and_set_environment(
         names,
         assignments
     )
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn list_unit_responses_sort_by_level_then_kind() {
+        let mut responses = [
+            ListUnitResponse::File(UnitDBusLevel::Both, vec![]),
+            ListUnitResponse::Loaded(UnitDBusLevel::UserSession, vec![]),
+            ListUnitResponse::File(UnitDBusLevel::System, vec![]),
+            ListUnitResponse::Loaded(UnitDBusLevel::Both, vec![]),
+            ListUnitResponse::File(UnitDBusLevel::UserSession, vec![]),
+            ListUnitResponse::Loaded(UnitDBusLevel::System, vec![]),
+        ];
+
+        responses.sort();
+
+        let sorted: Vec<_> = responses
+            .iter()
+            .map(|response| match response {
+                ListUnitResponse::Loaded(level, _) => (*level, false),
+                ListUnitResponse::File(level, _) => (*level, true),
+            })
+            .collect();
+
+        assert_eq!(
+            sorted,
+            vec![
+                (UnitDBusLevel::System, false),
+                (UnitDBusLevel::System, true),
+                (UnitDBusLevel::UserSession, false),
+                (UnitDBusLevel::UserSession, true),
+                (UnitDBusLevel::Both, false),
+                (UnitDBusLevel::Both, true),
+            ]
+        );
+    }
 }

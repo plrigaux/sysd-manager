@@ -24,7 +24,7 @@ use crate::{
 use gettextrs::pgettext;
 use indexmap::IndexMap;
 use std::{cell::OnceCell, collections::HashMap, rc::Rc};
-use systemd::{enums::UnitType, runtime, socket_unit::SocketUnitInfo};
+use systemd::{data, enums::UnitType, runtime, socket_unit::SocketUnitInfo};
 use tracing::{info, warn};
 
 pub fn construct_column_view(
@@ -509,9 +509,16 @@ pub fn set_column_factory_and_sorter(
     column.set_sorter(sorter.as_ref());
 }
 
+pub fn compare_units_func_gtk(a: &glib::Object, b: &glib::Object) -> gtk::Ordering {
+    data::compare_units_func(a, b).into()
+}
+
 pub fn get_sorter_by_id(id: &SysdColumn) -> Option<gtk::CustomSorter> {
     match id {
-        SysdColumn::Name => Some(create_column_sorter!(primary, dbus_level)),
+        SysdColumn::Name => {
+            let custom = gtk::CustomSorter::new(compare_units_func_gtk);
+            Some(custom)
+        }
         SysdColumn::FullName => Some(create_column_sorter!(primary, dbus_level)),
         SysdColumn::Type => Some(create_column_sorter!(unit_type)),
         SysdColumn::Bus => Some(create_column_sorter!(dbus_level)),

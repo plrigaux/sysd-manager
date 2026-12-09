@@ -948,7 +948,7 @@ impl UnitListPanelImp {
                     hash_map::Entry::Vacant(vacant_entry) => {
                         let list_store = this.list_store();
 
-                        list_store.insert_sorted(&unit, compare_units_func);
+                        list_store.insert_sorted(&unit, data::compare_units_func);
                         vacant_entry.insert(unit.clone());
 
                         if LoadState::Loaded == unit.load_state() {
@@ -1928,12 +1928,6 @@ impl UnitListPanelImp {
     }
 }
 
-fn compare_units_func(a: &glib::Object, b: &glib::Object) -> std::cmp::Ordering {
-    let ua = a.downcast_ref::<UnitInfo>().unwrap();
-    let ub = b.downcast_ref::<UnitInfo>().unwrap();
-    data::compare_units(ua, ub)
-}
-
 async fn add_unit_async(
     list_store: &gio::ListStore,
     unit: &UnitInfo,
@@ -1941,7 +1935,7 @@ async fn add_unit_async(
     key: UnitKey,
 ) -> u32 {
     tracker.insert(key, unit.clone());
-    list_store.insert_sorted(unit, compare_units_func)
+    list_store.insert_sorted(unit, data::compare_units_func)
 }
 
 fn add_unit(
@@ -1951,7 +1945,7 @@ fn add_unit(
     key: UnitKey,
 ) -> u32 {
     tracker.insert(key, unit.clone());
-    list_store.insert_sorted(unit, compare_units_func)
+    list_store.insert_sorted(unit, data::compare_units_func)
 }
 
 fn list_store_binary_search(store: &gio::ListStore, unit: &UnitInfo) -> Option<(u32, UnitInfo)> {
@@ -1981,22 +1975,6 @@ fn list_store_binary_search(store: &gio::ListStore, unit: &UnitInfo) -> Option<(
     None
 }
 
-// async fn add_unit_in_map(
-//     all_units: &mut UnitTracker,
-//     list_store: &gio::ListStore,
-//     keys: Vec<UnitKey>,
-//     units: Vec<UnitInfo>,
-// ) {
-//     let position = list_store.n_items();
-//     list_store.splice(position, 0, &units);
-//     (position..)
-//         .zip(units.into_iter().zip(keys))
-//         .for_each(|(position, (unit, key))| {
-//             // println!("{position} {}", unit.primary());
-//             all_units.insert(key, unit, position);
-//         });
-// }
-
 async fn update_unit(
     list_store: &gio::ListStore,
     flags: flagset::FlagSet<systemd::UnitPropertiesFlags>,
@@ -2013,28 +1991,6 @@ async fn update_unit(
         warn!("Unit not found {} {}", unit.dbus_level(), unit.primary());
     }
 }
-
-// fn insert_unit(
-//     list_store: &gio::ListStore,
-//     all_units: &mut UnitTracker,
-//     key: UnitKey,
-//     unit: UnitInfo,
-// ) {
-//     let position = list_store.n_items();
-//     list_store.append(&unit);
-//     all_units.insert(key, unit, position);
-// }
-
-// fn insert_units(
-//     list_store: &gio::ListStore,
-//     all_units: &mut UnitTracker,
-//     key: UnitKey,
-//     unit: UnitInfo,
-// ) {
-//     let position = list_store.n_items();
-//     list_store.append(&unit);
-//     all_units.insert(key, unit, position);
-// }
 
 fn get_sorted_column(
     column_view: &gtk::ColumnView,
@@ -2460,7 +2416,7 @@ mod test {
 
         let store = gio::ListStore::new::<UnitInfo>();
         for unit in list.iter() {
-            store.insert_sorted(unit, compare_units_func);
+            store.insert_sorted(unit, data::compare_units_func);
         }
 
         let mut vec = Vec::new();

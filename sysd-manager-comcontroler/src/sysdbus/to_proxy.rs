@@ -87,18 +87,6 @@ pub(crate) async fn get_proxy_async<'a>() -> Result<SysDManagerProxyComProxy<'a>
     Ok(proxy)
 }
 
-pub async fn clean_unit(unit_name: &str, what: &[&str]) -> Result<(), SystemdErrors> {
-    info!("By Proxy clean unit {:?}", what);
-    get_proxy_async().await?.clean_unit(unit_name, what).await?;
-    Ok(())
-}
-
-pub async fn reload() -> Result<(), SystemdErrors> {
-    info!("By Proxy reload ");
-    get_proxy_async().await?.reload().await?;
-    Ok(())
-}
-
 pub async fn lazy_start_proxy_async() -> Result<(), SystemdErrors> {
     crate::sysdbus::init_proxy_async2().await?;
 
