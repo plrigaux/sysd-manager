@@ -32,8 +32,13 @@ impl UnitListSearchControls {
 
 mod imp {
     use super::UnitListSearchControls;
-    use crate::{widget, widget::unit_list::UnitListPanel};
-    use gtk::{glib, prelude::*, subclass::prelude::*};
+    use crate::{
+        upgrade,
+        widget::{self, unit_list::UnitListPanel},
+    };
+    use adw::prelude::*;
+    use gettextrs::pgettext;
+    use gtk::{glib, subclass::prelude::*};
     use std::cell::OnceCell;
     use tracing::{debug, error};
 
@@ -44,10 +49,16 @@ mod imp {
         pub(super) search_entry: TemplateChild<gtk::SearchEntry>,
 
         #[template_child]
+        show_customize_button: TemplateChild<gtk::Button>,
+
+        #[template_child]
         show_filter_button: TemplateChild<gtk::Button>,
 
         #[template_child]
         clear_filters_button: TemplateChild<gtk::Button>,
+
+        #[template_child]
+        breakpoint_bin: TemplateChild<adw::BreakpointBin>,
 
         signal_handler_text_changed: OnceCell<glib::SignalHandlerId>,
 
@@ -104,6 +115,42 @@ mod imp {
                 child.set_icon_name(icon_name);
             }
         }
+
+        fn apply_compact(&self) {
+            Self::apply_compact_button(&self.show_filter_button);
+            Self::apply_compact_button(&self.show_customize_button);
+            Self::apply_compact_button(&self.clear_filters_button)
+        }
+
+        fn apply_compact_button(but: &gtk::Button) {
+            if let Some(bc) = but.child().and_downcast::<adw::ButtonContent>() {
+                bc.set_label("");
+            }
+        }
+
+        fn unapply_compact(&self) {
+            Self::unapply_compact_button(
+                &self.show_filter_button,
+                //Button label
+                &pgettext("unit search", "Filters"),
+            );
+            Self::unapply_compact_button(
+                &self.show_customize_button,
+                //Button label
+                &pgettext("unit search", "Columns"),
+            );
+            Self::unapply_compact_button(
+                &self.clear_filters_button,
+                //Button label
+                &pgettext("unit search", "Clear"),
+            )
+        }
+
+        fn unapply_compact_button(but: &gtk::Button, label: &str) {
+            if let Some(bc) = but.child().and_downcast::<adw::ButtonContent>() {
+                bc.set_label(label);
+            }
+        }
     }
 
     #[glib::object_subclass]
@@ -127,6 +174,7 @@ mod imp {
         fn constructed(&self) {
             self.parent_constructed();
 
+            self.unapply_compact();
             let unit_list_panel = self.obj().clone();
             let signal_handler_id = self.search_entry.connect_changed(move |entry| {
                 let text = entry.text();
@@ -141,6 +189,27 @@ mod imp {
             self.search_entry.add_controller(event_controller);
 
             self.search_entry.set_search_delay(350);
+
+            let condition = adw::BreakpointCondition::new_length(
+                adw::BreakpointConditionLengthType::MaxWidth,
+                520.0,
+                adw::LengthUnit::Px,
+            );
+            let breakpoint = adw::Breakpoint::new(condition);
+            let this = self.downgrade();
+            breakpoint.connect_apply(move |_| {
+                debug!("Condition compact Apply");
+                let this = upgrade!(this);
+                this.apply_compact();
+            });
+            let this = self.downgrade();
+            breakpoint.connect_unapply(move |_| {
+                debug!("Condition Compact UnApply");
+                let this = upgrade!(this);
+                this.unapply_compact();
+            });
+
+            self.breakpoint_bin.add_breakpoint(breakpoint);
         }
     }
 

@@ -31,6 +31,7 @@ use tracing::warn;
 
 pub const COL_ID_UNIT: &str = "sysdm-unit";
 pub const COL_ID_UNIT_FULL: &str = "sysdm-unit-full";
+const MEDIUM_THRESHOLD: f64 = 600.0;
 
 glib::wrapper! {
     pub struct UnitListPanel(ObjectSubclass<imp::UnitListPanelImp>)

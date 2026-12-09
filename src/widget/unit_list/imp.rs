@@ -28,7 +28,7 @@ use crate::{
             KEY_PREF_UNIT_LIST_DISPLAY_COLORS, PREFERENCES,
         },
         unit_list::{
-            COL_ID_UNIT, UnitCuratedList, UnitListPanel,
+            COL_ID_UNIT, MEDIUM_THRESHOLD, UnitCuratedList, UnitListPanel,
             column::SysdColumn,
             filter::{
                 UnitListFilterWindow, custom_bool, custom_num, custom_str, filter_active_state,
@@ -49,7 +49,9 @@ use crate::{
         },
     },
 };
+use adw::prelude::BreakpointBinExt;
 use base::enums::UnitDBusLevel;
+use gettextrs::pgettext;
 use gtk::{
     Adjustment, TemplateChild,
     gio::{self, glib::VariantTy},
@@ -66,7 +68,6 @@ use gtk::{
 };
 use indexmap::IndexMap;
 use std::{
-    borrow::Cow,
     cell::{Cell, OnceCell, Ref, RefCell, RefMut},
     collections::{HashMap, HashSet, hash_map},
     rc::Rc,
@@ -76,7 +77,7 @@ use std::{
 use systemd::{
     SystemdSignal,
     data::{self, ListedUnitFile},
-    init_signal_watcher, runtime,
+    format2, init_signal_watcher, runtime,
 };
 use tokio::{
     sync::{broadcast::Receiver, mpsc},
@@ -97,6 +98,14 @@ const VIEW_PAGE_ERROR: &str = "error";
 type UnitPropertyFiltersContainer =
     RefCell<IndexMap<String, Rc<RefCell<Box<dyn UnitPropertyFilter>>>>>;
 type AppliedUnitPropertyFilters = OnceCell<Rc<RefCell<Vec<Box<dyn UnitPropertyAssessor>>>>>;
+
+#[derive(Default, Debug, Clone, Copy, PartialEq)]
+enum SummaryWidth {
+    #[default]
+    Long,
+    Medium,
+    Short,
+}
 
 #[derive(Default, gtk::CompositeTemplate, Properties)]
 #[template(resource = "/io/github/plrigaux/sysd-manager/unit_list_panel.ui")]
@@ -129,19 +138,22 @@ pub struct UnitListPanelImp {
     summary: TemplateChild<gtk::Box>,
 
     #[template_child]
-    unit_files_count_label: TemplateChild<gtk::Label>,
+    unit_file_count_label: TemplateChild<gtk::Label>,
 
     #[template_child]
-    loaded_units_count_label: TemplateChild<gtk::Label>,
+    unit_loaded_count_label: TemplateChild<gtk::Label>,
+
+    #[template_child]
+    breakpoint_bin: TemplateChild<adw::BreakpointBin>,
 
     #[template_child]
     unit_filtered_count_label: TemplateChild<gtk::Label>,
 
-    #[property(get, set=Self::set_unit_files_count)]
+    // #[property(get, set=Self::set_unit_files_count)]
     unit_files_count: Cell<u32>,
 
-    #[property(get, set=Self::set_loaded_units_count)]
-    loaded_units_count: Cell<u32>,
+    // #[property(get, set=Self::set_loaded_units_count)]
+    unit_loaded_count: Cell<u32>,
 
     #[property(get=Self::unit_filter_count, set=Self::set_unit_filter_count, name="unit-filtered-count", type=u32)]
     //    unit_filtered_count: Cell<u32>,
@@ -183,6 +195,8 @@ pub struct UnitListPanelImp {
     dbus_level: Cell<DbusLevel>,
 
     filter_write_time: Cell<Option<SystemTime>>,
+
+    summary_width: Cell<SummaryWidth>,
 }
 
 macro_rules! update_search_entry {
@@ -573,8 +587,8 @@ impl UnitListPanelImp {
                 (a.0 + l.0, a.1 + l.1)
             });
 
-            this.obj().set_loaded_units_count(loaded_count as u32);
-            this.obj().set_unit_files_count(file_count as u32);
+            this.set_loaded_units_count(loaded_count as u32);
+            this.set_unit_files_count(file_count as u32);
             let list_store = this.list_store();
             let n_items = list_store.n_items();
             list_store.remove_all();
@@ -952,12 +966,12 @@ impl UnitListPanelImp {
                         vacant_entry.insert(unit.clone());
 
                         if LoadState::Loaded == unit.load_state() {
-                            let count = this.obj().loaded_units_count();
+                            let count = this.unit_loaded_count.get();
                             this.set_loaded_units_count(count + 1)
                         }
 
                         if unit.enable_status() != UnitFileStatus::Unknown {
-                            let count = this.obj().unit_files_count();
+                            let count = this.unit_files_count.get();
                             this.set_unit_files_count(count + 1);
                         }
                     }
@@ -973,14 +987,14 @@ impl UnitListPanelImp {
 
                 this.tracker.borrow_mut().remove(&unit);
                 if LoadState::Loaded == unit.load_state() {
-                    let count = this.obj().loaded_units_count();
+                    let count = this.unit_loaded_count.get();
                     if count > 1 {
                         this.set_loaded_units_count(count - 1);
                     }
                 }
 
                 if unit.enable_status() != UnitFileStatus::Unknown {
-                    let count = this.obj().unit_files_count();
+                    let count = this.unit_files_count.get();
                     if count > 1 {
                         this.set_unit_files_count(count - 1);
                     }
@@ -1760,23 +1774,13 @@ impl UnitListPanelImp {
     }
 
     fn set_loaded_units_count(&self, count: u32) {
-        let label = if count == 0 {
-            Cow::from("")
-        } else {
-            Cow::from(count.to_string())
-        };
-        self.loaded_units_count_label.set_label(&label);
-        self.loaded_units_count.set(count);
+        self.unit_loaded_count.set(count);
+        self.update_unit_loaded_label();
     }
 
     fn set_unit_files_count(&self, count: u32) {
-        let label = if count == 0 {
-            Cow::from("")
-        } else {
-            Cow::from(count.to_string())
-        };
-        self.unit_files_count_label.set_label(&label);
         self.unit_files_count.set(count);
+        self.update_unit_file_label();
     }
 
     fn unit_filter_count(&self) -> u32 {
@@ -1794,18 +1798,12 @@ impl UnitListPanelImp {
                 let this = upgrade!(this);
                 //Check again
                 if this.unit_filter_count() == 0 {
-                    println!("xvvxvxvxvxvxvxv");
                     this.panel_stack
                         .set_visible_child_name(VIEW_PAGE_RESTRICTIVE_FILTER);
                 }
             });
         } else {
-            let label = if count == 0 {
-                Cow::from("")
-            } else {
-                Cow::from(count.to_string())
-            };
-            self.unit_filtered_count_label.set_label(&label);
+            self.update_unit_displayed_label();
             self.panel_stack.set_visible_child_name(VIEW_PAGE_UNIT_LIST);
         }
     }
@@ -2175,6 +2173,72 @@ impl UnitListPanelImp {
             Err(true)
         })
     }
+
+    fn set_summary_width(&self, width: SummaryWidth) {
+        let old = self.summary_width.get();
+        self.summary_width.set(width);
+
+        if old != width {
+            self.update_unit_loaded_label();
+            self.update_unit_file_label();
+            self.update_unit_displayed_label();
+        }
+    }
+
+    fn update_unit_loaded_label(&self) {
+        let message = match self.summary_width.get() {
+            SummaryWidth::Long => format2!(
+                //Unit list summary long description
+                pgettext("browser", "{} Loaded Units"),
+                self.unit_loaded_count.get()
+            ),
+            SummaryWidth::Medium => format2!(
+                //Unit list summary medium description
+                pgettext("browser", "{} Loaded"),
+                self.unit_loaded_count.get()
+            ),
+            SummaryWidth::Short => self.unit_loaded_count.get().to_string(),
+        };
+
+        self.unit_loaded_count_label.set_label(&message);
+    }
+
+    fn update_unit_file_label(&self) {
+        let message = match self.summary_width.get() {
+            SummaryWidth::Long => format2!(
+                //Unit list summary long description
+                pgettext("browser", "{} Units Files"),
+                self.unit_files_count.get()
+            ),
+            SummaryWidth::Medium => {
+                //Unit list summary medium description
+                format2!(pgettext("browser", "{} Files"), self.unit_files_count.get())
+            }
+            SummaryWidth::Short => self.unit_files_count.get().to_string(),
+        };
+
+        self.unit_file_count_label.set_label(&message);
+    }
+
+    fn update_unit_displayed_label(&self) {
+        let message = match self.summary_width.get() {
+            SummaryWidth::Long => format2!(
+                //Unit list summary long description
+                pgettext("browser", "{} Total units displayed"),
+                self.unit_filter_count()
+            ),
+            SummaryWidth::Medium => {
+                format2!(
+                    //Unit list summary medium description
+                    pgettext("browser", "{} Units"),
+                    self.unit_filter_count()
+                )
+            }
+            SummaryWidth::Short => self.unit_filter_count().to_string(),
+        };
+
+        self.unit_filtered_count_label.set_label(&message);
+    }
 }
 
 async fn send_unit_list(
@@ -2381,6 +2445,46 @@ impl ObjectImpl for UnitListPanelImp {
         self.retreive_favorites();
 
         self.process_signals();
+        let condition = adw::BreakpointCondition::new_length(
+            adw::BreakpointConditionLengthType::MaxWidth,
+            MEDIUM_THRESHOLD,
+            adw::LengthUnit::Px,
+        );
+        let breakpoint = adw::Breakpoint::new(condition);
+        let this = self.downgrade();
+        breakpoint.connect_apply(move |_| {
+            debug!("Condition Medium Apply");
+            let this = upgrade!(this);
+            this.set_summary_width(SummaryWidth::Medium);
+        });
+        let this = self.downgrade();
+        breakpoint.connect_unapply(move |_| {
+            debug!("Condition Medium UnApply");
+            let this = upgrade!(this);
+            this.set_summary_width(SummaryWidth::Long);
+        });
+
+        self.breakpoint_bin.add_breakpoint(breakpoint);
+
+        let condition = adw::BreakpointCondition::new_length(
+            adw::BreakpointConditionLengthType::MaxWidth,
+            290.0,
+            adw::LengthUnit::Px,
+        );
+        let breakpoint = adw::Breakpoint::new(condition);
+        let this = self.downgrade();
+        breakpoint.connect_apply(move |_| {
+            debug!("Condition Low Apply");
+            let this = upgrade!(this);
+            this.set_summary_width(SummaryWidth::Short);
+        });
+        let this = self.downgrade();
+        breakpoint.connect_unapply(move |_| {
+            debug!("Condition Low UnApply");
+            let this = upgrade!(this);
+            this.set_summary_width(SummaryWidth::Medium);
+        });
+        self.breakpoint_bin.add_breakpoint(breakpoint);
     }
 }
 

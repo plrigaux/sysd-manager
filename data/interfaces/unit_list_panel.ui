@@ -25,58 +25,31 @@
                   </object>
                 </child>
                 <child>
-                  <object class="AdwBreakpointBin">
+                  <object class="AdwBreakpointBin" id="breakpoint_bin">
                     <property name="child">
                       <object class="GtkBox" id="summary">
                         <property name="css-classes">bottom_sidebar</property>
                         <property name="spacing">10</property>
                         <child>
-                          <object class="GtkBox">
+                          <object class="GtkLabel" id="unit_loaded_count_label">
                             <property name="hexpand">True</property>
+                            <property name="label" translatable="yes" context="browser" comments="Unit list browser number tooltip">Loaded Units Retrieved</property>
                             <property name="margin-start">5</property>
-                            <property name="spacing">5</property>
-                            <child>
-                              <object class="GtkLabel" id="loaded_units_count_label">
-                                <property name="tooltip-text" translatable="yes" context="list tooltip">Loaded Units Retrieved</property>
-                              </object>
-                            </child>
-                            <child>
-                              <object class="GtkLabel" id="loaded_units_count_info">
-                                <property name="label" translatable="yes" context="list info">Loaded Units Retrieved</property>
-                              </object>
-                            </child>
+                            <property name="tooltip-text" translatable="yes" context="browser" comments="Unit list browser number tooltip">Loaded units retrieved</property>
                           </object>
                         </child>
                         <child>
-                          <object class="GtkBox">
+                          <object class="GtkLabel" id="unit_file_count_label">
                             <property name="hexpand">True</property>
-                            <property name="spacing">5</property>
-                            <child>
-                              <object class="GtkLabel" id="unit_files_count_label">
-                                <property name="tooltip-text" translatable="yes" context="list tooltip">Unit Files Retrieved</property>
-                              </object>
-                            </child>
-                            <child>
-                              <object class="GtkLabel" id="unit_files_number_info">
-                                <property name="label" translatable="yes" context="list info">Unit Files Retrieved</property>
-                              </object>
-                            </child>
+                            <property name="label">Unit Files Retrieved</property>
+                            <property name="tooltip-text" translatable="yes" context="browser" comments="Unit list browser number tooltip">Unit files retrieved</property>
                           </object>
                         </child>
                         <child>
-                          <object class="GtkBox">
+                          <object class="GtkLabel" id="unit_filtered_count_label">
                             <property name="hexpand">True</property>
-                            <property name="spacing">5</property>
-                            <child>
-                              <object class="GtkLabel" id="unit_filtered_count_label">
-                                <property name="tooltip-text" translatable="yes" context="list tooltip">Units displayed</property>
-                              </object>
-                            </child>
-                            <child>
-                              <object class="GtkLabel" id="unit_filtered_count_info">
-                                <property name="label" translatable="yes" context="list info">Units Displayed</property>
-                              </object>
-                            </child>
+                            <property name="label">Units Displayed</property>
+                            <property name="tooltip-text" translatable="yes" context="browser" comments="Filtered Unit list browser number tooltip">Total units displayed</property>
                           </object>
                         </child>
                         <child>
@@ -84,32 +57,14 @@
                             <property name="css-classes">circular</property>
                             <property name="halign">end</property>
                             <property name="icon-name">window-close-symbolic</property>
-                            <property name="tooltip-text" translatable="yes" context="list info tooltip">Hide Total Summary</property>
+                            <property name="tooltip-text" translatable="yes" context="browser">Hide Total Summary</property>
                             <signal name="clicked" handler="legend_button_clicked" swapped="True"/>
                           </object>
                         </child>
                       </object>
                     </property>
                     <property name="height-request">10</property>
-                    <property name="width-request">150</property>
-                    <child>
-                      <object class="AdwBreakpoint">
-                        <!-- Custom object fragments -->
-                        <condition>max-width: 570px</condition>
-                        <setter object="loaded_units_count_info" property="label" translatable="yes" context="list info" comments="short version">Loaded</setter>
-                        <setter object="unit_files_number_info" property="label" translatable="yes" context="list info" comments="short version">Files</setter>
-                        <setter object="unit_filtered_count_info" property="label" translatable="yes" context="list info" comments="short version">Units</setter>
-                      </object>
-                    </child>
-                    <child>
-                      <object class="AdwBreakpoint">
-                        <!-- Custom object fragments -->
-                        <condition>max-width: 290px</condition>
-                        <setter object="loaded_units_count_info" property="label"/>
-                        <setter object="unit_files_number_info" property="label"/>
-                        <setter object="unit_filtered_count_info" property="label"/>
-                      </object>
-                    </child>
+                    <property name="width-request">50</property>
                   </object>
                 </child>
               </object>
@@ -129,11 +84,11 @@
           <object class="AdwViewStackPage">
             <property name="child">
               <object class="AdwStatusPage">
-                <property name="description" translatable="yes" context="list page description">No units returned, set environment variable &lt;b&gt;RUST_LOG=info&lt;/b&gt; to see what happened.
+                <property name="description" translatable="yes" context="browser">No units returned, set environment variable &lt;b&gt;RUST_LOG=info&lt;/b&gt; to see what happened.
 
 For troubleshooting, please refer to this &lt;a href="https://github.com/plrigaux/sysd-manager/wiki/Troubleshoot"&gt;wiki&lt;/a&gt;</property>
                 <property name="icon-name">sad-computer-symbolic</property>
-                <property name="title" translatable="yes" context="list page title">Something went wrong</property>
+                <property name="title" translatable="yes" context="browser">Something went wrong</property>
               </object>
             </property>
             <property name="name">error</property>
@@ -154,7 +109,7 @@ For troubleshooting, please refer to this &lt;a href="https://github.com/plrigau
                         <child>
                           <object class="AdwButtonContent">
                             <property name="icon-name">funnel-symbolic</property>
-                            <property name="label" translatable="yes" context="unit search" comments="Button label">Edit Filters</property>
+                            <property name="label" translatable="yes" context="browser" comments="Button label">Edit Filters</property>
                           </object>
                         </child>
                       </object>
@@ -170,9 +125,9 @@ destructive-action</property>
                     </child>
                   </object>
                 </property>
-                <property name="description" translatable="yes" context="list page description" comments="When the filter is too restrictive">Overly restrictive filter</property>
+                <property name="description" translatable="yes" context="browser" comments="When the filter is too restrictive">Overly restrictive filter</property>
                 <property name="icon-name">funnel-outline-symbolic</property>
-                <property name="title" translatable="yes" context="list page title">No Filtered Units</property>
+                <property name="title" translatable="yes" context="browser">No Filtered Units</property>
               </object>
             </property>
             <property name="name">restrictive_filter</property>

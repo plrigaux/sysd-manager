@@ -6,50 +6,62 @@
   <requires lib="libadwaita" version="1.7"/>
   <template class="SEARCH_CONTROLS" parent="GtkBox">
     <property name="hexpand">True</property>
-    <property name="spacing">5</property>
     <child>
-      <object class="GtkSearchEntry" id="search_entry">
-        <property name="hexpand">True</property>
-        <property name="placeholder-text" translatable="yes" context="unit search" comments="Search entry place holder text">Filter Units by their Names</property>
-      </object>
-    </child>
-    <child>
-      <object class="GtkButton" id="show_customize_button">
-        <property name="action-name">app.properties_selector_general</property>
-        <property name="tooltip-text" translatable="yes" context="button's tooltips" comments="button's tooltips">Configure displayed Columns</property>
-        <child>
-          <object class="AdwButtonContent">
-            <property name="icon-name">columns-symbolic</property>
-            <property name="label" translatable="yes" context="unit search" comments="Button label">Columns</property>
+      <object class="AdwBreakpointBin" id="breakpoint_bin">
+        <property name="child">
+          <object class="GtkBox">
+            <property name="spacing">5</property>
+            <child>
+              <object class="GtkSearchEntry" id="search_entry">
+                <property name="hexpand">True</property>
+                <property name="placeholder-text" translatable="yes" context="unit search" comments="Search entry place holder text">Filter Units by their Names</property>
+                <property name="width-request">10</property>
+              </object>
+            </child>
+            <child>
+              <object class="GtkButton" id="show_filter_button">
+                <property name="action-name">win.unit_list_filter_blank</property>
+                <property name="can-shrink">True</property>
+                <property name="child">
+                  <object class="AdwButtonContent">
+                    <property name="icon-name">funnel-symbolic</property>
+                  </object>
+                </property>
+                <property name="tooltip-text" translatable="yes" context="unit search" comments="button's tooltips">More filtering options</property>
+              </object>
+            </child>
+            <child>
+              <object class="GtkButton" id="show_customize_button">
+                <property name="action-name">app.properties_selector_general</property>
+                <property name="can-shrink">True</property>
+                <property name="child">
+                  <object class="AdwButtonContent">
+                    <property name="icon-name">columns-symbolic</property>
+                  </object>
+                </property>
+                <property name="tooltip-text" translatable="yes" context="button's tooltips" comments="button's tooltips">Configure displayed columns</property>
+              </object>
+            </child>
+            <child>
+              <object class="GtkButton" id="clear_filters_button">
+                <property name="action-name">win.unit_list_filter_clear</property>
+                <property name="action-target">'all'</property>
+                <property name="can-shrink">True</property>
+                <property name="tooltip-text" translatable="yes" context="unit search" comments="button's tooltips">Clear applied filters</property>
+                <property name="child">
+                  <object class="AdwButtonContent">
+                    <property name="icon-name">edit-delete-symbolic</property>
+                    <property name="label" translatable="yes" context="unit search" comments="Button label">Clear</property>
+                  </object>
+                </property>
+                <property name="css-classes">flat</property>
+                <property name="sensitive">False</property>
+              </object>
+            </child>
           </object>
-        </child>
-      </object>
-    </child>
-    <child>
-      <object class="GtkButton" id="show_filter_button">
-        <property name="action-name">win.unit_list_filter_blank</property>
-        <property name="tooltip-text" translatable="yes" context="unit search" comments="button's tooltips">More filtering Options</property>
-        <child>
-          <object class="AdwButtonContent">
-            <property name="icon-name">funnel-symbolic</property>
-            <property name="label" translatable="yes" context="unit search" comments="Button label">Filters</property>
-          </object>
-        </child>
-      </object>
-    </child>
-    <child>
-      <object class="GtkButton" id="clear_filters_button">
-        <property name="action-name">win.unit_list_filter_clear</property>
-        <property name="action-target">'all'</property>
-        <property name="css-classes">flat</property>
-        <property name="sensitive">False</property>
-        <child>
-          <object class="AdwButtonContent">
-            <property name="icon-name">edit-delete-symbolic</property>
-            <property name="label" translatable="yes" context="unit search" comments="Button label">Clear</property>
-            <property name="tooltip-text" translatable="yes" context="unit search" comments="button's tooltips">Clear applied Filters</property>
-          </object>
-        </child>
+        </property>
+        <property name="height-request">10</property>
+        <property name="width-request">50</property>
       </object>
     </child>
   </template>
