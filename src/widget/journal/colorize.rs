@@ -149,7 +149,6 @@ pub(super) fn write_text(tokens: &Vec<Token>, writer: &mut UnitInfoWriter, text:
 
             Token::Intensity(intensity) => select_graphic_rendition.set_intensity(Some(*intensity)),
             Token::FgColor(term_color) => {
-                println!("term col {:?}", term_color);
                 select_graphic_rendition.set_foreground_color(Some(*term_color))
             }
             Token::BgColor(term_color) => {

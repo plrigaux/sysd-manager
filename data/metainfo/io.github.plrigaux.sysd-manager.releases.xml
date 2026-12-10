@@ -1,11 +1,21 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!--File generated from CHANGELOG.md-->
 <releases>
+	<release version="2.27.3" date="2026-12-09">
+		<description>
+			<p>Changed</p>
+			<ul>
+				<li>Colors in journal are according Adwaita palette</li>
+				<li>UX Unit&apos;s browser statistics are more reactive to width changes</li>
+				<li>UX Unit&apos;s browser search panel is more reactive to width changes</li>
+			</ul>
+		</description>
+	</release>
 	<release version="2.27.2" date="2026-12-07">
 		<description>
 			<p>Changed</p>
 			<ul>
-				<li>Smooter unit loading in browser</li>
+				<li>Smoother unit loading in browser</li>
 				<li>Russian translation</li>
 			</ul>
 			<p>Fixed</p>
@@ -21,7 +31,7 @@
 		<description>
 			<p>Added</p>
 			<ul>
-				<li>Include update metadata for appimage [Issue 90]</li>
+				<li>Include update metadata for Appimage [Issue 90]</li>
 				<li>Add a proxy switch for updating Systemd Manager properties</li>
 			</ul>
 			<p>Changed</p>
@@ -106,7 +116,7 @@ some cases [Issue 85]</li>
 			</ul>
 			<p>Fixed</p>
 			<ul>
-				<li>Provide a Flatpak workaround regading the no unit returned issues</li>
+				<li>Provide a Flatpak workaround regarding the no unit returned issues</li>
 			</ul>
 		</description>
 		<issues>
@@ -117,7 +127,7 @@ some cases [Issue 85]</li>
 		<description>
 			<p>Fixed</p>
 			<ul>
-				<li>Provide a Flatpak workaround regading the no unit returned issues</li>
+				<li>Provide a Flatpak workaround regarding the no unit returned issues</li>
 			</ul>
 		</description>
 	</release>
