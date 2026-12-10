@@ -8,7 +8,7 @@ msgstr ""
 "Project-Id-Version: \n"
 "Report-Msgid-Bugs-To: \n"
 "POT-Creation-Date: 2026-12-09 22:11-0500\n"
-"PO-Revision-Date: 2026-12-02 22:42+0000\n"
+"PO-Revision-Date: 2026-12-10 04:16+0000\n"
 "Last-Translator: Pier <491172+plrigaux@users.noreply.github.com>\n"
 "Language-Team: French <https://hosted.weblate.org/projects/sysd-manager/"
 "translation/fr/>\n"
@@ -17,7 +17,7 @@ msgstr ""
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=2; plural=n > 1;\n"
-"X-Generator: Weblate 2026.12.1.dev0\n"
+"X-Generator: Weblate 2026.12.2.dev0\n"
 
 #. Desktop File Name please do not translate
 #: data/applications/io.github.plrigaux.sysd-manager.desktop:3
@@ -903,7 +903,7 @@ msgstr "Renvoie automatique du text"
 #: data/interfaces/preferences.ui:128
 msgctxt "preference"
 msgid "Otherwise those buttons are displayed according to context"
-msgstr "Sinon, ces boutons s'affichent en fonction du contexte."
+msgstr "Sinon, ces boutons s'affichent en fonction du contexte"
 
 #. title
 #: data/interfaces/preferences.ui:129
@@ -1854,40 +1854,34 @@ msgstr "Supprimer les filtres"
 
 #. Unit list browser number tooltip
 #: data/interfaces/unit_list_panel.ui:36
-#, fuzzy
 msgctxt "browser"
 msgid "Loaded Units Retrieved"
 msgstr "Unités chargées récupérées"
 
 #. Unit list browser number tooltip
 #: data/interfaces/unit_list_panel.ui:38
-#, fuzzy
 msgctxt "browser"
 msgid "Loaded units retrieved"
 msgstr "Unités chargées récupérées"
 
 #. Unit list browser number tooltip
 #: data/interfaces/unit_list_panel.ui:45
-#, fuzzy
 msgctxt "browser"
 msgid "Unit files retrieved"
 msgstr "Fichiers d'unité récupérés"
 
 #. Filtered Unit list browser number tooltip
 #: data/interfaces/unit_list_panel.ui:52
-#, fuzzy
 msgctxt "browser"
 msgid "Total units displayed"
-msgstr "Unités affichées"
+msgstr "Total d'unités affichées"
 
 #: data/interfaces/unit_list_panel.ui:60
-#, fuzzy
 msgctxt "browser"
 msgid "Hide Total Summary"
-msgstr "Masquer les totaux"
+msgstr "Masquer le sommaire"
 
 #: data/interfaces/unit_list_panel.ui:87
-#, fuzzy
 msgctxt "browser"
 msgid ""
 "No units returned, set environment variable <b>RUST_LOG=info</b> to see what "
@@ -1896,34 +1890,30 @@ msgid ""
 "For troubleshooting, please refer to this <a href=\"https://github.com/"
 "plrigaux/sysd-manager/wiki/Troubleshoot\">wiki</a>"
 msgstr ""
-"Aucune unité renvoyée ; définissez la variable d'environnement "
-"<b>RUST_LOG=info</b> pour comprendre ce qui s'est passé.\n"
+"Aucune unité renvoyée ; définissez la variable d'environnement <b>"
+"RUST_LOG=info</b> pour comprendre ce qui s'est passé.\n"
 "\n"
 "Pour le dépannage, veuillez consulter ce <a href=\"https://github.com/"
 "plrigaux/sysd-manager/wiki/Troubleshoot\">wiki</a>"
 
 #: data/interfaces/unit_list_panel.ui:91
-#, fuzzy
 msgctxt "browser"
 msgid "Something went wrong"
 msgstr "Quelque chose s'est mal passé"
 
 #. Button label
 #: data/interfaces/unit_list_panel.ui:112
-#, fuzzy
 msgctxt "browser"
 msgid "Edit Filters"
 msgstr "Éditer les filtres"
 
 #. When the filter is too restrictive
 #: data/interfaces/unit_list_panel.ui:128
-#, fuzzy
 msgctxt "browser"
 msgid "Overly restrictive filter"
 msgstr "Filtre trop restrictif"
 
 #: data/interfaces/unit_list_panel.ui:130
-#, fuzzy
 msgctxt "browser"
 msgid "No Filtered Units"
 msgstr "Aucune unité filtrée"
@@ -1936,21 +1926,18 @@ msgstr "Filtrer les unités par leur nom"
 
 #. button's tooltips
 #: data/interfaces/unit_list_search.ui:30
-#, fuzzy
 msgctxt "unit search"
 msgid "More filtering options"
 msgstr "Autres options de filtrage"
 
 #. button's tooltips
 #: data/interfaces/unit_list_search.ui:42
-#, fuzzy
 msgctxt "button's tooltips"
 msgid "Configure displayed columns"
 msgstr "Configurer l'affichage des colonnes"
 
 #. button's tooltips
 #: data/interfaces/unit_list_search.ui:50
-#, fuzzy
 msgctxt "unit search"
 msgid "Clear applied filters"
 msgstr "Enlever les filtres appliqués"
@@ -3820,45 +3807,45 @@ msgstr ""
 
 #. Unit list summary long description
 #: src/widget/unit_list/imp.rs:2192
-#, fuzzy, rust-format
+#, rust-format
 msgctxt "browser"
 msgid "{} Loaded Units"
-msgstr "Unités chargées"
+msgstr "{} Unités chargées"
 
 #. Unit list summary medium description
 #: src/widget/unit_list/imp.rs:2197
-#, fuzzy, rust-format
+#, rust-format
 msgctxt "browser"
 msgid "{} Loaded"
-msgstr "Chargés"
+msgstr "{} Chargées"
 
 #. Unit list summary long description
 #: src/widget/unit_list/imp.rs:2210
-#, fuzzy, rust-format
+#, rust-format
 msgctxt "browser"
 msgid "{} Units Files"
-msgstr "Fichiers d'unité"
+msgstr "{} Fichiers d'unité"
 
 #. Unit list summary medium description
 #: src/widget/unit_list/imp.rs:2215
-#, fuzzy, rust-format
+#, rust-format
 msgctxt "browser"
 msgid "{} Files"
-msgstr "Fichiers"
+msgstr "{} Fichiers"
 
 #. Unit list summary long description
 #: src/widget/unit_list/imp.rs:2227
-#, fuzzy, rust-format
+#, rust-format
 msgctxt "browser"
 msgid "{} Total units displayed"
-msgstr "Unités affichées"
+msgstr "{} Total d'unités affichées"
 
 #. Unit list summary medium description
 #: src/widget/unit_list/imp.rs:2233
-#, fuzzy, rust-format
+#, rust-format
 msgctxt "browser"
 msgid "{} Units"
-msgstr "Unités"
+msgstr "{} Unités"
 
 #. column header menu
 #: src/widget/unit_list/menus.rs:20
