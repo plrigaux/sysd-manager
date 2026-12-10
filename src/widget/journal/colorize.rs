@@ -149,6 +149,7 @@ pub(super) fn write_text(tokens: &Vec<Token>, writer: &mut UnitInfoWriter, text:
 
             Token::Intensity(intensity) => select_graphic_rendition.set_intensity(Some(*intensity)),
             Token::FgColor(term_color) => {
+                println!("term col {:?}", term_color);
                 select_graphic_rendition.set_foreground_color(Some(*term_color))
             }
             Token::BgColor(term_color) => {
@@ -245,7 +246,6 @@ fn capture_code(code_line: &[u8], vec: &mut Vec<Token>) -> Result<(), ColorCodeE
             b"95" => Token::FgColor(TermColor::BrightMagenta),
             b"96" => Token::FgColor(TermColor::BrightCyan),
             b"97" => Token::FgColor(TermColor::BrightWhite),
-
             b"100" => Token::BgColor(TermColor::BrightBlack),
             b"101" => Token::BgColor(TermColor::BrightRed),
             b"102" => Token::BgColor(TermColor::BrightGreen),
@@ -458,16 +458,16 @@ impl SelectGraphicRendition {
         }
 
         if let Some(color) = self.foreground_color {
-            let tt = gtk::TextTag::builder()
-                .foreground_rgba(&color.get_rgba())
+            let text_tag = gtk::TextTag::builder()
+                .foreground_rgba(&color.get_adwaita_rgba())
                 .build();
-            tag_table.add(&tt);
-            buf.apply_tag(&tt, start_iter, end_iter);
+            tag_table.add(&text_tag);
+            buf.apply_tag(&text_tag, start_iter, end_iter);
         }
 
         if let Some(color) = self.background_color {
             let tt = gtk::TextTag::builder()
-                .background_rgba(&color.get_rgba())
+                .background_rgba(&color.get_adwaita_rgba())
                 .build();
             tag_table.add(&tt);
             buf.apply_tag(&tt, start_iter, end_iter);

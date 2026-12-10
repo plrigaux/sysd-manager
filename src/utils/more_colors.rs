@@ -1,7 +1,7 @@
 #![allow(dead_code)]
 use std::{num::ParseIntError, str::Utf8Error};
 
-use crate::gtk::glib::translate::IntoGlib;
+use crate::{gtk::glib::translate::IntoGlib, systemd_gui::is_dark};
 use base::consts::BOLD;
 use gtk::{gdk, pango};
 
@@ -110,6 +110,51 @@ impl TermColor {
         }
     }
 
+    pub fn get_adwaita_dark(&self) -> Self {
+        match self {
+            TermColor::Black => Self::Vga(0x24, 0x1f, 0x31),
+            TermColor::Red => Self::Vga(0xc0, 0x1c, 0x28),
+            TermColor::Green => Self::Vga(0x2e, 0xc2, 0x7e),
+            TermColor::Yellow => Self::Vga(0xf5, 0xc2, 0x11),
+            TermColor::Blue => Self::Vga(0x1e, 0x78, 0xe4),
+            TermColor::Magenta => Self::Vga(0x98, 0x41, 0xbb),
+            TermColor::Cyan => Self::Vga(0x0a, 0xb9, 0xdc),
+            TermColor::White => Self::Vga(0xc0, 0xbf, 0xbc),
+            TermColor::BrightBlack => Self::Vga(0x5e, 0x5c, 0x64),
+            TermColor::BrightRed => Self::Vga(0xed, 0x33, 0x3b),
+            TermColor::BrightGreen => Self::Vga(0x57, 0xe3, 0x89),
+            TermColor::BrightYellow => Self::Vga(0xf8, 0xe4, 0x5c),
+            TermColor::BrightBlue => Self::Vga(0x51, 0xa1, 0xff),
+            TermColor::BrightMagenta => Self::Vga(0xc0, 0x61, 0xcb),
+            TermColor::BrightCyan => Self::Vga(0x4f, 0xd2, 0xfd),
+            TermColor::BrightWhite => Self::Vga(0xf6, 0xf5, 0xf4),
+
+            TermColor::Vga(_, _, _) => *self,
+        }
+    }
+
+    pub fn get_adwaita(&self) -> Self {
+        match self {
+            TermColor::Black => Self::Vga(0x1d, 0x1d, 0x20),
+            TermColor::Red => Self::Vga(0xc0, 0x1c, 0x28),
+            TermColor::Green => Self::Vga(0x26, 0xa2, 0x69),
+            TermColor::Yellow => Self::Vga(0xa2, 0x73, 0x4c),
+            TermColor::Blue => Self::Vga(0x12, 0x48, 0x8b),
+            TermColor::Magenta => Self::Vga(0xa3, 0x47, 0xba),
+            TermColor::Cyan => Self::Vga(0x2a, 0xa1, 0xb3),
+            TermColor::White => Self::Vga(0xc2, 0xc2, 0xc2),
+            TermColor::BrightBlack => Self::Vga(0x5d, 0x5d, 0x5d),
+            TermColor::BrightRed => Self::Vga(0xf6, 0x61, 0x51),
+            TermColor::BrightGreen => Self::Vga(0x33, 0xd1, 0x7a),
+            TermColor::BrightYellow => Self::Vga(0xe9, 0xad, 0x0c),
+            TermColor::BrightBlue => Self::Vga(0x2a, 0x7b, 0xde),
+            TermColor::BrightMagenta => Self::Vga(0xc0, 0x61, 0xcb),
+            TermColor::BrightCyan => Self::Vga(0x33, 0xc7, 0xde),
+            TermColor::BrightWhite => Self::Vga(0xff, 0xff, 0xff),
+            TermColor::Vga(_, _, _) => *self,
+        }
+    }
+
     pub fn get_rgba(&self) -> gdk::RGBA {
         match self {
             TermColor::Black => gdk::RGBA::BLACK,
@@ -125,6 +170,25 @@ impl TermColor {
             ),
             _ => {
                 let vga = self.get_vga();
+                vga.get_rgba()
+            }
+        }
+    }
+
+    pub fn get_adwaita_rgba(&self) -> gdk::RGBA {
+        match self {
+            TermColor::Vga(r, g, b) => gdk::RGBA::new(
+                *r as f32 / 255f32,
+                *g as f32 / 255f32,
+                *b as f32 / 255f32,
+                1f32,
+            ),
+            _ => {
+                let vga = if is_dark() {
+                    self.get_adwaita_dark()
+                } else {
+                    self.get_adwaita()
+                };
                 vga.get_rgba()
             }
         }
