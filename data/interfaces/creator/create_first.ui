@@ -1,5 +1,5 @@
 <?xml version='1.0' encoding='UTF-8'?>
-<!-- Created with Cambalache 1.0.3 -->
+<!-- Created with Cambalache 1.2.0 -->
 <interface>
   <!-- interface-name create_first.ui -->
   <requires lib="gtk" version="4.18"/>
@@ -20,6 +20,14 @@
                     <property name="input-hints">lowercase</property>
                     <property name="title">Unit Name Prefix</property>
                     <property name="use-underline">True</property>
+                    <child>
+                      <object class="GtkButton" id="fix_name_button">
+                        <property name="css-classes">circular</property>
+                        <property name="icon-name">preferences-system-symbolic</property>
+                        <property name="valign">center</property>
+                        <property name="visible">False</property>
+                      </object>
+                    </child>
                   </object>
                 </child>
               </object>

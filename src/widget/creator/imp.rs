@@ -23,7 +23,7 @@ use gio::{SimpleActionGroup, prelude::ActionMapExtManual};
 use gtk::{TemplateChild, gio, glib, subclass::prelude::*};
 use std::{
     cell::{Cell, OnceCell, Ref, RefCell},
-    collections::HashSet,
+    collections::BTreeSet,
     path::PathBuf,
 };
 use systemd::{errors::SystemdErrors, format2};
@@ -71,8 +71,8 @@ pub struct UnitCreatorWindowImp {
     #[property(get, set=Self::set_bus_level, default)]
     pub(super) level: Cell<UnitDBusLevel>,
 
-    pub(super) system_file_list: RefCell<HashSet<String>>,
-    pub(super) session_file_list: RefCell<HashSet<String>>,
+    pub(super) system_file_list: RefCell<BTreeSet<String>>,
+    pub(super) session_file_list: RefCell<BTreeSet<String>>,
 
     pub(super) system_file_list_model: RefCell<gtk::StringList>,
     pub(super) session_file_list_model: RefCell<gtk::StringList>,
@@ -99,7 +99,7 @@ impl ObjectSubclass for UnitCreatorWindowImp {
 }
 
 impl UnitCreatorWindowImp {
-    pub(super) fn unit_file_list(&self) -> Result<Ref<'_, HashSet<String>>, CreateUnitErr> {
+    pub(super) fn unit_file_list(&self) -> Result<Ref<'_, BTreeSet<String>>, CreateUnitErr> {
         if let Some(state) = self
             .obj()
             .action_group()
@@ -231,7 +231,7 @@ impl UnitCreatorWindowImp {
         }
     }
 
-    pub fn get_trigger_units(&self) -> Ref<'_, HashSet<String>> {
+    pub fn get_trigger_units(&self) -> Ref<'_, BTreeSet<String>> {
         let level = self.level.get();
 
         match level {

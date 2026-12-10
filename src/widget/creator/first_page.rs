@@ -63,8 +63,11 @@ mod imp {
     use glib::WeakRef;
     use gtk::glib;
     use regex::Regex;
-    use std::cell::{OnceCell, RefCell};
-    use tracing::{error, warn};
+    use std::{
+        cell::{OnceCell, RefCell},
+        collections::BTreeSet,
+    };
+    use tracing::{error, info, warn};
 
     const CREATE_UNIT_RUNTIME: &str = "create-unit-runtime";
 
@@ -75,14 +78,9 @@ mod imp {
         #[template_child]
         pub(super) unit_name_prefix_entry: TemplateChild<adw::EntryRow>,
 
-        // #[template_child]
-        // radio_button_boot: TemplateChild<adw::ActionRow>,
-        // #[template_child]
-        // radio_button_service: TemplateChild<adw::ActionRow>,
-        // #[template_child]
-        // radio_button_timer_service: TemplateChild<adw::ActionRow>,
-        // #[template_child]
-        // radio_button_timer: TemplateChild<adw::ActionRow>,
+        #[template_child]
+        fix_name_button: TemplateChild<gtk::Button>,
+
         #[template_child]
         pub(super) runtime_switch: TemplateChild<gtk::Switch>,
 
@@ -95,22 +93,25 @@ mod imp {
 
     impl UnitCreatorFirstPageImp {
         pub(super) fn validate_entry_changed(&self) {
-            let entry = self.unit_name_prefix_entry.get();
-            let text = entry.text();
-            let text = text.as_str();
-
-            let name_err = self.global_validation(text, true);
-            let prefix = self.unit_prefix_name.borrow();
-            CreateUnitErr::apply_validation_result_error(&entry, &name_err, &prefix, true);
+            self.validate_unit_name(true);
         }
 
         fn validate_entry(&self) -> bool {
+            self.validate_unit_name(false)
+        }
+
+        fn validate_unit_name(&self, entry_changed: bool) -> bool {
             let entry = self.unit_name_prefix_entry.get();
             let text = entry.text();
             let text = text.as_str();
 
-            let name_err = self.global_validation(text, false);
+            let name_err = self.global_validation(text, entry_changed);
             let prefix = self.unit_prefix_name.borrow();
+            let fix_visible = matches!(
+                name_err,
+                CreateUnitErr::FileExits | CreateUnitErr::WrongChar
+            );
+            self.fix_name_button.set_visible(fix_visible);
             CreateUnitErr::apply_validation_result_error(&entry, &name_err, &prefix, true)
         }
 
@@ -248,13 +249,7 @@ mod imp {
                     UnitDBusLevel::UserSession => window.session_file_list(),
                 };
 
-                match window.creation_type() {
-                    UnitCreateType::TimerService => {
-                        set.contains(&UnitCreateType::Service.full_name(unit_prefix))
-                            || set.contains(&UnitCreateType::Timer.full_name(unit_prefix))
-                    }
-                    create_type => set.contains(&create_type.full_name(unit_prefix)),
-                }
+                contains_prefix(unit_prefix, &window, &set)
             } else {
                 false
             }
@@ -263,6 +258,87 @@ mod imp {
         pub(super) fn update_unit_prefix(&self, escaped_prefix: String) -> CreateUnitErr {
             self.unit_name_prefix_entry.set_text(&escaped_prefix);
             self.global_validation(&escaped_prefix, false)
+        }
+
+        fn fix_unit_name(&self) {
+            info!("Fixing unit name");
+
+            let entry = self.unit_name_prefix_entry.get();
+            let text = entry.text();
+            let unit_prefix = text.trim();
+
+            match self.global_validation(unit_prefix, true) {
+                CreateUnitErr::FileExits => {
+                    let Some(window) = self.window.get().and_then(|w| w.upgrade()) else {
+                        error!("No parent window");
+                        return;
+                    };
+
+                    let Some(state) = window
+                        .action_group()
+                        .action_state(&ACTION_CREATOR_UNIT_BUS[8..])
+                    else {
+                        warn!("No state");
+                        return;
+                    };
+
+                    let level: UnitDBusLevel = (&state).into();
+                    println!("Level {}", level);
+                    let set = match level {
+                        UnitDBusLevel::System | UnitDBusLevel::Both => window.system_file_list(),
+                        UnitDBusLevel::UserSession => window.session_file_list(),
+                    };
+
+                    let regex = Regex::new(r"\d+$").expect("Valid regex");
+
+                    let (prefix, mut end_num) = if let Some(cap) = regex.captures(unit_prefix)
+                        && let Some(matchr) = cap.get(0)
+                    {
+                        let num = &unit_prefix[matchr.start()..];
+                        let Ok(end_num) = num
+                            .parse::<isize>()
+                            .inspect_err(|e| warn!("Parse error {:?}", e))
+                        else {
+                            return;
+                        };
+                        (&unit_prefix[..matchr.start()], end_num)
+                    } else {
+                        (unit_prefix, 1)
+                    };
+
+                    loop {
+                        end_num += 1;
+                        let new_prefix = format!("{}{}", prefix, end_num);
+                        println!("New prefix {}", new_prefix);
+                        if !contains_prefix(&new_prefix, &window, &set) {
+                            entry.set_text(&new_prefix);
+                            break;
+                        }
+                    }
+                }
+                CreateUnitErr::WrongChar => {
+                    let re = regex::Regex::new(r"[^a-zA-Z0-9._:\-\\]").unwrap();
+                    let replaced_prefix = re.replace_all(unit_prefix, "_");
+                    entry.set_text(&replaced_prefix);
+                }
+                err => {
+                    warn!("Can't fix {:?}", err)
+                }
+            }
+        }
+    }
+
+    fn contains_prefix(
+        unit_prefix: &str,
+        window: &UnitCreatorWindow,
+        set: &BTreeSet<String>,
+    ) -> bool {
+        match window.creation_type() {
+            UnitCreateType::TimerService => {
+                set.contains(&UnitCreateType::Service.full_name(unit_prefix))
+                    || set.contains(&UnitCreateType::Timer.full_name(unit_prefix))
+            }
+            create_type => set.contains(&create_type.full_name(unit_prefix)),
         }
     }
 
@@ -316,6 +392,12 @@ mod imp {
             settings
                 .bind(CREATE_UNIT_RUNTIME, &self.runtime_switch.get(), "active")
                 .build();
+
+            let this = self.downgrade();
+            self.fix_name_button.connect_clicked(move |_b| {
+                let this = upgrade!(this);
+                this.fix_unit_name()
+            });
         }
     }
 

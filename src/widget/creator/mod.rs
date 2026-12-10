@@ -19,7 +19,7 @@ use adw::{prelude::PreferencesRowExt, subclass::prelude::ObjectSubclassIsExt};
 use gettextrs::pgettext;
 use glib::object::IsA;
 use gtk::glib::{self};
-use std::{cell::Ref, collections::HashSet, path::PathBuf};
+use std::{cell::Ref, collections::BTreeSet, path::PathBuf};
 use systemd::{errors::SystemdErrors, format2};
 use tracing::{error, warn};
 
@@ -50,11 +50,11 @@ impl UnitCreatorWindow {
         self.imp().creation_type.get()
     }
 
-    pub fn system_file_list(&self) -> Ref<'_, HashSet<String>> {
+    pub fn system_file_list(&self) -> Ref<'_, BTreeSet<String>> {
         self.imp().system_file_list.borrow()
     }
 
-    pub fn session_file_list(&self) -> Ref<'_, HashSet<String>> {
+    pub fn session_file_list(&self) -> Ref<'_, BTreeSet<String>> {
         self.imp().session_file_list.borrow()
     }
 
@@ -83,7 +83,7 @@ impl UnitCreatorWindow {
         self.imp().update_unit_prefix(escaped_prefix)
     }
 
-    pub(crate) fn unit_file_list(&self) -> Result<Ref<'_, HashSet<String>>, CreateUnitErr> {
+    pub(crate) fn unit_file_list(&self) -> Result<Ref<'_, BTreeSet<String>>, CreateUnitErr> {
         self.imp().unit_file_list()
     }
 }

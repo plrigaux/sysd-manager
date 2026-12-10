@@ -33,9 +33,6 @@
             <child>
               <object class="GtkButton" id="prev_button">
                 <property name="action-name">creator.previous</property>
-                <property name="css-classes">pill</property>
-                <property name="halign">start</property>
-                <property name="valign">center</property>
                 <property name="child">
                   <object class="GtkBox">
                     <property name="halign">baseline-fill</property>
@@ -52,7 +49,10 @@
                       </object>
                     </child>
                   </object>
-                  </property>
+                </property>
+                <property name="css-classes">pill</property>
+                <property name="halign">start</property>
+                <property name="valign">center</property>
               </object>
             </child>
           </object>
@@ -64,9 +64,6 @@
             <child>
               <object class="GtkButton" id="file_button">
                 <property name="action-name">creator.file</property>
-                <property name="css-classes">pill</property>
-                <property name="halign">end</property>
-                <property name="valign">center</property>
                 <property name="child">
                   <object class="GtkBox">
                     <property name="halign">baseline-fill</property>
@@ -83,7 +80,10 @@
                       </object>
                     </child>
                   </object>
-                  </property>
+                </property>
+                <property name="css-classes">pill</property>
+                <property name="halign">end</property>
+                <property name="valign">center</property>
               </object>
             </child>
             <child>
