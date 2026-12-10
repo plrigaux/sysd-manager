@@ -135,6 +135,7 @@ src/widget/unit_list/imp.rs
 src/widget/unit_list/menus.rs
 src/widget/unit_list/mod.rs
 src/widget/unit_list/search_controls/mod.rs
+src/widget/unit_list/tracking_utils.rs
 src/widget/unit_properties_selector/data_browser.rs
 src/widget/unit_properties_selector/data_selection.rs
 src/widget/unit_properties_selector/imp.rs

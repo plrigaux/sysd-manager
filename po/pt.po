@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-02 17:36-0500\n"
+"POT-Creation-Date: 2026-12-09 22:11-0500\n"
 "PO-Revision-Date: 2025-08-16 14:02+0000\n"
 "Last-Translator: ssantos <ssantos@web.de>\n"
 "Language-Team: Portuguese <https://hosted.weblate.org/projects/sysd-manager/"
@@ -82,28 +82,28 @@ msgid ""
 "Manager Proxy"
 msgstr ""
 
-#: data/interfaces/app_window.ui:43
+#: data/interfaces/app_window.ui:42
 msgctxt "top button tooltip"
 msgid "Open Search Bar"
 msgstr "Abrir a barra de pesquisa"
 
-#: data/interfaces/app_window.ui:54
+#: data/interfaces/app_window.ui:53
 #, fuzzy
 msgid "To select system or session bus"
 msgstr "Barramento de sessão de sistema e utilizador"
 
 #. selector of differents units list
-#: data/interfaces/app_window.ui:61
+#: data/interfaces/app_window.ui:60
 msgctxt "menu"
 msgid "Curated Lists"
 msgstr ""
 
-#: data/interfaces/app_window.ui:62
+#: data/interfaces/app_window.ui:61
 msgctxt "tooltip"
 msgid "To display different units' presentation and subset"
 msgstr ""
 
-#: data/interfaces/app_window.ui:69
+#: data/interfaces/app_window.ui:68
 msgctxt "top button tooltip"
 msgid "Refresh Unit List"
 msgstr "Atualizar lista de unidades"
@@ -1898,66 +1898,47 @@ msgstr "Tempo de execução"
 
 #. Unit property filter button
 #: data/interfaces/unit_list_filter.ui:52
-#: data/interfaces/unit_list_panel.ui:168
+#: data/interfaces/unit_list_panel.ui:123
 #, fuzzy
 msgid "Clear Filters"
 msgstr "Limpar filtros"
 
-#: data/interfaces/unit_list_panel.ui:40
-msgctxt "list tooltip"
+#. Unit list browser number tooltip
+#: data/interfaces/unit_list_panel.ui:36
+#, fuzzy
+msgctxt "browser"
 msgid "Loaded Units Retrieved"
 msgstr "Unidades carregadas recuperadas"
 
+#. Unit list browser number tooltip
+#: data/interfaces/unit_list_panel.ui:38
+#, fuzzy
+msgctxt "browser"
+msgid "Loaded units retrieved"
+msgstr "Unidades carregadas recuperadas"
+
+#. Unit list browser number tooltip
 #: data/interfaces/unit_list_panel.ui:45
-msgctxt "list info"
-msgid "Loaded Units Retrieved"
-msgstr "Unidades carregadas recuperadas"
-
-#: data/interfaces/unit_list_panel.ui:56
-msgctxt "list tooltip"
-msgid "Unit Files Retrieved"
+#, fuzzy
+msgctxt "browser"
+msgid "Unit files retrieved"
 msgstr "Ficheiros de unidade recuperados"
 
-#: data/interfaces/unit_list_panel.ui:61
-msgctxt "list info"
-msgid "Unit Files Retrieved"
-msgstr "Ficheiros de unidade recuperados"
-
-#: data/interfaces/unit_list_panel.ui:72
-msgctxt "list tooltip"
-msgid "Units displayed"
+#. Filtered Unit list browser number tooltip
+#: data/interfaces/unit_list_panel.ui:52
+#, fuzzy
+msgctxt "browser"
+msgid "Total units displayed"
 msgstr "Unidades exibidas"
 
-#: data/interfaces/unit_list_panel.ui:77
-msgctxt "list info"
-msgid "Units Displayed"
-msgstr "Unidades exibidas"
-
-#: data/interfaces/unit_list_panel.ui:87
-msgctxt "list info tooltip"
+#: data/interfaces/unit_list_panel.ui:60
+#, fuzzy
+msgctxt "browser"
 msgid "Hide Total Summary"
 msgstr "Ocultar Resumo Total"
 
-#. short version
-#: data/interfaces/unit_list_panel.ui:99
-msgctxt "list info"
-msgid "Loaded"
-msgstr "Carregado"
-
-#. short version
-#: data/interfaces/unit_list_panel.ui:100
-msgctxt "list info"
-msgid "Files"
-msgstr "Ficheiros"
-
-#. short version
-#: data/interfaces/unit_list_panel.ui:101
-msgctxt "list info"
-msgid "Units"
-msgstr "Unidades"
-
-#: data/interfaces/unit_list_panel.ui:132
-msgctxt "list page description"
+#: data/interfaces/unit_list_panel.ui:87
+msgctxt "browser"
 msgid ""
 "No units returned, set environment variable <b>RUST_LOG=info</b> to see what "
 "happened.\n"
@@ -1966,76 +1947,66 @@ msgid ""
 "plrigaux/sysd-manager/wiki/Troubleshoot\">wiki</a>"
 msgstr ""
 
-#: data/interfaces/unit_list_panel.ui:136
-msgctxt "list page title"
+#: data/interfaces/unit_list_panel.ui:91
+#, fuzzy
+msgctxt "browser"
 msgid "Something went wrong"
 msgstr "Algo deu errado"
 
 #. Button label
-#: data/interfaces/unit_list_panel.ui:157
+#: data/interfaces/unit_list_panel.ui:112
 #, fuzzy
-msgctxt "unit search"
+msgctxt "browser"
 msgid "Edit Filters"
 msgstr "Filtros"
 
 #. When the filter is too restrictive
-#: data/interfaces/unit_list_panel.ui:173
-msgctxt "list page description"
+#: data/interfaces/unit_list_panel.ui:128
+msgctxt "browser"
 msgid "Overly restrictive filter"
 msgstr ""
 
-#: data/interfaces/unit_list_panel.ui:175
+#: data/interfaces/unit_list_panel.ui:130
 #, fuzzy
-msgctxt "list page title"
+msgctxt "browser"
 msgid "No Filtered Units"
 msgstr "Unidades carregadas recuperadas"
 
 #. Search entry place holder text
-#: data/interfaces/unit_list_search.ui:13
+#: data/interfaces/unit_list_search.ui:17
 #, fuzzy
 msgctxt "unit search"
 msgid "Filter Units by their Names"
 msgstr "Filtrar dependências por tipos"
 
 #. button's tooltips
-#: data/interfaces/unit_list_search.ui:19
-#, fuzzy
-msgctxt "button's tooltips"
-msgid "Configure displayed Columns"
-msgstr "_Configuração"
-
-#. Button label
-#: data/interfaces/unit_list_search.ui:23
+#: data/interfaces/unit_list_search.ui:30
 #, fuzzy
 msgctxt "unit search"
-msgid "Columns"
-msgstr "Coluna {}"
+msgid "More filtering options"
+msgstr "Opções do modo de inicialização"
 
 #. button's tooltips
-#: data/interfaces/unit_list_search.ui:31
-msgctxt "unit search"
-msgid "More filtering Options"
-msgstr ""
-
-#. Button label
-#: data/interfaces/unit_list_search.ui:35
-msgctxt "unit search"
-msgid "Filters"
-msgstr "Filtros"
-
-#. Button label
-#: data/interfaces/unit_list_search.ui:49
+#: data/interfaces/unit_list_search.ui:42
 #, fuzzy
-msgctxt "unit search"
-msgid "Clear"
-msgstr "Claro"
+msgctxt "button's tooltips"
+msgid "Configure displayed columns"
+msgstr "_Configuração"
 
 #. button's tooltips
 #: data/interfaces/unit_list_search.ui:50
 #, fuzzy
 msgctxt "unit search"
-msgid "Clear applied Filters"
+msgid "Clear applied filters"
 msgstr "Limpar filtros"
+
+#. Button label
+#: data/interfaces/unit_list_search.ui:54
+#: src/widget/unit_list/search_controls/mod.rs:145
+#, fuzzy
+msgctxt "unit search"
+msgid "Clear"
+msgstr "Claro"
 
 #. unit popup menu
 #: data/interfaces/unit_pop_menu.ui:36
@@ -3793,98 +3764,98 @@ msgstr ""
 #. Path list column name
 #. Unit full name column name
 #: src/widget/unit_list/imp/construct.rs:325
-#: src/widget/unit_list/imp/construct.rs:803
-#: src/widget/unit_list/imp/construct.rs:822
+#: src/widget/unit_list/imp/construct.rs:810
+#: src/widget/unit_list/imp/construct.rs:829
 #, fuzzy
 msgctxt "list column"
 msgid "Unit"
 msgstr "Unidade"
 
-#: src/widget/unit_list/imp/construct.rs:671
+#: src/widget/unit_list/imp/construct.rs:678
 msgctxt "list column"
 msgid "Sub"
 msgstr ""
 
-#: src/widget/unit_list/imp/construct.rs:689
+#: src/widget/unit_list/imp/construct.rs:696
 #, fuzzy
 msgctxt "list column"
 msgid "Load"
 msgstr "Carregado"
 
-#: src/widget/unit_list/imp/construct.rs:707
+#: src/widget/unit_list/imp/construct.rs:714
 #, fuzzy
 msgctxt "list column"
 msgid "Bus"
 msgstr "Bus"
 
-#: src/widget/unit_list/imp/construct.rs:726
+#: src/widget/unit_list/imp/construct.rs:733
 #, fuzzy
 msgctxt "list column"
 msgid "Preset"
 msgstr "Predefinição"
 
-#: src/widget/unit_list/imp/construct.rs:745
+#: src/widget/unit_list/imp/construct.rs:752
 #, fuzzy
 msgctxt "list column"
 msgid "State"
 msgstr "Estado"
 
-#: src/widget/unit_list/imp/construct.rs:764
+#: src/widget/unit_list/imp/construct.rs:771
 #, fuzzy
 msgctxt "list column"
 msgid "Active"
 msgstr "Ativa"
 
-#: src/widget/unit_list/imp/construct.rs:783
+#: src/widget/unit_list/imp/construct.rs:790
 #, fuzzy
 msgctxt "list column"
 msgid "Description"
 msgstr "Duração"
 
-#: src/widget/unit_list/imp/construct.rs:841
+#: src/widget/unit_list/imp/construct.rs:848
 #, fuzzy
 msgctxt "list column"
 msgid "Type"
 msgstr "Tipo"
 
 #. Socket list column name
-#: src/widget/unit_list/imp/construct.rs:851
+#: src/widget/unit_list/imp/construct.rs:858
 msgctxt "list column"
 msgid "Listen Type"
 msgstr ""
 
 #. Socket list column name
-#: src/widget/unit_list/imp/construct.rs:861
+#: src/widget/unit_list/imp/construct.rs:868
 msgctxt "list column"
 msgid "Listen"
 msgstr ""
 
 #. Timer list column name
-#: src/widget/unit_list/imp/construct.rs:872
+#: src/widget/unit_list/imp/construct.rs:879
 msgctxt "list column"
 msgid "Next"
 msgstr ""
 
 #. Timer list column name
-#: src/widget/unit_list/imp/construct.rs:882
+#: src/widget/unit_list/imp/construct.rs:889
 msgctxt "list column"
 msgid "Left"
 msgstr ""
 
 #. Timer list column name
-#: src/widget/unit_list/imp/construct.rs:892
+#: src/widget/unit_list/imp/construct.rs:899
 msgctxt "list column"
 msgid "Last"
 msgstr ""
 
 #. Timer list column name
-#: src/widget/unit_list/imp/construct.rs:901
+#: src/widget/unit_list/imp/construct.rs:908
 msgctxt "list column"
 msgid "Passed"
 msgstr ""
 
 #. Timer list column name
-#: src/widget/unit_list/imp/construct.rs:912
+#: src/widget/unit_list/imp/construct.rs:919
 #, fuzzy
 msgctxt "list column"
 msgid "Activates"
@@ -3921,6 +3892,48 @@ msgid ""
 "Reload unit {} configuration by calling the <b>ExecReload</b> unit file "
 "instruction"
 msgstr ""
+
+#. Unit list summary long description
+#: src/widget/unit_list/imp.rs:2192
+#, fuzzy, rust-format
+msgctxt "browser"
+msgid "{} Loaded Units"
+msgstr "Unidades carregadas recuperadas"
+
+#. Unit list summary medium description
+#: src/widget/unit_list/imp.rs:2197
+#, fuzzy, rust-format
+msgctxt "browser"
+msgid "{} Loaded"
+msgstr "Carregado"
+
+#. Unit list summary long description
+#: src/widget/unit_list/imp.rs:2210
+#, fuzzy, rust-format
+msgctxt "browser"
+msgid "{} Units Files"
+msgstr "Ficheiros de unidade"
+
+#. Unit list summary medium description
+#: src/widget/unit_list/imp.rs:2215
+#, fuzzy, rust-format
+msgctxt "browser"
+msgid "{} Files"
+msgstr "Ficheiros"
+
+#. Unit list summary long description
+#: src/widget/unit_list/imp.rs:2227
+#, fuzzy, rust-format
+msgctxt "browser"
+msgid "{} Total units displayed"
+msgstr "Unidades exibidas"
+
+#. Unit list summary medium description
+#: src/widget/unit_list/imp.rs:2233
+#, fuzzy, rust-format
+msgctxt "browser"
+msgid "{} Units"
+msgstr "Unidades"
 
 #. column header menu
 #: src/widget/unit_list/menus.rs:20
@@ -3968,78 +3981,91 @@ msgid "Filtering"
 msgstr "Filtros"
 
 #. Menu Option
-#: src/widget/unit_list/mod.rs:186
+#: src/widget/unit_list/mod.rs:188
 #, fuzzy
 msgctxt "menu"
 msgid "Include Unit Files"
 msgstr "Ativar ficheiro de unidade"
 
 #. Curated List View
-#: src/widget/unit_list/mod.rs:206
+#: src/widget/unit_list/mod.rs:208
 #, fuzzy
 msgctxt "menu"
 msgid "Default"
 msgstr "Padrão"
 
 #. Curated List View
-#: src/widget/unit_list/mod.rs:210
+#: src/widget/unit_list/mod.rs:212
 #, fuzzy
 msgctxt "menu"
 msgid "Loaded Units"
 msgstr "Unidades carregadas recuperadas"
 
 #. List view
-#: src/widget/unit_list/mod.rs:214
+#: src/widget/unit_list/mod.rs:216
 #, fuzzy
 msgctxt "menu"
 msgid "Unit Files"
 msgstr "Ficheiros de unidade"
 
 #. Curated List View
-#: src/widget/unit_list/mod.rs:218
+#: src/widget/unit_list/mod.rs:220
 #, fuzzy
 msgctxt "menu"
 msgid "Timers"
 msgstr "Tempo"
 
 #. Curated List View
-#: src/widget/unit_list/mod.rs:222
+#: src/widget/unit_list/mod.rs:224
 #, fuzzy
 msgctxt "menu"
 msgid "Sockets"
 msgstr "Cores da ecrã"
 
 #. Curated List View
-#: src/widget/unit_list/mod.rs:226
+#: src/widget/unit_list/mod.rs:228
 #, fuzzy
 msgctxt "menu"
 msgid "Services"
 msgstr "Gerente de serviço"
 
 #. Curated List View
-#: src/widget/unit_list/mod.rs:230
+#: src/widget/unit_list/mod.rs:232
 msgctxt "menu"
 msgid "Path"
 msgstr ""
 
 #. Curated List View
-#: src/widget/unit_list/mod.rs:234
+#: src/widget/unit_list/mod.rs:236
 #, fuzzy
 msgctxt "menu"
 msgid "Automounts"
 msgstr "Automático"
 
 #. Curated List View
-#: src/widget/unit_list/mod.rs:238
+#: src/widget/unit_list/mod.rs:240
 msgctxt "menu"
 msgid "Customized"
 msgstr ""
 
 #. Curated List View
-#: src/widget/unit_list/mod.rs:242
+#: src/widget/unit_list/mod.rs:244
 msgctxt "menu"
 msgid "Favorites"
 msgstr ""
+
+#. Button label
+#: src/widget/unit_list/search_controls/mod.rs:135
+msgctxt "unit search"
+msgid "Filters"
+msgstr "Filtros"
+
+#. Button label
+#: src/widget/unit_list/search_controls/mod.rs:140
+#, fuzzy
+msgctxt "unit search"
+msgid "Columns"
+msgstr "Coluna {}"
 
 #. Not set preset value
 #. Not set file status value
@@ -4366,6 +4392,22 @@ msgctxt "pref time style"
 msgid "Micro seconds since the epoch"
 msgstr ""
 
+#~ msgctxt "list info"
+#~ msgid "Loaded Units Retrieved"
+#~ msgstr "Unidades carregadas recuperadas"
+
+#~ msgctxt "list info"
+#~ msgid "Unit Files Retrieved"
+#~ msgstr "Ficheiros de unidade recuperados"
+
+#~ msgctxt "list info"
+#~ msgid "Units Displayed"
+#~ msgstr "Unidades exibidas"
+
+#~ msgctxt "list info"
+#~ msgid "Files"
+#~ msgstr "Ficheiros"
+
 #, fuzzy
 #~ msgctxt "shortcut window"
 #~ msgid "Deamon Reload"
@@ -4420,9 +4462,6 @@ msgstr ""
 #~ msgstr ""
 #~ "Nenhuma unidade retornou, defina a variável de ambiente <b>RUST_LOG=info</"
 #~ "b> para ver o que aconteceu."
-
-#~ msgid "Unit Files"
-#~ msgstr "Ficheiros de unidade"
 
 #~ msgctxt "controls menu"
 #~ msgid "_More ..."

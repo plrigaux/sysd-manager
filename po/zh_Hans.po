@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-02 17:36-0500\n"
+"POT-Creation-Date: 2026-12-09 22:11-0500\n"
 "PO-Revision-Date: 2026-09-11 01:51+0000\n"
 "Last-Translator: CGuo <CGuoXYZ@163.com>\n"
 "Language-Team: Chinese (Simplified Han script) <https://hosted.weblate.org/"
@@ -80,27 +80,27 @@ msgid ""
 "Manager Proxy"
 msgstr "通过SysD管理器代理运行特权 ，Systemd调用需要进行身份验证。"
 
-#: data/interfaces/app_window.ui:43
+#: data/interfaces/app_window.ui:42
 msgctxt "top button tooltip"
 msgid "Open Search Bar"
 msgstr "打开搜索栏"
 
-#: data/interfaces/app_window.ui:54
+#: data/interfaces/app_window.ui:53
 msgid "To select system or session bus"
 msgstr "选择系统总线或会话总线"
 
 #. selector of differents units list
-#: data/interfaces/app_window.ui:61
+#: data/interfaces/app_window.ui:60
 msgctxt "menu"
 msgid "Curated Lists"
 msgstr "精选列表"
 
-#: data/interfaces/app_window.ui:62
+#: data/interfaces/app_window.ui:61
 msgctxt "tooltip"
 msgid "To display different units' presentation and subset"
 msgstr "显示不同单元的呈现方式和子集"
 
-#: data/interfaces/app_window.ui:69
+#: data/interfaces/app_window.ui:68
 msgctxt "top button tooltip"
 msgid "Refresh Unit List"
 msgstr "刷新单元列表"
@@ -1868,65 +1868,46 @@ msgstr "运行时"
 
 #. Unit property filter button
 #: data/interfaces/unit_list_filter.ui:52
-#: data/interfaces/unit_list_panel.ui:168
+#: data/interfaces/unit_list_panel.ui:123
 msgid "Clear Filters"
 msgstr ""
 
-#: data/interfaces/unit_list_panel.ui:40
-msgctxt "list tooltip"
+#. Unit list browser number tooltip
+#: data/interfaces/unit_list_panel.ui:36
+#, fuzzy
+msgctxt "browser"
 msgid "Loaded Units Retrieved"
-msgstr ""
+msgstr "重新加载所有服务单元"
 
+#. Unit list browser number tooltip
+#: data/interfaces/unit_list_panel.ui:38
+#, fuzzy
+msgctxt "browser"
+msgid "Loaded units retrieved"
+msgstr "重新加载所有服务单元"
+
+#. Unit list browser number tooltip
 #: data/interfaces/unit_list_panel.ui:45
-msgctxt "list info"
-msgid "Loaded Units Retrieved"
-msgstr ""
+#, fuzzy
+msgctxt "browser"
+msgid "Unit files retrieved"
+msgstr "单元文件"
 
-#: data/interfaces/unit_list_panel.ui:56
-msgctxt "list tooltip"
-msgid "Unit Files Retrieved"
-msgstr ""
+#. Filtered Unit list browser number tooltip
+#: data/interfaces/unit_list_panel.ui:52
+#, fuzzy
+msgctxt "browser"
+msgid "Total units displayed"
+msgstr "切换显示顺序"
 
-#: data/interfaces/unit_list_panel.ui:61
-msgctxt "list info"
-msgid "Unit Files Retrieved"
-msgstr ""
-
-#: data/interfaces/unit_list_panel.ui:72
-msgctxt "list tooltip"
-msgid "Units displayed"
-msgstr ""
-
-#: data/interfaces/unit_list_panel.ui:77
-msgctxt "list info"
-msgid "Units Displayed"
-msgstr ""
+#: data/interfaces/unit_list_panel.ui:60
+#, fuzzy
+msgctxt "browser"
+msgid "Hide Total Summary"
+msgstr "显示统计摘要"
 
 #: data/interfaces/unit_list_panel.ui:87
-msgctxt "list info tooltip"
-msgid "Hide Total Summary"
-msgstr ""
-
-#. short version
-#: data/interfaces/unit_list_panel.ui:99
-msgctxt "list info"
-msgid "Loaded"
-msgstr ""
-
-#. short version
-#: data/interfaces/unit_list_panel.ui:100
-msgctxt "list info"
-msgid "Files"
-msgstr ""
-
-#. short version
-#: data/interfaces/unit_list_panel.ui:101
-msgctxt "list info"
-msgid "Units"
-msgstr ""
-
-#: data/interfaces/unit_list_panel.ui:132
-msgctxt "list page description"
+msgctxt "browser"
 msgid ""
 "No units returned, set environment variable <b>RUST_LOG=info</b> to see what "
 "happened.\n"
@@ -1935,70 +1916,60 @@ msgid ""
 "plrigaux/sysd-manager/wiki/Troubleshoot\">wiki</a>"
 msgstr ""
 
-#: data/interfaces/unit_list_panel.ui:136
-msgctxt "list page title"
+#: data/interfaces/unit_list_panel.ui:91
+msgctxt "browser"
 msgid "Something went wrong"
 msgstr ""
 
 #. Button label
-#: data/interfaces/unit_list_panel.ui:157
+#: data/interfaces/unit_list_panel.ui:112
 #, fuzzy
-msgctxt "unit search"
+msgctxt "browser"
 msgid "Edit Filters"
 msgstr "单元文件"
 
 #. When the filter is too restrictive
-#: data/interfaces/unit_list_panel.ui:173
-msgctxt "list page description"
+#: data/interfaces/unit_list_panel.ui:128
+msgctxt "browser"
 msgid "Overly restrictive filter"
 msgstr ""
 
-#: data/interfaces/unit_list_panel.ui:175
+#: data/interfaces/unit_list_panel.ui:130
 #, fuzzy
-msgctxt "list page title"
+msgctxt "browser"
 msgid "No Filtered Units"
 msgstr "重新加载所有服务单元"
 
 #. Search entry place holder text
-#: data/interfaces/unit_list_search.ui:13
+#: data/interfaces/unit_list_search.ui:17
 msgctxt "unit search"
 msgid "Filter Units by their Names"
 msgstr ""
 
 #. button's tooltips
-#: data/interfaces/unit_list_search.ui:19
-msgctxt "button's tooltips"
-msgid "Configure displayed Columns"
-msgstr ""
-
-#. Button label
-#: data/interfaces/unit_list_search.ui:23
+#: data/interfaces/unit_list_search.ui:30
+#, fuzzy
 msgctxt "unit search"
-msgid "Columns"
-msgstr ""
+msgid "More filtering options"
+msgstr "启动模式选项"
 
 #. button's tooltips
-#: data/interfaces/unit_list_search.ui:31
-msgctxt "unit search"
-msgid "More filtering Options"
-msgstr ""
-
-#. Button label
-#: data/interfaces/unit_list_search.ui:35
-msgctxt "unit search"
-msgid "Filters"
-msgstr ""
-
-#. Button label
-#: data/interfaces/unit_list_search.ui:49
-msgctxt "unit search"
-msgid "Clear"
+#: data/interfaces/unit_list_search.ui:42
+msgctxt "button's tooltips"
+msgid "Configure displayed columns"
 msgstr ""
 
 #. button's tooltips
 #: data/interfaces/unit_list_search.ui:50
 msgctxt "unit search"
-msgid "Clear applied Filters"
+msgid "Clear applied filters"
+msgstr ""
+
+#. Button label
+#: data/interfaces/unit_list_search.ui:54
+#: src/widget/unit_list/search_controls/mod.rs:145
+msgctxt "unit search"
+msgid "Clear"
 msgstr ""
 
 #. unit popup menu
@@ -3714,91 +3685,91 @@ msgstr ""
 #. Path list column name
 #. Unit full name column name
 #: src/widget/unit_list/imp/construct.rs:325
-#: src/widget/unit_list/imp/construct.rs:803
-#: src/widget/unit_list/imp/construct.rs:822
+#: src/widget/unit_list/imp/construct.rs:810
+#: src/widget/unit_list/imp/construct.rs:829
 #, fuzzy
 msgctxt "list column"
 msgid "Unit"
 msgstr "服务单元文件"
 
-#: src/widget/unit_list/imp/construct.rs:671
+#: src/widget/unit_list/imp/construct.rs:678
 msgctxt "list column"
 msgid "Sub"
 msgstr ""
 
-#: src/widget/unit_list/imp/construct.rs:689
+#: src/widget/unit_list/imp/construct.rs:696
 msgctxt "list column"
 msgid "Load"
 msgstr ""
 
-#: src/widget/unit_list/imp/construct.rs:707
+#: src/widget/unit_list/imp/construct.rs:714
 msgctxt "list column"
 msgid "Bus"
 msgstr ""
 
-#: src/widget/unit_list/imp/construct.rs:726
+#: src/widget/unit_list/imp/construct.rs:733
 msgctxt "list column"
 msgid "Preset"
 msgstr ""
 
-#: src/widget/unit_list/imp/construct.rs:745
+#: src/widget/unit_list/imp/construct.rs:752
 msgctxt "list column"
 msgid "State"
 msgstr ""
 
-#: src/widget/unit_list/imp/construct.rs:764
+#: src/widget/unit_list/imp/construct.rs:771
 msgctxt "list column"
 msgid "Active"
 msgstr ""
 
-#: src/widget/unit_list/imp/construct.rs:783
+#: src/widget/unit_list/imp/construct.rs:790
 msgctxt "list column"
 msgid "Description"
 msgstr ""
 
-#: src/widget/unit_list/imp/construct.rs:841
+#: src/widget/unit_list/imp/construct.rs:848
 msgctxt "list column"
 msgid "Type"
 msgstr ""
 
 #. Socket list column name
-#: src/widget/unit_list/imp/construct.rs:851
+#: src/widget/unit_list/imp/construct.rs:858
 msgctxt "list column"
 msgid "Listen Type"
 msgstr ""
 
 #. Socket list column name
-#: src/widget/unit_list/imp/construct.rs:861
+#: src/widget/unit_list/imp/construct.rs:868
 msgctxt "list column"
 msgid "Listen"
 msgstr ""
 
 #. Timer list column name
-#: src/widget/unit_list/imp/construct.rs:872
+#: src/widget/unit_list/imp/construct.rs:879
 msgctxt "list column"
 msgid "Next"
 msgstr ""
 
 #. Timer list column name
-#: src/widget/unit_list/imp/construct.rs:882
+#: src/widget/unit_list/imp/construct.rs:889
 msgctxt "list column"
 msgid "Left"
 msgstr ""
 
 #. Timer list column name
-#: src/widget/unit_list/imp/construct.rs:892
+#: src/widget/unit_list/imp/construct.rs:899
 msgctxt "list column"
 msgid "Last"
 msgstr ""
 
 #. Timer list column name
-#: src/widget/unit_list/imp/construct.rs:901
+#: src/widget/unit_list/imp/construct.rs:908
 msgctxt "list column"
 msgid "Passed"
 msgstr ""
 
 #. Timer list column name
-#: src/widget/unit_list/imp/construct.rs:912
+#: src/widget/unit_list/imp/construct.rs:919
 #, fuzzy
 msgctxt "list column"
 msgid "Activates"
@@ -3835,6 +3806,48 @@ msgid ""
 "Reload unit {} configuration by calling the <b>ExecReload</b> unit file "
 "instruction"
 msgstr ""
+
+#. Unit list summary long description
+#: src/widget/unit_list/imp.rs:2192
+#, fuzzy, rust-format
+msgctxt "browser"
+msgid "{} Loaded Units"
+msgstr "重新加载所有服务单元"
+
+#. Unit list summary medium description
+#: src/widget/unit_list/imp.rs:2197
+#, rust-format
+msgctxt "browser"
+msgid "{} Loaded"
+msgstr ""
+
+#. Unit list summary long description
+#: src/widget/unit_list/imp.rs:2210
+#, fuzzy, rust-format
+msgctxt "browser"
+msgid "{} Units Files"
+msgstr "单元文件"
+
+#. Unit list summary medium description
+#: src/widget/unit_list/imp.rs:2215
+#, fuzzy, rust-format
+msgctxt "browser"
+msgid "{} Files"
+msgstr "单元文件"
+
+#. Unit list summary long description
+#: src/widget/unit_list/imp.rs:2227
+#, fuzzy, rust-format
+msgctxt "browser"
+msgid "{} Total units displayed"
+msgstr "切换显示顺序"
+
+#. Unit list summary medium description
+#: src/widget/unit_list/imp.rs:2233
+#, fuzzy, rust-format
+msgctxt "browser"
+msgid "{} Units"
+msgstr "服务单元文件"
 
 #. column header menu
 #: src/widget/unit_list/menus.rs:20
@@ -3878,74 +3891,86 @@ msgid "Filtering"
 msgstr ""
 
 #. Menu Option
-#: src/widget/unit_list/mod.rs:186
+#: src/widget/unit_list/mod.rs:188
 #, fuzzy
 msgctxt "menu"
 msgid "Include Unit Files"
 msgstr "启用单元文件"
 
 #. Curated List View
-#: src/widget/unit_list/mod.rs:206
+#: src/widget/unit_list/mod.rs:208
 #, fuzzy
 msgctxt "menu"
 msgid "Default"
 msgstr "恢复默认"
 
 #. Curated List View
-#: src/widget/unit_list/mod.rs:210
+#: src/widget/unit_list/mod.rs:212
 #, fuzzy
 msgctxt "menu"
 msgid "Loaded Units"
 msgstr "重新加载所有服务单元"
 
 #. List view
-#: src/widget/unit_list/mod.rs:214
+#: src/widget/unit_list/mod.rs:216
 #, fuzzy
 msgctxt "menu"
 msgid "Unit Files"
 msgstr "单元文件"
 
 #. Curated List View
-#: src/widget/unit_list/mod.rs:218
+#: src/widget/unit_list/mod.rs:220
 msgctxt "menu"
 msgid "Timers"
 msgstr ""
 
 #. Curated List View
-#: src/widget/unit_list/mod.rs:222
+#: src/widget/unit_list/mod.rs:224
 msgctxt "menu"
 msgid "Sockets"
 msgstr ""
 
 #. Curated List View
-#: src/widget/unit_list/mod.rs:226
+#: src/widget/unit_list/mod.rs:228
 #, fuzzy
 msgctxt "menu"
 msgid "Services"
 msgstr "服务管理器"
 
 #. Curated List View
-#: src/widget/unit_list/mod.rs:230
+#: src/widget/unit_list/mod.rs:232
 msgctxt "menu"
 msgid "Path"
 msgstr ""
 
 #. Curated List View
-#: src/widget/unit_list/mod.rs:234
+#: src/widget/unit_list/mod.rs:236
 msgctxt "menu"
 msgid "Automounts"
 msgstr ""
 
 #. Curated List View
-#: src/widget/unit_list/mod.rs:238
+#: src/widget/unit_list/mod.rs:240
 msgctxt "menu"
 msgid "Customized"
 msgstr ""
 
 #. Curated List View
-#: src/widget/unit_list/mod.rs:242
+#: src/widget/unit_list/mod.rs:244
 msgctxt "menu"
 msgid "Favorites"
+msgstr ""
+
+#. Button label
+#: src/widget/unit_list/search_controls/mod.rs:135
+msgctxt "unit search"
+msgid "Filters"
+msgstr ""
+
+#. Button label
+#: src/widget/unit_list/search_controls/mod.rs:140
+msgctxt "unit search"
+msgid "Columns"
 msgstr ""
 
 #. Not set preset value
@@ -4283,9 +4308,6 @@ msgstr ""
 #~ msgctxt "menu"
 #~ msgid "Systemd Info"
 #~ msgstr "Systemd 信息"
-
-#~ msgid "Unit Files"
-#~ msgstr "单元文件"
 
 #~ msgctxt "preference"
 #~ msgid "Unit Description"
