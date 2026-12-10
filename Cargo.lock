@@ -3198,7 +3198,7 @@ dependencies = [
 
 [[package]]
 name = "sysd-manager-comcontroler"
-version = "2.27.2"
+version = "2.27.3"
 dependencies = [
  "chrono",
  "enumflags2",
