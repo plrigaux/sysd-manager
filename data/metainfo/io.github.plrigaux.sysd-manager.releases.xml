@@ -1,6 +1,18 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!--File generated from CHANGELOG.md-->
 <releases>
+	<release version="2.27.4" date="2026-12-11">
+		<description>
+			<p>Changed</p>
+			<ul>
+				<li>Create unit: allow to fix automatically the unit name</li>
+			</ul>
+			<p>Fixed</p>
+			<ul>
+				<li>Create unit: always load the created unit</li>
+			</ul>
+		</description>
+	</release>
 	<release version="2.27.3" date="2026-12-09">
 		<description>
 			<p>Changed</p>
