@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-09 22:11-0500\n"
+"POT-Creation-Date: 2026-12-11 10:13-0500\n"
 "PO-Revision-Date: 2026-12-04 08:51+0000\n"
 "Last-Translator: Andrei Stepanov <adem@users.noreply.hosted.weblate.org>\n"
 "Language-Team: Russian <https://hosted.weblate.org/projects/sysd-manager/"
@@ -243,8 +243,14 @@ msgstr ""
 "Вам нужно «снять ограничения» (jailbreak) с приложения Flatpak, чтобы "
 "разрешить ему запускать подпрограммы или сохранять файлы в хост-системе."
 
+#. Button tooltip for the button that appears when the unit name is wrong
+#: data/interfaces/creator/create_first.ui:27
+msgctxt "creator"
+msgid "Automatically fix the unit name"
+msgstr ""
+
 #. info subtitle
-#: data/interfaces/creator/create_first.ui:33
+#: data/interfaces/creator/create_first.ui:42
 msgctxt "create_unit"
 msgid "Create a task"
 msgstr "Создать задачу"
@@ -252,7 +258,7 @@ msgstr "Создать задачу"
 #. Unit type selection
 #. Panel title
 #. Prefererence group
-#: data/interfaces/creator/create_first.ui:34
+#: data/interfaces/creator/create_first.ui:43
 #: data/interfaces/creator/creator_page_service.ui:24
 #: data/interfaces/creator/creator_page_service.ui:65
 msgctxt "create_unit"
@@ -260,33 +266,33 @@ msgid "Service"
 msgstr "Служба"
 
 #. info subtitle
-#: data/interfaces/creator/create_first.ui:47
+#: data/interfaces/creator/create_first.ui:56
 msgctxt "create_unit"
 msgid "Create a scheduled task"
 msgstr "Создать задачу по расписанию"
 
 #. Unit type selection
-#: data/interfaces/creator/create_first.ui:48
+#: data/interfaces/creator/create_first.ui:57
 msgctxt "create_unit"
 msgid "Timer with Service"
 msgstr "Таймер со службой"
 
 #. info subtitle
-#: data/interfaces/creator/create_first.ui:61
+#: data/interfaces/creator/create_first.ui:70
 msgctxt "create_unit"
 msgid "Trigger an existing task (service)"
 msgstr "Запустить существующую задачу (службу)"
 
 #. Unit type selection
 #. Prefererence group
-#: data/interfaces/creator/create_first.ui:62
+#: data/interfaces/creator/create_first.ui:71
 #: data/interfaces/creator/creator_page_timer.ui:94
 msgctxt "create_unit"
 msgid "Timer"
 msgstr "Таймер"
 
 #. info subtitle
-#: data/interfaces/creator/create_first.ui:75
+#: data/interfaces/creator/create_first.ui:84
 msgctxt "unit creation"
 msgid "Create a mount unit"
 msgstr "Создать юнит монтирования"
@@ -294,7 +300,7 @@ msgstr "Создать юнит монтирования"
 #. Unit type selection
 #. Panel Title
 #. Preference section title
-#: data/interfaces/creator/create_first.ui:76
+#: data/interfaces/creator/create_first.ui:85
 #: data/interfaces/creator/creator_page_mount.ui:24
 #: data/interfaces/creator/creator_page_mount.ui:55
 msgctxt "create_unit"
@@ -302,41 +308,41 @@ msgid "Mount"
 msgstr "Монтирование"
 
 #. Group title
-#: data/interfaces/creator/create_first.ui:90
+#: data/interfaces/creator/create_first.ui:99
 msgctxt "create_unit"
 msgid "Process Management Modes"
 msgstr "Режимы управления процессами"
 
 #. Unit type selection
-#: data/interfaces/creator/create_first.ui:95
+#: data/interfaces/creator/create_first.ui:104
 msgctxt "create_unit"
 msgid "Create unit at System level"
 msgstr "Создать юнит на системном уровне"
 
-#: data/interfaces/creator/create_first.ui:96
+#: data/interfaces/creator/create_first.ui:105
 msgid "System"
 msgstr "Система"
 
 #. Unit type selection
-#: data/interfaces/creator/create_first.ui:109
+#: data/interfaces/creator/create_first.ui:118
 msgctxt "create_unit"
 msgid "Create unit at User level"
 msgstr "Создать юнит на уровне пользователя"
 
 #. Unit type selection
-#: data/interfaces/creator/create_first.ui:110
+#: data/interfaces/creator/create_first.ui:119
 msgctxt "create_unit"
 msgid "User Session"
 msgstr "Сеанс пользователя"
 
 #. info subtitle
-#: data/interfaces/creator/create_first.ui:127
+#: data/interfaces/creator/create_first.ui:136
 msgctxt "create_unit"
 msgid "Runtime units are discarded at next reboot"
 msgstr "Временные юниты удаляются при следующей перезагрузке"
 
 #. info subtitle
-#: data/interfaces/creator/create_first.ui:128
+#: data/interfaces/creator/create_first.ui:137
 msgctxt "create_unit"
 msgid "Runtime"
 msgstr "Временный"
@@ -392,7 +398,7 @@ msgstr "Закрывать при создании"
 #: data/interfaces/creator/creator_page_mount.ui:37
 #: data/interfaces/creator/creator_page_service.ui:37
 #: data/interfaces/creator/creator_page_timer.ui:37
-#: src/widget/creator/launch_creator_page.rs:426
+#: src/widget/creator/launch_creator_page.rs:427
 msgctxt "create_unit"
 msgid "Unit"
 msgstr "Юнит"
@@ -458,13 +464,13 @@ msgstr ""
 "жене, что этот проект — больше, чем «очередное хобби по программированию»"
 
 #. Navigation Button
-#: data/interfaces/creator/nav_row.ui:51
+#: data/interfaces/creator/nav_row.ui:48
 msgctxt "create_unit"
 msgid "Previous"
 msgstr "Назад"
 
 #. Navigation Button
-#: data/interfaces/creator/nav_row.ui:82
+#: data/interfaces/creator/nav_row.ui:79
 msgctxt "create_unit"
 msgid "File"
 msgstr "Файл"
@@ -2432,13 +2438,13 @@ msgid "OnUnitInactiveSec"
 msgstr "OnUnitInactiveSec"
 
 #. Entry title for unit name prefix
-#: src/widget/creator/first_page.rs:142
+#: src/widget/creator/first_page.rs:144
 msgctxt "creator"
 msgid "Unit Name Prefix"
 msgstr "Префикс имени юнита"
 
 #. Entry title for unit name prefix
-#: src/widget/creator/first_page.rs:146
+#: src/widget/creator/first_page.rs:148
 msgctxt "creator"
 msgid "(automatically generated )"
 msgstr "(сгенерировано автоматически )"
@@ -2456,147 +2462,147 @@ msgid "Creation Failed! {}"
 msgstr "Создание не удалось! {}"
 
 #. Faild to reload manager at {System or User level}
-#: src/widget/creator/launch_creator_page.rs:190
+#: src/widget/creator/launch_creator_page.rs:191
 #, rust-format
 msgid "Daemon Reload failed at {} level"
 msgstr "Не удалось перезагрузить демон на уровне {}"
 
 #. Action Row New Unit title
-#: src/widget/creator/launch_creator_page.rs:275
-#: src/widget/creator/launch_creator_page.rs:284
-#: src/widget/creator/launch_creator_page.rs:294
-#: src/widget/creator/launch_creator_page.rs:301
+#: src/widget/creator/launch_creator_page.rs:276
+#: src/widget/creator/launch_creator_page.rs:285
+#: src/widget/creator/launch_creator_page.rs:295
+#: src/widget/creator/launch_creator_page.rs:302
 msgctxt "create_unit"
 msgid "Service File"
 msgstr "Файл службы"
 
 #. Action Row New Unit title
-#: src/widget/creator/launch_creator_page.rs:311
+#: src/widget/creator/launch_creator_page.rs:312
 msgctxt "create_unit"
 msgid "Mount File"
 msgstr "Файл монтирования"
 
 #. Tooltip Created new unit file
-#: src/widget/creator/launch_creator_page.rs:413
+#: src/widget/creator/launch_creator_page.rs:414
 msgctxt "create_unit"
 msgid "Show Unit File"
 msgstr "Показать юнит-файл"
 
 #. Tooltip Created new unit
-#: src/widget/creator/launch_creator_page.rs:429
+#: src/widget/creator/launch_creator_page.rs:430
 msgctxt "create_unit"
 msgid "Show Unit in Browser"
 msgstr "Показать юнит в браузере"
 
 #. Create Unit title
-#: src/widget/creator/mod.rs:143
+#: src/widget/creator/mod.rs:148
 msgctxt "create"
 msgid "Service"
 msgstr "Служба"
 
 #. Create Unit title
-#: src/widget/creator/mod.rs:145
+#: src/widget/creator/mod.rs:150
 msgctxt "create"
 msgid "Timer"
 msgstr "Таймер"
 
 #. Create Unit title
-#: src/widget/creator/mod.rs:147
+#: src/widget/creator/mod.rs:152
 msgctxt "create"
 msgid "Timer with Service"
 msgstr "Таймер со службой"
 
 #. Create Unit title
-#: src/widget/creator/mod.rs:149
+#: src/widget/creator/mod.rs:154
 msgctxt "create"
 msgid "Mount"
 msgstr "Монтирование"
 
 #. Field validation message
-#: src/widget/creator/mod.rs:225
+#: src/widget/creator/mod.rs:230
 msgctxt "validator"
 msgid "Invalid character"
 msgstr "Недопустимый символ"
 
 #. Field validation message
-#: src/widget/creator/mod.rs:227
+#: src/widget/creator/mod.rs:232
 msgctxt "validator"
 msgid "Unit File already exists"
 msgstr "Юнит-файл уже существует"
 
 #. Field validation message
-#: src/widget/creator/mod.rs:229
+#: src/widget/creator/mod.rs:234
 msgctxt "validator"
 msgid "Empty"
 msgstr "Пусто"
 
 #. Field validation message
-#: src/widget/creator/mod.rs:231
+#: src/widget/creator/mod.rs:236
 msgctxt "validator"
 msgid "File does not exist"
 msgstr "Файл не существует"
 
 #. Field validation message
-#: src/widget/creator/mod.rs:233
+#: src/widget/creator/mod.rs:238
 msgctxt "validator"
 msgid "Not a File"
 msgstr "Не файл"
 
 #. Field validation message
-#: src/widget/creator/mod.rs:235
+#: src/widget/creator/mod.rs:240
 msgctxt "validator"
 msgid "Not an executable"
 msgstr "Не исполняемый файл"
 
 #. Field validation message
-#: src/widget/creator/mod.rs:237
+#: src/widget/creator/mod.rs:242
 msgctxt "validator"
 msgid "Malformed"
 msgstr "Некорректный формат"
 
 #. Field validation message
-#: src/widget/creator/mod.rs:239
+#: src/widget/creator/mod.rs:244
 msgctxt "validator"
 msgid "Not absolute path"
 msgstr "Не абсолютный путь"
 
 #. Field validation message
-#: src/widget/creator/mod.rs:241
+#: src/widget/creator/mod.rs:246
 msgctxt "validator"
 msgid "Not a directory"
 msgstr "Не каталог"
 
 #. Field validation message
-#: src/widget/creator/mod.rs:243
+#: src/widget/creator/mod.rs:248
 msgctxt "validator"
 msgid "No path specified"
 msgstr "Путь не указан"
 
-#: src/widget/creator/mod.rs:246
+#: src/widget/creator/mod.rs:251
 #, rust-format
 msgctxt "validator"
 msgid "Too short, under the limit of {} characters"
 msgstr "Слишком коротко, меньше предела в {} символов"
 
-#: src/widget/creator/mod.rs:251
+#: src/widget/creator/mod.rs:256
 #, rust-format
 msgctxt "validator"
 msgid "Too long, over the limit of {} characters"
 msgstr "Слишком длинно, больше предела в {} символов"
 
-#: src/widget/creator/mod.rs:254
+#: src/widget/creator/mod.rs:259
 msgctxt "validator"
 msgid "Mandatory field"
 msgstr "Обязательное поле"
 
 #. Field validation message
-#: src/widget/creator/mod.rs:256
+#: src/widget/creator/mod.rs:261
 msgctxt "validator"
 msgid "Unknown error"
 msgstr "Неизвестная ошибка"
 
 #. Field validation message
-#: src/widget/creator/mod.rs:258
+#: src/widget/creator/mod.rs:263
 msgctxt "validator"
 msgid "Not a Unit"
 msgstr "Не юнит"

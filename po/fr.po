@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: \n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-09 22:11-0500\n"
+"POT-Creation-Date: 2026-12-11 10:13-0500\n"
 "PO-Revision-Date: 2026-12-10 04:16+0000\n"
 "Last-Translator: Pier <491172+plrigaux@users.noreply.github.com>\n"
 "Language-Team: French <https://hosted.weblate.org/projects/sysd-manager/"
@@ -246,8 +246,14 @@ msgstr ""
 "d'exécuter des sous-programmes ou d'enregistrer des fichiers sur le système "
 "hôte."
 
+#. Button tooltip for the button that appears when the unit name is wrong
+#: data/interfaces/creator/create_first.ui:27
+msgctxt "creator"
+msgid "Automatically fix the unit name"
+msgstr ""
+
 #. info subtitle
-#: data/interfaces/creator/create_first.ui:33
+#: data/interfaces/creator/create_first.ui:42
 msgctxt "create_unit"
 msgid "Create a task"
 msgstr "Créer une tâche"
@@ -255,7 +261,7 @@ msgstr "Créer une tâche"
 #. Unit type selection
 #. Panel title
 #. Prefererence group
-#: data/interfaces/creator/create_first.ui:34
+#: data/interfaces/creator/create_first.ui:43
 #: data/interfaces/creator/creator_page_service.ui:24
 #: data/interfaces/creator/creator_page_service.ui:65
 msgctxt "create_unit"
@@ -263,33 +269,33 @@ msgid "Service"
 msgstr "Service"
 
 #. info subtitle
-#: data/interfaces/creator/create_first.ui:47
+#: data/interfaces/creator/create_first.ui:56
 msgctxt "create_unit"
 msgid "Create a scheduled task"
 msgstr "Créer une tâche planifiée"
 
 #. Unit type selection
-#: data/interfaces/creator/create_first.ui:48
+#: data/interfaces/creator/create_first.ui:57
 msgctxt "create_unit"
 msgid "Timer with Service"
 msgstr "Timer avec Service"
 
 #. info subtitle
-#: data/interfaces/creator/create_first.ui:61
+#: data/interfaces/creator/create_first.ui:70
 msgctxt "create_unit"
 msgid "Trigger an existing task (service)"
 msgstr "Déclencher une tâche (service) existante"
 
 #. Unit type selection
 #. Prefererence group
-#: data/interfaces/creator/create_first.ui:62
+#: data/interfaces/creator/create_first.ui:71
 #: data/interfaces/creator/creator_page_timer.ui:94
 msgctxt "create_unit"
 msgid "Timer"
 msgstr "Timer"
 
 #. info subtitle
-#: data/interfaces/creator/create_first.ui:75
+#: data/interfaces/creator/create_first.ui:84
 msgctxt "unit creation"
 msgid "Create a mount unit"
 msgstr "Créer une unité de monture"
@@ -297,7 +303,7 @@ msgstr "Créer une unité de monture"
 #. Unit type selection
 #. Panel Title
 #. Preference section title
-#: data/interfaces/creator/create_first.ui:76
+#: data/interfaces/creator/create_first.ui:85
 #: data/interfaces/creator/creator_page_mount.ui:24
 #: data/interfaces/creator/creator_page_mount.ui:55
 msgctxt "create_unit"
@@ -305,41 +311,41 @@ msgid "Mount"
 msgstr "Monture"
 
 #. Group title
-#: data/interfaces/creator/create_first.ui:90
+#: data/interfaces/creator/create_first.ui:99
 msgctxt "create_unit"
 msgid "Process Management Modes"
 msgstr "Modes de gestion des processus"
 
 #. Unit type selection
-#: data/interfaces/creator/create_first.ui:95
+#: data/interfaces/creator/create_first.ui:104
 msgctxt "create_unit"
 msgid "Create unit at System level"
 msgstr "Créer une unité au niveau du système"
 
-#: data/interfaces/creator/create_first.ui:96
+#: data/interfaces/creator/create_first.ui:105
 msgid "System"
 msgstr "Système"
 
 #. Unit type selection
-#: data/interfaces/creator/create_first.ui:109
+#: data/interfaces/creator/create_first.ui:118
 msgctxt "create_unit"
 msgid "Create unit at User level"
 msgstr "Créer une unité au niveau utilisateur"
 
 #. Unit type selection
-#: data/interfaces/creator/create_first.ui:110
+#: data/interfaces/creator/create_first.ui:119
 msgctxt "create_unit"
 msgid "User Session"
 msgstr "Session utilisateur"
 
 #. info subtitle
-#: data/interfaces/creator/create_first.ui:127
+#: data/interfaces/creator/create_first.ui:136
 msgctxt "create_unit"
 msgid "Runtime units are discarded at next reboot"
 msgstr "Les unités runtime sont supprimées au prochain redémarrage"
 
 #. info subtitle
-#: data/interfaces/creator/create_first.ui:128
+#: data/interfaces/creator/create_first.ui:137
 msgctxt "create_unit"
 msgid "Runtime"
 msgstr "Runtime"
@@ -395,7 +401,7 @@ msgstr "Fermer lors de la création"
 #: data/interfaces/creator/creator_page_mount.ui:37
 #: data/interfaces/creator/creator_page_service.ui:37
 #: data/interfaces/creator/creator_page_timer.ui:37
-#: src/widget/creator/launch_creator_page.rs:426
+#: src/widget/creator/launch_creator_page.rs:427
 msgctxt "create_unit"
 msgid "Unit"
 msgstr "Unité"
@@ -461,13 +467,13 @@ msgstr ""
 "que ce projet est bien plus qu'un simple « passe-temps de programmation »"
 
 #. Navigation Button
-#: data/interfaces/creator/nav_row.ui:51
+#: data/interfaces/creator/nav_row.ui:48
 msgctxt "create_unit"
 msgid "Previous"
 msgstr "Précédent"
 
 #. Navigation Button
-#: data/interfaces/creator/nav_row.ui:82
+#: data/interfaces/creator/nav_row.ui:79
 msgctxt "create_unit"
 msgid "File"
 msgstr "Fichier"
@@ -1890,8 +1896,8 @@ msgid ""
 "For troubleshooting, please refer to this <a href=\"https://github.com/"
 "plrigaux/sysd-manager/wiki/Troubleshoot\">wiki</a>"
 msgstr ""
-"Aucune unité renvoyée ; définissez la variable d'environnement <b>"
-"RUST_LOG=info</b> pour comprendre ce qui s'est passé.\n"
+"Aucune unité renvoyée ; définissez la variable d'environnement "
+"<b>RUST_LOG=info</b> pour comprendre ce qui s'est passé.\n"
 "\n"
 "Pour le dépannage, veuillez consulter ce <a href=\"https://github.com/"
 "plrigaux/sysd-manager/wiki/Troubleshoot\">wiki</a>"
@@ -2437,13 +2443,13 @@ msgid "OnUnitInactiveSec"
 msgstr "OnUnitInactiveSec"
 
 #. Entry title for unit name prefix
-#: src/widget/creator/first_page.rs:142
+#: src/widget/creator/first_page.rs:144
 msgctxt "creator"
 msgid "Unit Name Prefix"
 msgstr "Préfixe du nom de l'unité"
 
 #. Entry title for unit name prefix
-#: src/widget/creator/first_page.rs:146
+#: src/widget/creator/first_page.rs:148
 msgctxt "creator"
 msgid "(automatically generated )"
 msgstr "(généré automatiquement)"
@@ -2461,147 +2467,147 @@ msgid "Creation Failed! {}"
 msgstr "Création a échouée ! {}"
 
 #. Faild to reload manager at {System or User level}
-#: src/widget/creator/launch_creator_page.rs:190
+#: src/widget/creator/launch_creator_page.rs:191
 #, rust-format
 msgid "Daemon Reload failed at {} level"
 msgstr "Échec du rechargement du démon au niveau {}"
 
 #. Action Row New Unit title
-#: src/widget/creator/launch_creator_page.rs:275
-#: src/widget/creator/launch_creator_page.rs:284
-#: src/widget/creator/launch_creator_page.rs:294
-#: src/widget/creator/launch_creator_page.rs:301
+#: src/widget/creator/launch_creator_page.rs:276
+#: src/widget/creator/launch_creator_page.rs:285
+#: src/widget/creator/launch_creator_page.rs:295
+#: src/widget/creator/launch_creator_page.rs:302
 msgctxt "create_unit"
 msgid "Service File"
 msgstr "Fichier Service"
 
 #. Action Row New Unit title
-#: src/widget/creator/launch_creator_page.rs:311
+#: src/widget/creator/launch_creator_page.rs:312
 msgctxt "create_unit"
 msgid "Mount File"
 msgstr "Fichier Montage"
 
 #. Tooltip Created new unit file
-#: src/widget/creator/launch_creator_page.rs:413
+#: src/widget/creator/launch_creator_page.rs:414
 msgctxt "create_unit"
 msgid "Show Unit File"
 msgstr "Afficher le fichier de l'unité"
 
 #. Tooltip Created new unit
-#: src/widget/creator/launch_creator_page.rs:429
+#: src/widget/creator/launch_creator_page.rs:430
 msgctxt "create_unit"
 msgid "Show Unit in Browser"
 msgstr "Afficher l'unité dans le navigateur"
 
 #. Create Unit title
-#: src/widget/creator/mod.rs:143
+#: src/widget/creator/mod.rs:148
 msgctxt "create"
 msgid "Service"
 msgstr "Service"
 
 #. Create Unit title
-#: src/widget/creator/mod.rs:145
+#: src/widget/creator/mod.rs:150
 msgctxt "create"
 msgid "Timer"
 msgstr "Timer"
 
 #. Create Unit title
-#: src/widget/creator/mod.rs:147
+#: src/widget/creator/mod.rs:152
 msgctxt "create"
 msgid "Timer with Service"
 msgstr "Timer avec Service"
 
 #. Create Unit title
-#: src/widget/creator/mod.rs:149
+#: src/widget/creator/mod.rs:154
 msgctxt "create"
 msgid "Mount"
 msgstr "Montage"
 
 #. Field validation message
-#: src/widget/creator/mod.rs:225
+#: src/widget/creator/mod.rs:230
 msgctxt "validator"
 msgid "Invalid character"
 msgstr "Caractère invalide"
 
 #. Field validation message
-#: src/widget/creator/mod.rs:227
+#: src/widget/creator/mod.rs:232
 msgctxt "validator"
 msgid "Unit File already exists"
 msgstr "Le fichier d'unité existe déjà"
 
 #. Field validation message
-#: src/widget/creator/mod.rs:229
+#: src/widget/creator/mod.rs:234
 msgctxt "validator"
 msgid "Empty"
 msgstr "Vide"
 
 #. Field validation message
-#: src/widget/creator/mod.rs:231
+#: src/widget/creator/mod.rs:236
 msgctxt "validator"
 msgid "File does not exist"
 msgstr "Le fichier n'existe pas"
 
 #. Field validation message
-#: src/widget/creator/mod.rs:233
+#: src/widget/creator/mod.rs:238
 msgctxt "validator"
 msgid "Not a File"
 msgstr "N'est pas un fichier"
 
 #. Field validation message
-#: src/widget/creator/mod.rs:235
+#: src/widget/creator/mod.rs:240
 msgctxt "validator"
 msgid "Not an executable"
 msgstr "N'est pas un exécutable"
 
 #. Field validation message
-#: src/widget/creator/mod.rs:237
+#: src/widget/creator/mod.rs:242
 msgctxt "validator"
 msgid "Malformed"
 msgstr "Malformé"
 
 #. Field validation message
-#: src/widget/creator/mod.rs:239
+#: src/widget/creator/mod.rs:244
 msgctxt "validator"
 msgid "Not absolute path"
 msgstr "N'est pas un chemin absolu"
 
 #. Field validation message
-#: src/widget/creator/mod.rs:241
+#: src/widget/creator/mod.rs:246
 msgctxt "validator"
 msgid "Not a directory"
 msgstr "N'est pas un répertoire"
 
 #. Field validation message
-#: src/widget/creator/mod.rs:243
+#: src/widget/creator/mod.rs:248
 msgctxt "validator"
 msgid "No path specified"
 msgstr "Aucun chemin spécifié"
 
-#: src/widget/creator/mod.rs:246
+#: src/widget/creator/mod.rs:251
 #, rust-format
 msgctxt "validator"
 msgid "Too short, under the limit of {} characters"
 msgstr "Trop court, en dessous de la limite de {} caractères"
 
-#: src/widget/creator/mod.rs:251
+#: src/widget/creator/mod.rs:256
 #, rust-format
 msgctxt "validator"
 msgid "Too long, over the limit of {} characters"
 msgstr "Trop long, dépasse la limite de {} caractères"
 
-#: src/widget/creator/mod.rs:254
+#: src/widget/creator/mod.rs:259
 msgctxt "validator"
 msgid "Mandatory field"
 msgstr "Champ obligatoire"
 
 #. Field validation message
-#: src/widget/creator/mod.rs:256
+#: src/widget/creator/mod.rs:261
 msgctxt "validator"
 msgid "Unknown error"
 msgstr "Erreur inconnue"
 
 #. Field validation message
-#: src/widget/creator/mod.rs:258
+#: src/widget/creator/mod.rs:263
 msgctxt "validator"
 msgid "Not a Unit"
 msgstr "N'est pas une Unité"

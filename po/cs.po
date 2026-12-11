@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: \n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-09 22:11-0500\n"
+"POT-Creation-Date: 2026-12-11 10:13-0500\n"
 "PO-Revision-Date: 2026-10-06 18:51+0000\n"
 "Last-Translator: Pavel Borecki <pavel.borecki@gmail.com>\n"
 "Language-Team: Czech <https://hosted.weblate.org/projects/sysd-manager/"
@@ -245,8 +245,14 @@ msgstr ""
 "Je zapotřebí provést tzv. <b>jailbreak</b> vaší Flatpak aplikace a umožnit "
 "jí tak spouštět podprogramy a ukládat soubory na hostitelském systému."
 
+#. Button tooltip for the button that appears when the unit name is wrong
+#: data/interfaces/creator/create_first.ui:27
+msgctxt "creator"
+msgid "Automatically fix the unit name"
+msgstr ""
+
 #. info subtitle
-#: data/interfaces/creator/create_first.ui:33
+#: data/interfaces/creator/create_first.ui:42
 #, fuzzy
 msgctxt "create_unit"
 msgid "Create a task"
@@ -255,7 +261,7 @@ msgstr "Vytvořit úlohu"
 #. Unit type selection
 #. Panel title
 #. Prefererence group
-#: data/interfaces/creator/create_first.ui:34
+#: data/interfaces/creator/create_first.ui:43
 #: data/interfaces/creator/creator_page_service.ui:24
 #: data/interfaces/creator/creator_page_service.ui:65
 #, fuzzy
@@ -264,21 +270,21 @@ msgid "Service"
 msgstr "Služba"
 
 #. info subtitle
-#: data/interfaces/creator/create_first.ui:47
+#: data/interfaces/creator/create_first.ui:56
 #, fuzzy
 msgctxt "create_unit"
 msgid "Create a scheduled task"
 msgstr "Vytvořit naplánovanou úlohu"
 
 #. Unit type selection
-#: data/interfaces/creator/create_first.ui:48
+#: data/interfaces/creator/create_first.ui:57
 #, fuzzy
 msgctxt "create_unit"
 msgid "Timer with Service"
 msgstr "Časovač se službou"
 
 #. info subtitle
-#: data/interfaces/creator/create_first.ui:61
+#: data/interfaces/creator/create_first.ui:70
 #, fuzzy
 msgctxt "create_unit"
 msgid "Trigger an existing task (service)"
@@ -286,7 +292,7 @@ msgstr "Spustit existující úlohu (služba)"
 
 #. Unit type selection
 #. Prefererence group
-#: data/interfaces/creator/create_first.ui:62
+#: data/interfaces/creator/create_first.ui:71
 #: data/interfaces/creator/creator_page_timer.ui:94
 #, fuzzy
 msgctxt "create_unit"
@@ -294,7 +300,7 @@ msgid "Timer"
 msgstr "Časovač"
 
 #. info subtitle
-#: data/interfaces/creator/create_first.ui:75
+#: data/interfaces/creator/create_first.ui:84
 #, fuzzy
 msgctxt "unit creation"
 msgid "Create a mount unit"
@@ -303,7 +309,7 @@ msgstr "Vytvořit jednotku"
 #. Unit type selection
 #. Panel Title
 #. Preference section title
-#: data/interfaces/creator/create_first.ui:76
+#: data/interfaces/creator/create_first.ui:85
 #: data/interfaces/creator/creator_page_mount.ui:24
 #: data/interfaces/creator/creator_page_mount.ui:55
 msgctxt "create_unit"
@@ -311,44 +317,44 @@ msgid "Mount"
 msgstr ""
 
 #. Group title
-#: data/interfaces/creator/create_first.ui:90
+#: data/interfaces/creator/create_first.ui:99
 #, fuzzy
 msgctxt "create_unit"
 msgid "Process Management Modes"
 msgstr "Ukončení procesu"
 
 #. Unit type selection
-#: data/interfaces/creator/create_first.ui:95
+#: data/interfaces/creator/create_first.ui:104
 msgctxt "create_unit"
 msgid "Create unit at System level"
 msgstr ""
 
-#: data/interfaces/creator/create_first.ui:96
+#: data/interfaces/creator/create_first.ui:105
 msgid "System"
 msgstr "Systémové"
 
 #. Unit type selection
-#: data/interfaces/creator/create_first.ui:109
+#: data/interfaces/creator/create_first.ui:118
 msgctxt "create_unit"
 msgid "Create unit at User level"
 msgstr ""
 
 #. Unit type selection
-#: data/interfaces/creator/create_first.ui:110
+#: data/interfaces/creator/create_first.ui:119
 #, fuzzy
 msgctxt "create_unit"
 msgid "User Session"
 msgstr "Uživatelská relace"
 
 #. info subtitle
-#: data/interfaces/creator/create_first.ui:127
+#: data/interfaces/creator/create_first.ui:136
 #, fuzzy
 msgctxt "create_unit"
 msgid "Runtime units are discarded at next reboot"
 msgstr "Běhové jednotky jsou při příštím restartu zahozeny"
 
 #. info subtitle
-#: data/interfaces/creator/create_first.ui:128
+#: data/interfaces/creator/create_first.ui:137
 #, fuzzy
 msgctxt "create_unit"
 msgid "Runtime"
@@ -408,7 +414,7 @@ msgstr ""
 #: data/interfaces/creator/creator_page_mount.ui:37
 #: data/interfaces/creator/creator_page_service.ui:37
 #: data/interfaces/creator/creator_page_timer.ui:37
-#: src/widget/creator/launch_creator_page.rs:426
+#: src/widget/creator/launch_creator_page.rs:427
 #, fuzzy
 msgctxt "create_unit"
 msgid "Unit"
@@ -476,14 +482,14 @@ msgstr ""
 "ženě, že tento projekt je víc než jen „další programátorský koníček“"
 
 #. Navigation Button
-#: data/interfaces/creator/nav_row.ui:51
+#: data/interfaces/creator/nav_row.ui:48
 #, fuzzy
 msgctxt "create_unit"
 msgid "Previous"
 msgstr "Předchozí shoda"
 
 #. Navigation Button
-#: data/interfaces/creator/nav_row.ui:82
+#: data/interfaces/creator/nav_row.ui:79
 #, fuzzy
 msgctxt "create_unit"
 msgid "File"
@@ -2476,13 +2482,13 @@ msgid "OnUnitInactiveSec"
 msgstr "OnUnitInactiveSec"
 
 #. Entry title for unit name prefix
-#: src/widget/creator/first_page.rs:142
+#: src/widget/creator/first_page.rs:144
 msgctxt "creator"
 msgid "Unit Name Prefix"
 msgstr "Předpona názvu jednotky"
 
 #. Entry title for unit name prefix
-#: src/widget/creator/first_page.rs:146
+#: src/widget/creator/first_page.rs:148
 msgctxt "creator"
 msgid "(automatically generated )"
 msgstr ""
@@ -2500,156 +2506,156 @@ msgid "Creation Failed! {}"
 msgstr "Vytvoření se nezdařilo! {}"
 
 #. Faild to reload manager at {System or User level}
-#: src/widget/creator/launch_creator_page.rs:190
+#: src/widget/creator/launch_creator_page.rs:191
 #, rust-format
 msgid "Daemon Reload failed at {} level"
 msgstr "Znovunačtení procesu služby se nezdařilo na úrovni {}"
 
 #. Action Row New Unit title
-#: src/widget/creator/launch_creator_page.rs:275
-#: src/widget/creator/launch_creator_page.rs:284
-#: src/widget/creator/launch_creator_page.rs:294
-#: src/widget/creator/launch_creator_page.rs:301
+#: src/widget/creator/launch_creator_page.rs:276
+#: src/widget/creator/launch_creator_page.rs:285
+#: src/widget/creator/launch_creator_page.rs:295
+#: src/widget/creator/launch_creator_page.rs:302
 #, fuzzy
 msgctxt "create_unit"
 msgid "Service File"
 msgstr "Služba"
 
 #. Action Row New Unit title
-#: src/widget/creator/launch_creator_page.rs:311
+#: src/widget/creator/launch_creator_page.rs:312
 #, fuzzy
 msgctxt "create_unit"
 msgid "Mount File"
 msgstr "Soubor jednotky"
 
 #. Tooltip Created new unit file
-#: src/widget/creator/launch_creator_page.rs:413
+#: src/widget/creator/launch_creator_page.rs:414
 #, fuzzy
 msgctxt "create_unit"
 msgid "Show Unit File"
 msgstr "Žádný soubor jednotky"
 
 #. Tooltip Created new unit
-#: src/widget/creator/launch_creator_page.rs:429
+#: src/widget/creator/launch_creator_page.rs:430
 #, fuzzy
 msgctxt "create_unit"
 msgid "Show Unit in Browser"
 msgstr "Zobrazit vlastnosti jednotky"
 
 #. Create Unit title
-#: src/widget/creator/mod.rs:143
+#: src/widget/creator/mod.rs:148
 msgctxt "create"
 msgid "Service"
 msgstr "Služba"
 
 #. Create Unit title
-#: src/widget/creator/mod.rs:145
+#: src/widget/creator/mod.rs:150
 msgctxt "create"
 msgid "Timer"
 msgstr "Časovač"
 
 #. Create Unit title
-#: src/widget/creator/mod.rs:147
+#: src/widget/creator/mod.rs:152
 msgctxt "create"
 msgid "Timer with Service"
 msgstr "Časovač se službou"
 
 #. Create Unit title
-#: src/widget/creator/mod.rs:149
+#: src/widget/creator/mod.rs:154
 msgctxt "create"
 msgid "Mount"
 msgstr ""
 
 #. Field validation message
-#: src/widget/creator/mod.rs:225
+#: src/widget/creator/mod.rs:230
 msgctxt "validator"
 msgid "Invalid character"
 msgstr ""
 
 #. Field validation message
-#: src/widget/creator/mod.rs:227
+#: src/widget/creator/mod.rs:232
 msgctxt "validator"
 msgid "Unit File already exists"
 msgstr ""
 
 #. Field validation message
-#: src/widget/creator/mod.rs:229
+#: src/widget/creator/mod.rs:234
 msgctxt "validator"
 msgid "Empty"
 msgstr ""
 
 #. Field validation message
-#: src/widget/creator/mod.rs:231
+#: src/widget/creator/mod.rs:236
 msgctxt "validator"
 msgid "File does not exist"
 msgstr ""
 
 #. Field validation message
-#: src/widget/creator/mod.rs:233
+#: src/widget/creator/mod.rs:238
 #, fuzzy
 msgctxt "validator"
 msgid "Not a File"
 msgstr "Žádný soubor jednotky"
 
 #. Field validation message
-#: src/widget/creator/mod.rs:235
+#: src/widget/creator/mod.rs:240
 #, fuzzy
 msgctxt "validator"
 msgid "Not an executable"
 msgstr "Vybrat spustitelný soubor"
 
 #. Field validation message
-#: src/widget/creator/mod.rs:237
+#: src/widget/creator/mod.rs:242
 msgctxt "validator"
 msgid "Malformed"
 msgstr ""
 
 #. Field validation message
-#: src/widget/creator/mod.rs:239
+#: src/widget/creator/mod.rs:244
 #, fuzzy
 msgctxt "validator"
 msgid "Not absolute path"
 msgstr "{} – není absolutním popisem umístění"
 
 #. Field validation message
-#: src/widget/creator/mod.rs:241
+#: src/widget/creator/mod.rs:246
 #, fuzzy
 msgctxt "validator"
 msgid "Not a directory"
 msgstr "{} – není složka"
 
 #. Field validation message
-#: src/widget/creator/mod.rs:243
+#: src/widget/creator/mod.rs:248
 #, fuzzy
 msgctxt "validator"
 msgid "No path specified"
 msgstr "{} – nezadán žádný popis umístění"
 
-#: src/widget/creator/mod.rs:246
+#: src/widget/creator/mod.rs:251
 #, rust-format
 msgctxt "validator"
 msgid "Too short, under the limit of {} characters"
 msgstr ""
 
-#: src/widget/creator/mod.rs:251
+#: src/widget/creator/mod.rs:256
 #, rust-format
 msgctxt "validator"
 msgid "Too long, over the limit of {} characters"
 msgstr ""
 
-#: src/widget/creator/mod.rs:254
+#: src/widget/creator/mod.rs:259
 msgctxt "validator"
 msgid "Mandatory field"
 msgstr ""
 
 #. Field validation message
-#: src/widget/creator/mod.rs:256
+#: src/widget/creator/mod.rs:261
 msgctxt "validator"
 msgid "Unknown error"
 msgstr ""
 
 #. Field validation message
-#: src/widget/creator/mod.rs:258
+#: src/widget/creator/mod.rs:263
 #, fuzzy
 msgctxt "validator"
 msgid "Not a Unit"
