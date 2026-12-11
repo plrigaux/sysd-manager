@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: \n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-11 10:13-0500\n"
+"POT-Creation-Date: 2026-12-11 10:23-0500\n"
 "PO-Revision-Date: 2026-12-10 04:16+0000\n"
 "Last-Translator: Pier <491172+plrigaux@users.noreply.github.com>\n"
 "Language-Team: French <https://hosted.weblate.org/projects/sysd-manager/"
@@ -1857,12 +1857,6 @@ msgstr "Durée d'exécution"
 #: data/interfaces/unit_list_panel.ui:123
 msgid "Clear Filters"
 msgstr "Supprimer les filtres"
-
-#. Unit list browser number tooltip
-#: data/interfaces/unit_list_panel.ui:36
-msgctxt "browser"
-msgid "Loaded Units Retrieved"
-msgstr "Unités chargées récupérées"
 
 #. Unit list browser number tooltip
 #: data/interfaces/unit_list_panel.ui:38
@@ -4326,6 +4320,10 @@ msgstr "Secondes depuis l'époque"
 msgctxt "pref time style"
 msgid "Micro seconds since the epoch"
 msgstr "Microsecondes depuis l'époque"
+
+#~ msgctxt "browser"
+#~ msgid "Loaded Units Retrieved"
+#~ msgstr "Unités chargées récupérées"
 
 #~ msgctxt "list info"
 #~ msgid "Loaded Units Retrieved"

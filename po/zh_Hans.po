@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-11 10:13-0500\n"
+"POT-Creation-Date: 2026-12-11 10:23-0500\n"
 "PO-Revision-Date: 2026-09-11 01:51+0000\n"
 "Last-Translator: CGuo <CGuoXYZ@163.com>\n"
 "Language-Team: Chinese (Simplified Han script) <https://hosted.weblate.org/"
@@ -1877,13 +1877,6 @@ msgstr "运行时"
 #: data/interfaces/unit_list_panel.ui:123
 msgid "Clear Filters"
 msgstr ""
-
-#. Unit list browser number tooltip
-#: data/interfaces/unit_list_panel.ui:36
-#, fuzzy
-msgctxt "browser"
-msgid "Loaded Units Retrieved"
-msgstr "重新加载所有服务单元"
 
 #. Unit list browser number tooltip
 #: data/interfaces/unit_list_panel.ui:38
@@ -4300,6 +4293,11 @@ msgstr ""
 msgctxt "pref time style"
 msgid "Micro seconds since the epoch"
 msgstr ""
+
+#, fuzzy
+#~ msgctxt "browser"
+#~ msgid "Loaded Units Retrieved"
+#~ msgstr "重新加载所有服务单元"
 
 #, fuzzy
 #~ msgctxt "shortcut window"

@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: \n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-11 10:13-0500\n"
+"POT-Creation-Date: 2026-12-11 10:23-0500\n"
 "PO-Revision-Date: 2026-10-06 18:51+0000\n"
 "Last-Translator: Pavel Borecki <pavel.borecki@gmail.com>\n"
 "Language-Team: Czech <https://hosted.weblate.org/projects/sysd-manager/"
@@ -1888,13 +1888,6 @@ msgstr "Běhové"
 #: data/interfaces/unit_list_panel.ui:123
 msgid "Clear Filters"
 msgstr "Vyčistit filtry"
-
-#. Unit list browser number tooltip
-#: data/interfaces/unit_list_panel.ui:36
-#, fuzzy
-msgctxt "browser"
-msgid "Loaded Units Retrieved"
-msgstr "Načtené jednotky obdrženy"
 
 #. Unit list browser number tooltip
 #: data/interfaces/unit_list_panel.ui:38
@@ -4374,6 +4367,11 @@ msgstr ""
 msgctxt "pref time style"
 msgid "Micro seconds since the epoch"
 msgstr ""
+
+#, fuzzy
+#~ msgctxt "browser"
+#~ msgid "Loaded Units Retrieved"
+#~ msgstr "Načtené jednotky obdrženy"
 
 #~ msgctxt "list info"
 #~ msgid "Loaded Units Retrieved"

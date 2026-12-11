@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: \n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-11 10:13-0500\n"
+"POT-Creation-Date: 2026-12-11 10:23-0500\n"
 "PO-Revision-Date: 2025-08-14 23:57+0000\n"
 "Last-Translator: Anonymous <noreply@weblate.org>\n"
 "Language-Team: English (United Kingdom) <https://hosted.weblate.org/projects/"
@@ -1891,13 +1891,6 @@ msgstr ""
 #: data/interfaces/unit_list_panel.ui:123
 msgid "Clear Filters"
 msgstr ""
-
-#. Unit list browser number tooltip
-#: data/interfaces/unit_list_panel.ui:36
-#, fuzzy
-msgctxt "browser"
-msgid "Loaded Units Retrieved"
-msgstr "Reload All Units"
 
 #. Unit list browser number tooltip
 #: data/interfaces/unit_list_panel.ui:38
@@ -4348,6 +4341,11 @@ msgstr ""
 msgctxt "pref time style"
 msgid "Micro seconds since the epoch"
 msgstr ""
+
+#, fuzzy
+#~ msgctxt "browser"
+#~ msgid "Loaded Units Retrieved"
+#~ msgstr "Reload All Units"
 
 #, fuzzy
 #~ msgctxt "shortcut window"

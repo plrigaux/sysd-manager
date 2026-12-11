@@ -33,7 +33,7 @@
                         <child>
                           <object class="GtkLabel" id="unit_loaded_count_label">
                             <property name="hexpand">True</property>
-                            <property name="label" translatable="yes" context="browser" comments="Unit list browser number tooltip">Loaded Units Retrieved</property>
+                            <property name="label">Loaded units retrieved</property>
                             <property name="margin-start">5</property>
                             <property name="tooltip-text" translatable="yes" context="browser" comments="Unit list browser number tooltip">Loaded units retrieved</property>
                           </object>
