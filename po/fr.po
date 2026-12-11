@@ -8,7 +8,7 @@ msgstr ""
 "Project-Id-Version: \n"
 "Report-Msgid-Bugs-To: \n"
 "POT-Creation-Date: 2026-12-11 10:13-0500\n"
-"PO-Revision-Date: 2026-12-10 04:16+0000\n"
+"PO-Revision-Date: 2026-12-11 15:24+0000\n"
 "Last-Translator: Pier <491172+plrigaux@users.noreply.github.com>\n"
 "Language-Team: French <https://hosted.weblate.org/projects/sysd-manager/"
 "translation/fr/>\n"
@@ -250,7 +250,7 @@ msgstr ""
 #: data/interfaces/creator/create_first.ui:27
 msgctxt "creator"
 msgid "Automatically fix the unit name"
-msgstr ""
+msgstr "Corriger automatiquement le nom de l’unité"
 
 #. info subtitle
 #: data/interfaces/creator/create_first.ui:42
