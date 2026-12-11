@@ -106,12 +106,12 @@ impl UnitCreatorWindowImp {
             .action_state(&ACTION_CREATOR_UNIT_BUS[8..])
         {
             let level: UnitDBusLevel = (&state).into();
-            let set = match level {
+            let unit_names = match level {
                 UnitDBusLevel::System | UnitDBusLevel::Both => self.system_file_list.borrow(),
                 UnitDBusLevel::UserSession => self.session_file_list.borrow(),
             };
 
-            Ok(set)
+            Ok(unit_names)
         } else {
             Err(CreateUnitErr::Unknown)
         }

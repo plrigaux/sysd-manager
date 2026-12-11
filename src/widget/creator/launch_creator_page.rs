@@ -138,8 +138,9 @@ mod imp {
                 self.daemon_reload(window.clone(), level);
             }
 
+            show_unit(&window, None);
+
             if self.close_on_create_checkbox.is_active() {
-                show_unit(&window, None);
                 window.close();
             }
         }

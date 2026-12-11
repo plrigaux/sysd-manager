@@ -24,6 +24,7 @@
                       <object class="GtkButton" id="fix_name_button">
                         <property name="css-classes">circular</property>
                         <property name="icon-name">preferences-system-symbolic</property>
+                        <property name="tooltip-text" translatable="yes" context="creator" comments="Button tooltip for the button that appears when the unit name is wrong">Automatically fix the unit name</property>
                         <property name="valign">center</property>
                         <property name="visible">False</property>
                       </object>

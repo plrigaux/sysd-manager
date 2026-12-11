@@ -52,8 +52,8 @@ mod imp {
         widget::{
             self,
             creator::{
-                ACTION_CREATOR_UNIT_BUS, CreateUnitErr, UnitCreateType, UnitCreatorWindow,
-                VALID_UNIT_NAME,
+                ACTION_CREATOR_UNIT_BUS, CreateUnitErr, INVALID_UNIT_CHAR, UnitCreateType,
+                UnitCreatorWindow, VALID_UNIT_NAME,
             },
         },
     };
@@ -64,10 +64,11 @@ mod imp {
     use gtk::glib;
     use regex::Regex;
     use std::{
+        borrow::Cow,
         cell::{OnceCell, RefCell},
         collections::BTreeSet,
     };
-    use tracing::{error, info, warn};
+    use tracing::{debug, error, info, warn};
 
     const CREATE_UNIT_RUNTIME: &str = "create-unit-runtime";
 
@@ -103,7 +104,7 @@ mod imp {
         fn validate_unit_name(&self, entry_changed: bool) -> bool {
             let entry = self.unit_name_prefix_entry.get();
             let text = entry.text();
-            let text = text.as_str();
+            let text = text.trim();
 
             let name_err = self.global_validation(text, entry_changed);
             let prefix = self.unit_prefix_name.borrow();
@@ -239,20 +240,13 @@ mod imp {
                 return false;
             };
 
-            if let Some(state) = window
-                .action_group()
-                .action_state(&ACTION_CREATOR_UNIT_BUS[8..])
-            {
-                let level: UnitDBusLevel = (&state).into();
-                let set = match level {
-                    UnitDBusLevel::System | UnitDBusLevel::Both => window.system_file_list(),
-                    UnitDBusLevel::UserSession => window.session_file_list(),
-                };
+            let Ok(unit_names) = window.unit_names() else {
+                error!("No unit names");
+                return false;
+            };
 
-                contains_prefix(unit_prefix, &window, &set)
-            } else {
-                false
-            }
+            let creation_type = window.creation_type();
+            contains_prefix(unit_prefix, creation_type, &unit_names)
         }
 
         pub(super) fn update_unit_prefix(&self, escaped_prefix: String) -> CreateUnitErr {
@@ -274,51 +268,20 @@ mod imp {
                         return;
                     };
 
-                    let Some(state) = window
-                        .action_group()
-                        .action_state(&ACTION_CREATOR_UNIT_BUS[8..])
-                    else {
-                        warn!("No state");
+                    let Some(unit_names) = window.unit_names().ok() else {
+                        error!("No parent window");
                         return;
                     };
 
-                    let level: UnitDBusLevel = (&state).into();
-                    println!("Level {}", level);
-                    let set = match level {
-                        UnitDBusLevel::System | UnitDBusLevel::Both => window.system_file_list(),
-                        UnitDBusLevel::UserSession => window.session_file_list(),
-                    };
-
-                    let regex = Regex::new(r"\d+$").expect("Valid regex");
-
-                    let (prefix, mut end_num) = if let Some(cap) = regex.captures(unit_prefix)
-                        && let Some(matchr) = cap.get(0)
+                    let creation_type = window.creation_type();
+                    if let Some(new_prefix) =
+                        fix_file_exists(unit_prefix, creation_type, &unit_names)
                     {
-                        let num = &unit_prefix[matchr.start()..];
-                        let Ok(end_num) = num
-                            .parse::<isize>()
-                            .inspect_err(|e| warn!("Parse error {:?}", e))
-                        else {
-                            return;
-                        };
-                        (&unit_prefix[..matchr.start()], end_num)
-                    } else {
-                        (unit_prefix, 1)
-                    };
-
-                    loop {
-                        end_num += 1;
-                        let new_prefix = format!("{}{}", prefix, end_num);
-                        println!("New prefix {}", new_prefix);
-                        if !contains_prefix(&new_prefix, &window, &set) {
-                            entry.set_text(&new_prefix);
-                            break;
-                        }
+                        entry.set_text(&new_prefix);
                     }
                 }
                 CreateUnitErr::WrongChar => {
-                    let re = regex::Regex::new(r"[^a-zA-Z0-9._:\-\\]").unwrap();
-                    let replaced_prefix = re.replace_all(unit_prefix, "_");
+                    let replaced_prefix = fix_wrong_characters(unit_prefix);
                     entry.set_text(&replaced_prefix);
                 }
                 err => {
@@ -328,17 +291,61 @@ mod imp {
         }
     }
 
+    fn fix_file_exists(
+        unit_prefix: &str,
+        creation_type: UnitCreateType,
+        unit_names: &BTreeSet<String>,
+    ) -> Option<String> {
+        if !contains_prefix(unit_prefix, creation_type, unit_names) {
+            return None;
+        }
+
+        let regex = Regex::new(r"\d+$").expect("Valid regex");
+
+        let (prefix, mut end_num) = if let Some(cap) = regex.captures(unit_prefix)
+            && let Some(matchr) = cap.get(0)
+        {
+            let num = &unit_prefix[matchr.start()..];
+            let Ok(end_num) = num
+                .parse::<isize>()
+                .inspect_err(|e| warn!("Parse error {:?}", e))
+            else {
+                return None;
+            };
+            (&unit_prefix[..matchr.start()], end_num)
+        } else {
+            (unit_prefix, 1)
+        };
+
+        loop {
+            let new_prefix = format!("{}{}", prefix, end_num);
+            debug!(
+                "New unit name prefix {:?} for {:?}",
+                new_prefix, creation_type
+            );
+            if !contains_prefix(&new_prefix, creation_type, unit_names) {
+                return Some(new_prefix);
+            }
+            end_num += 1;
+        }
+    }
+
+    fn fix_wrong_characters(unit_prefix: &str) -> Cow<'_, str> {
+        let re = regex::Regex::new(INVALID_UNIT_CHAR).unwrap();
+        re.replace_all(unit_prefix, "_")
+    }
+
     fn contains_prefix(
         unit_prefix: &str,
-        window: &UnitCreatorWindow,
-        set: &BTreeSet<String>,
+        creation_type: UnitCreateType,
+        unit_names: &BTreeSet<String>,
     ) -> bool {
-        match window.creation_type() {
+        match creation_type {
             UnitCreateType::TimerService => {
-                set.contains(&UnitCreateType::Service.full_name(unit_prefix))
-                    || set.contains(&UnitCreateType::Timer.full_name(unit_prefix))
+                unit_names.contains(&UnitCreateType::Service.full_name(unit_prefix))
+                    || unit_names.contains(&UnitCreateType::Timer.full_name(unit_prefix))
             }
-            create_type => set.contains(&create_type.full_name(unit_prefix)),
+            create_type => unit_names.contains(&create_type.full_name(unit_prefix)),
         }
     }
 
@@ -406,7 +413,58 @@ mod imp {
     impl WidgetImpl for UnitCreatorFirstPageImp {}
 
     impl NavigationPageImpl for UnitCreatorFirstPageImp {}
+
+    #[cfg(test)]
+    mod tests {
+        use super::{fix_file_exists, fix_wrong_characters};
+        use crate::widget::creator::UnitCreateType;
+        use std::collections::BTreeSet;
+
+        #[test]
+        fn fix_wrong_characters_replaces_invalid_characters() {
+            assert_eq!(fix_wrong_characters("my unit/@name"), "my_unit__name");
+            assert_eq!(
+                fix_wrong_characters(r"my.service_name\unit:foo-2"),
+                r"my.service_name\unit:foo-2"
+            );
+        }
+
+        #[test]
+        fn test_fix_file_exists_case() {
+            let unit_names = BTreeSet::from([
+                "worker9.service".to_owned(),
+                "worker10.service".to_owned(),
+                "worker.service".to_owned(),
+                "worker1.service".to_owned(),
+                "worker2.service".to_owned(),
+                "worker3.timer".to_owned(),
+            ]);
+
+            //No needd to fix
+            assert_eq!(
+                fix_file_exists("worker8", UnitCreateType::Service, &unit_names).as_deref(),
+                None
+            );
+
+            assert_eq!(
+                fix_file_exists("worker9", UnitCreateType::Service, &unit_names).as_deref(),
+                Some("worker11")
+            );
+
+            assert_eq!(
+                fix_file_exists("worker", UnitCreateType::TimerService, &unit_names).as_deref(),
+                Some("worker4")
+            );
+
+            //No needd to fix
+            assert_eq!(
+                fix_file_exists("pizza", UnitCreateType::TimerService, &unit_names).as_deref(),
+                None
+            );
+        }
+    }
 }
+
 #[cfg(test)]
 mod tests {
     use crate::widget::creator::VALID_UNIT_NAME;
@@ -436,7 +494,7 @@ mod tests {
         assert!(!re.is_match("service/"));
         assert!(!re.is_match("service name"));
         assert!(!re.is_match("service\tname"));
-        assert!(re.is_match(" service_name"));
-        assert!(re.is_match("service_name "));
+        assert!(!re.is_match(" service_name"));
+        assert!(!re.is_match("service_name "));
     }
 }

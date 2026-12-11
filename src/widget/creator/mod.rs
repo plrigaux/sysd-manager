@@ -16,6 +16,7 @@ use crate::{
     widget::app_window::AppWindow,
 };
 use adw::{prelude::PreferencesRowExt, subclass::prelude::ObjectSubclassIsExt};
+use constcat::concat;
 use gettextrs::pgettext;
 use glib::object::IsA;
 use gtk::glib::{self};
@@ -83,12 +84,16 @@ impl UnitCreatorWindow {
         self.imp().update_unit_prefix(escaped_prefix)
     }
 
-    pub(crate) fn unit_file_list(&self) -> Result<Ref<'_, BTreeSet<String>>, CreateUnitErr> {
+    pub(crate) fn unit_names(&self) -> Result<Ref<'_, BTreeSet<String>>, CreateUnitErr> {
         self.imp().unit_file_list()
     }
 }
 
-pub const VALID_UNIT_NAME: &str = r"^\s*[a-zA-Z0-9._:\-\\]+@?\s*$";
+//https://www.freedesktop.org/software/systemd/man/latest/systemd.unit.html
+pub const UNIT_PREFIX_VALID_CHAR: &str = r"a-zA-Z0-9._:\-\\";
+pub const VALID_UNIT_NAME: &str = concat!("^[", UNIT_PREFIX_VALID_CHAR, "]+@?$");
+pub const INVALID_UNIT_CHAR: &str = concat!("[^", UNIT_PREFIX_VALID_CHAR, "]");
+
 pub const ACTION_CREATOR_UNIT_BUS: &str = "creator.create-unit-bus-selection";
 pub const ACTION_CREATOR_UNIT_TYPE_SELECTION: &str = "creator.create-unit-type-selection";
 pub const ACTION_CREATOR_NEXT: &str = "creator.next";

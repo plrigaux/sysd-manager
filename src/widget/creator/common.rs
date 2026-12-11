@@ -34,7 +34,7 @@ pub(crate) fn is_fill_exist(
         return Err(CreateUnitErr::Unknown);
     };
 
-    Ok(window.unit_file_list()?.contains(unit_name))
+    Ok(window.unit_names()?.contains(unit_name))
 }
 
 pub fn set_initial_folder(file_dialog: &gtk::FileDialog) {
