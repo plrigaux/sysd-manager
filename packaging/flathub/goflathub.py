@@ -486,6 +486,11 @@ def deploy():
     bcommon.cmd_run(
         ["git", "config", "pull.rebase", "true"], cwd=FLATHUB_DIR, on_fail_exit=False
     )
+
+    bcommon.cmd_run(
+        ["git", "merge", "origin/master"], cwd=FLATHUB_DIR, on_fail_exit=False
+    )
+
     bcommon.cmd_run(["git", "pull"], cwd=FLATHUB_DIR, on_fail_exit=False)
 
     set_manifest(True, FLATHUB_DIR)
