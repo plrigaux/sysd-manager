@@ -523,6 +523,12 @@ impl CreatorPageTimerImp {
 
         self.file_data.replace(data);
     }
+
+    pub(crate) fn set_window(&self, window: WeakRef<UnitCreatorWindow>) {
+        let _ = self.window.set(window);
+        self.update_from_unit_info();
+        self.create_actions();
+    }
 }
 
 fn add_menu_item_param(menu: &gio::Menu, label: &str, action: &str, param: &str) {

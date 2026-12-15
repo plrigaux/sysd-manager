@@ -123,12 +123,32 @@ impl UnitCreatorWindowImp {
         self.window_title.set_subtitle(&unit_type.title());
 
         self.first_page().set_creation_unit_type(unit_type);
+        if matches!(
+            unit_type,
+            UnitCreateType::Service | UnitCreateType::TimerService
+        ) {
+            self.service_page().set_level(self.level.get());
+        }
     }
 
     fn first_page(&self) -> &UnitCreatorFirstPage {
-        let this = self.obj().downgrade();
         self.first_page
-            .get_or_init(|| UnitCreatorFirstPage::new(this, PageType::Start))
+            .get_or_init(|| UnitCreatorFirstPage::new(PageType::Start))
+    }
+
+    fn service_page(&self) -> &CreatorPageService {
+        self.service_page
+            .get_or_init(|| CreatorPageService::new(PageType::Service))
+    }
+
+    fn timer_page(&self) -> &CreatorPageTimer {
+        self.timer_page
+            .get_or_init(|| CreatorPageTimer::new(PageType::Timer))
+    }
+
+    fn mount_page(&self) -> &CreatorPageMount {
+        self.mount_page
+            .get_or_init(|| CreatorPageMount::new(PageType::Mount))
     }
 
     fn next(&self) -> Option<&'static str> {
@@ -142,9 +162,9 @@ impl UnitCreatorWindowImp {
                     page.validate()
                 }
             }
-            PageType::Mount if let Some(page) = self.mount_page.get() => page.validate(),
-            PageType::Service if let Some(page) = self.service_page.get() => page.validate(),
-            PageType::Timer if let Some(page) = self.timer_page.get() => page.validate(),
+            PageType::Mount => self.mount_page().validate(),
+            PageType::Service => self.service_page().validate(),
+            PageType::Timer => self.timer_page().validate(),
             _ => true,
         };
 
@@ -161,7 +181,10 @@ impl UnitCreatorWindowImp {
     }
 
     pub fn set_bus_level(&self, level: UnitDBusLevel) {
+        debug!("Set level {}", level);
         self.level.set(level);
+
+        self.service_page().set_level(level);
         let creation_window = self.obj().clone();
         glib::spawn_future_local(async move {
             creation_window.imp().fill_unit_files().await;
@@ -222,13 +245,8 @@ impl UnitCreatorWindowImp {
             Err(err) => warn!("List unit {:?}", err),
         };
 
-        if let Some(timer_page) = self.timer_page.get() {
-            timer_page.update_from_unit_info();
-        }
-
-        if let Some(service_page) = self.service_page.get() {
-            service_page.update_from_unit_info();
-        }
+        self.timer_page().update_from_unit_info();
+        self.service_page().update_from_unit_info();
     }
 
     pub fn get_trigger_units(&self) -> Ref<'_, BTreeSet<String>> {
@@ -288,61 +306,42 @@ impl UnitCreatorWindowImp {
 
         let file_contents = match create_type {
             UnitCreateType::Service => {
-                if let Some(service_page) = self.service_page.get() {
-                    let Some(file_path) = self.file_path(None) else {
-                        error!("No file path");
-                        return;
-                    };
-                    let content = service_page.file_content();
-                    vec![(file_path, content)]
-                } else {
-                    Vec::new()
-                }
+                let Some(file_path) = self.file_path(None) else {
+                    error!("No file path");
+                    return;
+                };
+                let content = self.service_page().file_content();
+                vec![(file_path, content)]
             }
             UnitCreateType::Timer => {
-                if let Some(timer_page) = self.timer_page.get() {
-                    let Some(file_path) = self.file_path(None) else {
-                        error!("No file path");
-                        return;
-                    };
-                    let content = timer_page.file_content();
-                    vec![(file_path, content)]
-                } else {
-                    Vec::new()
-                }
+                let Some(file_path) = self.file_path(None) else {
+                    error!("No file path");
+                    return;
+                };
+                let content = self.timer_page().file_content();
+                vec![(file_path, content)]
             }
             UnitCreateType::TimerService => {
-                if let Some(service_page) = self.service_page.get()
-                    && let Some(timer_page) = self.timer_page.get()
-                {
-                    let Some(service_file_path) = self.file_path(Some(UnitCreateType::Service))
-                    else {
-                        error!("No file path");
-                        return;
-                    };
-                    let content_s = service_page.file_content();
+                let Some(service_file_path) = self.file_path(Some(UnitCreateType::Service)) else {
+                    error!("No file path");
+                    return;
+                };
+                let content_s = self.service_page().file_content();
 
-                    let Some(file_path) = self.file_path(Some(UnitCreateType::Timer)) else {
-                        error!("No file path");
-                        return;
-                    };
-                    let content = timer_page.file_content();
-                    vec![(service_file_path, content_s), (file_path, content)]
-                } else {
-                    Vec::new()
-                }
+                let Some(file_path) = self.file_path(Some(UnitCreateType::Timer)) else {
+                    error!("No file path");
+                    return;
+                };
+                let content = self.timer_page().file_content();
+                vec![(service_file_path, content_s), (file_path, content)]
             }
             UnitCreateType::Mount => {
-                if let Some(page) = self.mount_page.get() {
-                    let Some(file_path) = self.file_path(None) else {
-                        error!("No file path");
-                        return;
-                    };
-                    let content = page.file_content();
-                    vec![(file_path, content)]
-                } else {
-                    Vec::new()
-                }
+                let Some(file_path) = self.file_path(None) else {
+                    error!("No file path");
+                    return;
+                };
+                let content = self.mount_page().file_content();
+                vec![(file_path, content)]
             }
         };
 
@@ -467,35 +466,37 @@ impl ObjectImpl for UnitCreatorWindowImp {
         // let s = SimpleActionGroup::new();
         // let first_page = UnitCreatorFirstPage::new(self.obj().downgrade(), PageType::Start);
         let last_page = CreatorPageLaunch::new(self.obj().downgrade(), PageType::Launch);
-        let mount_page = CreatorPageMount::new(self.obj().downgrade(), PageType::Mount);
         let mount_file_page = UnitFileCreatorPage::new(self.obj().downgrade(), PageType::MountFile);
-        let service_page = CreatorPageService::new(self.obj().downgrade(), PageType::Service);
         let service_file_page =
             UnitFileCreatorPage::new(self.obj().downgrade(), PageType::ServiceFile);
-        let timer_page = CreatorPageTimer::new(self.obj().downgrade(), PageType::Timer);
         let timer_file_page = UnitFileCreatorPage::new(self.obj().downgrade(), PageType::TimerFile);
 
         self.navigation.push(self.first_page());
         self.navigation.add(&last_page);
-        self.navigation.add(&timer_page);
-        self.navigation.add(&service_page);
+        self.navigation.add(self.timer_page());
+        self.navigation.add(self.service_page());
         self.navigation.add(&service_file_page);
         self.navigation.add(&timer_file_page);
-        self.navigation.add(&mount_page);
+        self.navigation.add(self.mount_page());
         self.navigation.add(&mount_file_page);
 
         let _ = self.start_page.set(self.first_page().clone());
-        let _ = self.timer_page.set(timer_page.clone());
-        let _ = self.service_page.set(service_page.clone());
-        let _ = self.mount_page.set(mount_page.clone());
         // let _ = self.first_page.set(first_page.clone());
         let _ = self.last_page.set(last_page.clone());
         let window = self.obj().downgrade();
-        let service_page = service_page.downgrade();
-        let mount_page = mount_page.downgrade();
+        self.service_page().set_window(window);
+        let window = self.obj().downgrade();
+        self.mount_page().set_window(window);
+        let window = self.obj().downgrade();
+        self.timer_page().set_window(window);
+        let window = self.obj().downgrade();
+        self.first_page().set_window(window);
+
+        let service_page = self.service_page().downgrade();
+        let mount_page = self.mount_page().downgrade();
         let mount_file_page = mount_file_page.downgrade();
         let service_file_page = service_file_page.downgrade();
-        let timer_page = timer_page.downgrade();
+        let timer_page = self.timer_page().downgrade();
         let timer_file_page = timer_file_page.downgrade();
         let last_page = last_page.downgrade();
 
@@ -573,6 +574,7 @@ impl ObjectImpl for UnitCreatorWindowImp {
             .borrow()
             .add_action_entries([next, previous, file, create]);
 
+        let window = self.obj().downgrade();
         self.navigation.connect_visible_page_notify(move |nav| {
             let window = upgrade!(window);
             let new_page: PageType = nav.visible_page_tag().as_deref().into();
@@ -647,11 +649,11 @@ impl ObjectImpl for UnitCreatorWindowImp {
         let settings = new_settings();
 
         let advanced_mode = settings.boolean(&ACTION_CREATOR_AVANCED_MODE[8..]);
-        let service_page = self.service_page.get().unwrap().clone();
+        let service_page = self.service_page().clone();
         service_page.advanced_mode(advanced_mode);
-        let mount_page = self.mount_page.get().unwrap().clone();
+        let mount_page = self.mount_page().clone();
         mount_page.advanced_mode(advanced_mode);
-        let timer_page = self.timer_page.get().unwrap().clone();
+        let timer_page = self.timer_page().clone();
         timer_page.advanced_mode(advanced_mode);
         let action = settings.create_action(&ACTION_CREATOR_AVANCED_MODE[8..]);
         action.connect_state_notify(move |action| {

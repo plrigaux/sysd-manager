@@ -16,12 +16,9 @@ glib::wrapper! {
 }
 
 impl CreatorPageTimer {
-    pub fn new(window: WeakRef<UnitCreatorWindow>, page: PageType) -> Self {
+    pub fn new(page: PageType) -> Self {
         let obj: CreatorPageTimer = glib::Object::new();
         obj.set_tag(Some(page.id()));
-        let _ = obj.imp().window.set(window);
-        obj.imp().update_from_unit_info();
-        obj.imp().create_actions();
         obj
     }
 
@@ -51,6 +48,10 @@ impl CreatorPageTimer {
 
     pub fn validate(&self) -> bool {
         self.imp().validate()
+    }
+
+    pub fn set_window(&self, window: WeakRef<UnitCreatorWindow>) {
+        self.imp().set_window(window);
     }
 }
 

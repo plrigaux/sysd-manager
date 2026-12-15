@@ -5,6 +5,7 @@ use crate::widget::creator::{
     PageType, UnitCreatorWindow, unit_file_creator_page::UnitFileCreatorPage,
 };
 use adw::prelude::NavigationPageExt;
+use base::enums::UnitDBusLevel;
 use glib::{WeakRef, subclass::types::ObjectSubclassIsExt};
 use gtk::glib::{self};
 
@@ -16,11 +17,9 @@ glib::wrapper! {
 }
 
 impl CreatorPageService {
-    pub fn new(window: WeakRef<UnitCreatorWindow>, page: PageType) -> Self {
+    pub fn new(page: PageType) -> Self {
         let obj: CreatorPageService = glib::Object::new();
         obj.set_tag(Some(page.id()));
-        let _ = obj.imp().window.set(window);
-        // obj.imp().update_from_unit_info();
         obj
     }
 
@@ -46,6 +45,14 @@ impl CreatorPageService {
 
     pub fn validate(&self) -> bool {
         self.imp().validate()
+    }
+
+    pub fn set_level(&self, level: UnitDBusLevel) {
+        self.imp().set_level(level);
+    }
+
+    pub fn set_window(&self, window: WeakRef<UnitCreatorWindow>) {
+        self.imp().set_window(window);
     }
 }
 

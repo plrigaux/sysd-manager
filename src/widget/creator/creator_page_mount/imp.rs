@@ -76,12 +76,6 @@ pub struct CreatorPageMountImp {
     directory_mode_typing_validator: OnceCell<Regex>,
 }
 
-impl CreatorPageMountImp {
-    pub fn advanced_mode(&self, advanced: bool) {
-        self.mount_avanced_group.set_visible(advanced);
-    }
-}
-
 #[glib::object_subclass]
 impl ObjectSubclass for CreatorPageMountImp {
     const NAME: &'static str = "CreatorPageMount";
@@ -278,6 +272,15 @@ impl CreatorPageMountImp {
 }
 
 impl CreatorPageMountImp {
+    pub fn advanced_mode(&self, advanced: bool) {
+        self.mount_avanced_group.set_visible(advanced);
+    }
+
+    pub(crate) fn set_window(&self, window: WeakRef<UnitCreatorWindow>) {
+        let _ = self.window.set(window);
+        self.update_from_unit_info();
+    }
+
     fn validate_unit_wanted_by(&self) {
         common::validate_unit_common(
             &self.wanted_by_entry.get(),

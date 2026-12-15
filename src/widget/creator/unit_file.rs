@@ -58,21 +58,6 @@ const INSTALL: &str = "Install";
 const MOUNT: &str = "Mount";
 pub const ON_CALENDAR: &str = "OnCalendar";
 
-// macro_rules! get_set_str {
-//     ($field:ident, $section:ident, $key:expr) => {
-//         // Getter
-//         pub fn $field(&self) -> &str {
-//             self.get_str($section, $key)
-//         }
-
-//         // Setter
-//         paste::paste! {
-//             pub fn [<set_ $field>](&mut self, value: impl AsRef<str>) {
-//                self.set_str($section, $key, Some(value.as_ref()));
-//             }
-//         }
-//     };
-// }
 macro_rules! get_set_str {
     // ($section:ident, $key:ident) => {
     //     get_set_str!($section, $key,*)

@@ -13,10 +13,9 @@ glib::wrapper! {
 }
 
 impl UnitCreatorFirstPage {
-    pub fn new(window: WeakRef<UnitCreatorWindow>, page: PageType) -> Self {
+    pub fn new(page: PageType) -> Self {
         let obj: UnitCreatorFirstPage = glib::Object::new();
         obj.set_tag(Some(page.id()));
-        obj.imp().set_window(window);
         obj
     }
 
@@ -40,6 +39,10 @@ impl UnitCreatorFirstPage {
 
     pub(crate) fn update_unit_prefix(&self, escaped_prefix: String) -> super::CreateUnitErr {
         self.imp().update_unit_prefix(escaped_prefix)
+    }
+
+    pub fn set_window(&self, window: WeakRef<UnitCreatorWindow>) {
+        self.imp().set_window(window);
     }
 }
 
@@ -186,7 +189,7 @@ mod imp {
             let settings = new_settings();
 
             let creation_unit_bus = settings.create_action(&ACTION_CREATOR_UNIT_BUS[8..]);
-            let first_page = self.obj().downgrade();
+            let first_page = self.downgrade();
             let creation_window = window.downgrade();
             creation_unit_bus.connect_state_notify(move |action| {
                 let Some(state) = action.state().and_then(|state_v| state_v.get::<String>()) else {
@@ -198,11 +201,16 @@ mod imp {
                 let creation_window = upgrade!(creation_window);
                 let first_page = upgrade!(first_page);
                 let level: UnitDBusLevel = state.into();
-                first_page.imp().set_level(creation_window, level);
+                first_page.set_level(creation_window, level);
                 glib::spawn_future_local(async move {
-                    first_page.imp().validate_entry_changed();
+                    first_page.validate_entry_changed();
                 });
             });
+
+            let unit_bus = settings.string(&ACTION_CREATOR_UNIT_BUS[8..]);
+
+            let level: UnitDBusLevel = unit_bus.into();
+            window.set_level(level);
 
             let jailbreak: gio::ActionEntry<_> = gio::ActionEntry::builder("jailbreak-how-to")
                 .activate(|_, _, _| {

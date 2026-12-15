@@ -88,7 +88,7 @@ pub struct CreatorPageServiceImp {
     #[template_child]
     install_group: TemplateChild<adw::PreferencesGroup>,
 
-    pub(super) window: OnceCell<WeakRef<UnitCreatorWindow>>,
+    pub window: OnceCell<WeakRef<UnitCreatorWindow>>,
 
     pub(super) file_data: RefCell<UnitFileData>,
 
@@ -304,6 +304,10 @@ impl ObjectImpl for CreatorPageServiceImp {
 }
 
 impl CreatorPageServiceImp {
+    pub(super) fn set_window(&self, window: WeakRef<UnitCreatorWindow>) {
+        let _ = self.window.set(window);
+    }
+
     pub(super) fn validate(&self) -> bool {
         let valid = self.validate_exec_start();
         Self::validate_entry_exec_reload(&self.exec_reload_entry);
@@ -516,10 +520,10 @@ impl CreatorPageServiceImp {
     }
 
     fn remove_track(&self, param: &str, widget: &impl IsA<gtk::Widget>) {
-        if let Some(v) = self.widget_track.borrow_mut().get_mut(param) {
-            for (i, w) in v.iter().enumerate() {
-                if w == widget {
-                    v.remove(i);
+        if let Some(vec) = self.widget_track.borrow_mut().get_mut(param) {
+            for (index, widgettt) in vec.iter().enumerate() {
+                if widgettt == widget {
+                    vec.remove(index);
                     break;
                 }
             }
@@ -571,6 +575,22 @@ impl CreatorPageServiceImp {
 
     fn window(&self) -> &WeakRef<UnitCreatorWindow> {
         self.window.get().unwrap()
+    }
+
+    pub(crate) fn set_level(&self, level: UnitDBusLevel) {
+        let window = upgrade_opt!(self.window.get());
+        let create_type = window.creation_type();
+        let default_wanted_by = match (level, create_type) {
+            (_, UnitCreateType::TimerService) => "",
+            (base::enums::UnitDBusLevel::System | base::enums::UnitDBusLevel::Both, _) => {
+                "multi-user.target"
+            }
+            (base::enums::UnitDBusLevel::UserSession, _) => "default.target",
+        };
+
+        self.update_from_unit_info();
+
+        self.wanted_by_entry.set_text(default_wanted_by);
     }
 }
 

@@ -24,7 +24,7 @@ use crate::{
 use gettextrs::pgettext;
 use indexmap::IndexMap;
 use std::{cell::OnceCell, cmp::Ordering, collections::HashMap, rc::Rc};
-use systemd::{data, enums::UnitType, runtime, socket_unit::SocketUnitInfo};
+use systemd::{enums::UnitType, runtime, socket_unit::SocketUnitInfo};
 use tracing::{info, warn};
 
 pub fn construct_column_view(
