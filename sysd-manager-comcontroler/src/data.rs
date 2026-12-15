@@ -18,6 +18,14 @@ glib::wrapper! {
 }
 
 impl UnitInfo {
+    pub fn unit_name(&self) -> &String {
+        self.imp().primary.get_or_init(|| {
+            error!("UNIT NAME Not supposed to be empty !!!!");
+            // Empty string for not panic
+            String::new()
+        })
+    }
+
     pub fn from_listed_unit(listed_unit: ListedLoadedUnit, level: UnitDBusLevel) -> Self {
         // let this_object: Self = glib::Object::new();
         let this_object: Self = glib::Object::builder()

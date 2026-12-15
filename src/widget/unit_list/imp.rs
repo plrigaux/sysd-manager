@@ -1668,18 +1668,10 @@ impl UnitListPanelImp {
             if self.list_store().n_items() == 0 {
                 self.panel_stack.set_visible_child_name(VIEW_PAGE_UNIT_LIST);
             } else {
-                println!("&&&&&&&&&&&&&&&&&&&&&&&777");
                 self.panel_stack
                     .set_visible_child_name(VIEW_PAGE_RESTRICTIVE_FILTER);
             }
         }
-        // if let Some(filter) = self.filter_list_model().filter() {
-        //     //FIXME Over Kill look at item_changed(..) implementation
-        //     filter.changed(gtk::FilterChange::Different);
-        // }
-        //
-        //FIXME should no be there
-        // self.set_sorter();
         refresh_unit_list_button.set_sensitive(true);
     }
 

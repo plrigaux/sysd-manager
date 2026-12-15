@@ -23,7 +23,7 @@ use crate::{
 };
 use gettextrs::pgettext;
 use indexmap::IndexMap;
-use std::{cell::OnceCell, collections::HashMap, rc::Rc};
+use std::{cell::OnceCell, cmp::Ordering, collections::HashMap, rc::Rc};
 use systemd::{data, enums::UnitType, runtime, socket_unit::SocketUnitInfo};
 use tracing::{info, warn};
 
@@ -510,7 +510,15 @@ pub fn set_column_factory_and_sorter(
 }
 
 pub fn compare_units_func_gtk(a: &glib::Object, b: &glib::Object) -> gtk::Ordering {
-    data::compare_units_func(a, b).into()
+    let unit_a = a.downcast_ref::<UnitInfo>().unwrap();
+    let unit_b = b.downcast_ref::<UnitInfo>().unwrap();
+    let cmp = unit_a.unit_name().cmp(unit_b.unit_name());
+    if cmp == Ordering::Equal {
+        unit_a.dbus_level().cmp(&unit_b.dbus_level())
+    } else {
+        cmp
+    }
+    .into()
 }
 
 pub fn get_sorter_by_id(id: &SysdColumn) -> Option<gtk::CustomSorter> {
