@@ -6,7 +6,7 @@ use crate::{
         common::{self},
         creator_page_timer::{
             MonotonicTimer,
-            validator::{self},
+            validator::{self, validate_time},
         },
         mydropdown::MyDropDown,
         suggestion::SuggestionRow,
@@ -54,6 +54,12 @@ pub struct CreatorPageTimerImp {
     realtime_timer_adder: TemplateChild<adw::SplitButton>,
 
     #[template_child]
+    realtime_timer_adder_content: TemplateChild<adw::ButtonContent>,
+
+    #[template_child]
+    monotonic_timer_adder_content: TemplateChild<adw::ButtonContent>,
+
+    #[template_child]
     timers_group: TemplateChild<adw::PreferencesGroup>,
 
     #[template_child]
@@ -69,8 +75,7 @@ pub struct CreatorPageTimerImp {
     monotonic_type: Cell<MonotonicTimer>,
     realtime_type: Cell<RealTimeTimer>,
 
-    pub monotonic_timers: RefCell<Vec<(String, adw::EntryRow)>>,
-    pub realtime_timers: RefCell<Vec<adw::EntryRow>>,
+    pub list_of_timers: RefCell<Vec<(String, adw::EntryRow)>>,
 }
 
 #[glib::object_subclass]
@@ -166,13 +171,12 @@ impl CreatorPageTimerImp {
         self.validate_unit_wanted_by();
         valid &= self.validate_unit();
 
-        for (label, entry) in self.monotonic_timers.borrow().iter() {
-            validator::validate_monotonic_entry(label.clone(), entry);
+        for (label, entry_row) in self.list_of_timers.borrow().iter() {
+            let entry_row = entry_row.clone();
+            let label = Cow::from(label.clone());
+            glib::spawn_future_local(async move { validator::validate_time(label, entry_row) });
         }
 
-        for entry in self.realtime_timers.borrow().iter() {
-            validator::validate_calendar_entry(entry);
-        }
         valid
     }
 
@@ -293,8 +297,8 @@ impl CreatorPageTimerImp {
     }
 
     fn select_add_realtime(&self, calendar_type: RealTimeTimer) {
-        self.realtime_timer_adder
-            .set_label(&format!("Add {}", calendar_type.label()));
+        self.realtime_timer_adder_content
+            .set_label(&calendar_type.label());
         self.realtime_type.set(calendar_type);
     }
 
@@ -317,28 +321,29 @@ impl CreatorPageTimerImp {
 
         let event_controller = gtk::EventControllerFocus::new();
         event_controller.connect_leave(move |event| {
-            if let Some(e) = event.widget().and_downcast_ref::<adw::EntryRow>() {
-                super::validator::validate_calendar_entry(e)
+            if let Some(entry_row) = event.widget().and_downcast::<adw::EntryRow>() {
+                validate_time(Cow::from(ON_CALENDAR), entry_row)
             }
         });
 
         entry_row.add_controller(event_controller);
 
-        let button = gtk::Button::builder()
+        let trash_button = gtk::Button::builder()
             .icon_name("user-trash-symbolic")
             .valign(gtk::Align::BaselineCenter)
             .css_classes(["flat"])
             .build();
 
-        entry_row.add_suffix(&button);
-        let timers_panel = self.obj().downgrade();
-        self.monotonic_timers
+        entry_row.add_suffix(&trash_button);
+
+        self.list_of_timers
             .borrow_mut()
             .push((ON_CALENDAR.to_string(), entry_row.clone()));
         self.timers_group.add(&entry_row);
-        button.connect_clicked(move |_| {
+        let timers_panel = self.downgrade();
+        trash_button.connect_clicked(move |_| {
             let timers_panel = upgrade!(timers_panel);
-            timers_panel.imp().remove_realtime(&entry_row);
+            timers_panel.remove_timer(&entry_row);
         });
     }
 
@@ -365,8 +370,8 @@ impl CreatorPageTimerImp {
 
         let event_controller = gtk::EventControllerFocus::new();
         event_controller.connect_leave(move |event| {
-            if let Some(entry) = event.widget().and_downcast_ref::<adw::EntryRow>() {
-                super::validator::validate_monotonic_entry(timer.label(), entry)
+            if let Some(entry) = event.widget().and_downcast::<adw::EntryRow>() {
+                validate_time(Cow::from(timer.label()), entry)
             }
         });
 
@@ -382,33 +387,25 @@ impl CreatorPageTimerImp {
         let timers_group = self.obj().downgrade();
         self.timers_group.add(&entry_row);
 
-        self.monotonic_timers
+        self.list_of_timers
             .borrow_mut()
             .push((timer.param().to_string(), entry_row.clone()));
 
         button.connect_clicked(move |_| {
             let timers_panel = upgrade!(timers_group);
-            timers_panel.imp().remove_monotonic(&entry_row);
+            timers_panel.imp().remove_timer(&entry_row);
         });
     }
 
-    fn remove_monotonic(&self, entry_row: &adw::EntryRow) {
+    fn remove_timer(&self, entry_row: &adw::EntryRow) {
         self.timers_group.remove(entry_row);
 
-        let mut vec = self.monotonic_timers.borrow_mut();
+        let mut vec = self.list_of_timers.borrow_mut();
         vec.retain(|(_, e)| e != entry_row);
     }
 
-    fn remove_realtime(&self, entry_row: &adw::EntryRow) {
-        self.timers_group.remove(entry_row);
-
-        let mut vec = self.realtime_timers.borrow_mut();
-        vec.retain(|e| e != entry_row);
-    }
-
     fn select_add_monotonic(&self, timer: MonotonicTimer) {
-        self.monotonic_timer_adder
-            .set_label(&format!("Add {}", timer.label()));
+        self.monotonic_timer_adder_content.set_label(&timer.label());
         self.monotonic_type.set(timer);
     }
 
@@ -446,22 +443,22 @@ impl CreatorPageTimerImp {
         file_data.set_persistent(self.persistent.is_active());
         file_data.set_wanted_by(self.wanted_by_entry.text());
 
-        let timers = self
-            .monotonic_timers
+        let monotonic_timers = self
+            .list_of_timers
             .borrow()
             .iter()
-            .filter(|(_, e)| !e.text().trim_ascii().is_empty())
+            .filter(|(_, entry_row)| !entry_row.text().trim_ascii().is_empty())
             .map(|(id, entry)| (id.clone(), entry.text().trim_ascii().to_string()))
             .collect::<Vec<_>>();
 
         let mut set = HashSet::from([ON_CALENDAR.to_string()]);
-        for s in MonotonicTimer::iter() {
-            set.insert(s.param().to_string());
+        for monotonic_timer in MonotonicTimer::iter() {
+            set.insert(monotonic_timer.param().to_string());
         }
 
         let mut timer_map: indexmap::IndexMap<String, Vec<String>> = indexmap::IndexMap::new();
 
-        for (timer, value) in timers.into_iter() {
+        for (timer, value) in monotonic_timers.into_iter() {
             set.remove(&timer);
             match timer_map.entry(timer) {
                 indexmap::map::Entry::Occupied(mut occupied_entry) => {
@@ -506,7 +503,7 @@ impl CreatorPageTimerImp {
             self.trigger_unit.set_subtitle("");
         }
 
-        for (_, entry_row) in self.monotonic_timers.borrow_mut().drain(..) {
+        for (_, entry_row) in self.list_of_timers.borrow_mut().drain(..) {
             self.timers_group.remove(&entry_row);
         }
 

@@ -4,19 +4,20 @@ use base::{
     consts::SYSTEMD_ANALYZE,
     file::{SysdBaseError, commander},
 };
-use std::{ffi::OsStr, process::Stdio};
+use std::{borrow::Cow, ffi::OsStr, process::Stdio};
 use tokio::io::{AsyncBufReadExt, BufReader};
 use tracing::{debug, error, info, warn};
 
 use crate::{consts::WARNING_CSS, widget::creator::unit_file::ON_CALENDAR};
 
 #[derive(Debug, Default)]
-pub struct TimeSpan {
+pub struct SystemdAnalayseOutput {
     pub exit_status: i32,
     pub output: String,
     pub error: String,
 }
-impl TimeSpan {
+
+impl SystemdAnalayseOutput {
     fn new(exit_status: i32, output: String, error: String) -> Self {
         Self {
             exit_status,
@@ -26,12 +27,12 @@ impl TimeSpan {
     }
 }
 
-pub async fn validate_calendar(calendar: &str) -> Result<TimeSpan, SysdBaseError> {
+pub async fn validate_calendar(calendar: &str) -> Result<SystemdAnalayseOutput, SysdBaseError> {
     let cmd = args![SYSTEMD_ANALYZE, "calendar", calendar];
     execute_command(&cmd).await
 }
 
-pub async fn validate_timespan(timespan: &str) -> Result<TimeSpan, SysdBaseError> {
+pub async fn validate_timespan(timespan: &str) -> Result<SystemdAnalayseOutput, SysdBaseError> {
     let cmd = args![SYSTEMD_ANALYZE, "timespan", timespan];
     execute_command(&cmd).await
 }
@@ -52,7 +53,9 @@ macro_rules! read_std {
     }};
 }
 
-pub async fn execute_command(prog_n_args: &[&OsStr]) -> Result<TimeSpan, SysdBaseError> {
+pub async fn execute_command(
+    prog_n_args: &[&OsStr],
+) -> Result<SystemdAnalayseOutput, SysdBaseError> {
     let mut cmd = commander(prog_n_args, None);
 
     let mut child = cmd
@@ -100,70 +103,43 @@ pub async fn execute_command(prog_n_args: &[&OsStr]) -> Result<TimeSpan, SysdBas
     debug!("Going to wait");
 
     match handle.await? {
-        Ok(code) => Ok(TimeSpan::new(code, std_out, std_err)),
-        Err(SysdBaseError::ErrorExit(code)) => Ok(TimeSpan::new(code, std_out, std_err)),
+        Ok(code) => Ok(SystemdAnalayseOutput::new(code, std_out, std_err)),
+        Err(SysdBaseError::ErrorExit(code)) => {
+            Ok(SystemdAnalayseOutput::new(code, std_out, std_err))
+        }
         Err(err) => Err(err),
     }
 }
 
-pub fn validate_monotonic_entry(label: String, entry_row: &adw::EntryRow) {
-    let entry_row = entry_row.clone();
-    glib::spawn_future_local(async move {
-        let timespan = entry_row.text();
-
-        let ts = if timespan.is_empty() {
-            TimeSpan::default()
+pub fn validate_time(label: Cow<'_, str>, entry_row: adw::EntryRow) {
+    let time_text = entry_row.text();
+    let analyse_output = if time_text.is_empty() {
+        SystemdAnalayseOutput::default()
+    } else {
+        let result = if label.starts_with(ON_CALENDAR) {
+            systemd::runtime().block_on(async move { validate_calendar(time_text.as_str()).await })
         } else {
-            let Ok(r) = systemd::runtime()
-                .block_on(async move { validate_timespan(timespan.as_str()).await })
-                .inspect_err(|err| error!("{err:?}"))
-            else {
-                return;
-            };
-            r
+            systemd::runtime().block_on(async move { validate_timespan(time_text.as_str()).await })
         };
 
-        if ts.exit_status == 0 {
-            entry_row.set_tooltip_text(Some(&format!("{}\n{}", label, ts.output)));
-            entry_row.set_title(&label);
-            entry_row.remove_css_class(WARNING_CSS);
-        } else {
-            entry_row.set_title(&format!("{}\n{}", label, ts.error));
-            entry_row.set_tooltip_text(None);
-            entry_row.add_css_class(WARNING_CSS);
-        }
-    });
-}
-
-pub fn validate_calendar_entry(entry_row: &adw::EntryRow) {
-    let entry_row = entry_row.clone();
-    glib::spawn_future_local(async move {
-        let calendar = entry_row.text();
-
-        let ts = if calendar.is_empty() {
-            TimeSpan::default()
-        } else {
-            let Ok(r) = systemd::runtime()
-                .block_on(async move {
-                    super::validator::validate_calendar(calendar.trim_ascii()).await
-                })
-                .inspect_err(|err| error!("{err:?}"))
-            else {
+        match result {
+            Ok(validation_output) => validation_output,
+            Err(err) => {
+                error!("Validation Error {err:?}");
                 return;
-            };
-            r
-        };
-
-        if ts.exit_status == 0 {
-            entry_row.set_tooltip_text(Some(&format!("{}\n{}", ON_CALENDAR, ts.output)));
-            entry_row.set_title(ON_CALENDAR);
-            entry_row.remove_css_class(WARNING_CSS);
-        } else {
-            entry_row.set_title(&format!("{}\n{}", ON_CALENDAR, ts.error));
-            entry_row.set_tooltip_text(None);
-            entry_row.add_css_class(WARNING_CSS);
+            }
         }
-    });
+    };
+
+    if analyse_output.exit_status == 0 {
+        entry_row.set_tooltip_text(Some(&format!("{}\n{}", label, analyse_output.output)));
+        entry_row.set_title(&label);
+        entry_row.remove_css_class(WARNING_CSS);
+    } else {
+        entry_row.set_title(&format!("{}\n{}", label, analyse_output.error));
+        entry_row.set_tooltip_text(None);
+        entry_row.add_css_class(WARNING_CSS);
+    }
 }
 
 #[cfg(test)]
@@ -173,7 +149,7 @@ mod test {
 
     use super::*;
 
-    fn show_output(ts: TimeSpan) {
+    fn show_output(ts: SystemdAnalayseOutput) {
         if ts.exit_status == 0 {
             info!("\n{:?}\n", ts);
         } else {

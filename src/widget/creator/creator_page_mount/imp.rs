@@ -3,8 +3,9 @@ use crate::{
     widget::{
         self,
         creator::{
-            self, CreateUnitErr, UnitCreatorWindow, common,
+            CreateUnitErr, UnitCreatorWindow, common,
             creator_page_mount::{CreatorPageMount, mount_tools, validator},
+            creator_page_timer::validator::validate_time,
             suggestion::SuggestionRow,
             unit_file::UnitFileData,
             unit_file_creator_page::UnitFileCreatorPage,
@@ -16,6 +17,7 @@ use gettextrs::pgettext;
 use glib::WeakRef;
 use regex::Regex;
 use std::{
+    borrow::Cow,
     cell::{OnceCell, RefCell},
     collections::BTreeSet,
     path::{Path, PathBuf},
@@ -204,11 +206,8 @@ impl ObjectImpl for CreatorPageMountImp {
 
         let event_focus = gtk::EventControllerFocus::new();
         event_focus.connect_leave(|event| {
-            if let Some(entry) = event.widget().and_downcast_ref::<adw::EntryRow>() {
-                creator::creator_page_timer::validator::validate_monotonic_entry(
-                    "TimeoutSec".to_owned(),
-                    entry,
-                )
+            if let Some(entry) = event.widget().and_downcast::<adw::EntryRow>() {
+                validate_time(Cow::from("TimeoutSec"), entry)
             }
         });
         self.timeout_sec_entry.add_controller(event_focus);
