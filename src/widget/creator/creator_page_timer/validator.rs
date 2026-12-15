@@ -134,12 +134,11 @@ pub fn validate_time(label: Cow<'_, str>, entry_row: adw::EntryRow) {
     if analyse_output.exit_status == 0 {
         entry_row.set_tooltip_text(Some(&format!("{}\n{}", label, analyse_output.output)));
         entry_row.set_title(&label);
-        entry_row.remove_css_class(WARNING_CSS);
     } else {
-        entry_row.set_title(&format!("{}\n{}", label, analyse_output.error));
         entry_row.set_tooltip_text(None);
-        entry_row.add_css_class(WARNING_CSS);
+        entry_row.set_title(&format!("{}\n{}", label, analyse_output.error));
     }
+    entry_row.remove_css_class(WARNING_CSS);
 }
 
 #[cfg(test)]

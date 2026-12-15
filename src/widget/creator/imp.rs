@@ -9,9 +9,9 @@ use crate::{
             ACTION_CREATOR_AVANCED_MODE, ACTION_CREATOR_CREATE, ACTION_CREATOR_FILE,
             ACTION_CREATOR_NEXT, ACTION_CREATOR_PREVIOUS, ACTION_CREATOR_UNIT_BUS,
             ACTION_CREATOR_UNIT_TYPE_SELECTION, CreateUnitErr, PageType, SaveUnit, UnitCreateType,
-            creator_page_mount::CreatorPageMount, creator_page_service::CreatorPageService,
-            creator_page_timer::CreatorPageTimer, first_page::UnitCreatorFirstPage,
-            launch_creator_page::LaunchCreatorPage, navigation_row::NavigationRow,
+            creator_page_launch::CreatorPageLaunch, creator_page_mount::CreatorPageMount,
+            creator_page_service::CreatorPageService, creator_page_timer::CreatorPageTimer,
+            first_page::UnitCreatorFirstPage, navigation_row::NavigationRow,
             unit_file_creator_page::UnitFileCreatorPage,
         },
     },
@@ -60,7 +60,7 @@ pub struct UnitCreatorWindowImp {
     service_page: OnceCell<CreatorPageService>,
     mount_page: OnceCell<CreatorPageMount>,
     first_page: OnceCell<UnitCreatorFirstPage>,
-    last_page: OnceCell<LaunchCreatorPage>,
+    last_page: OnceCell<CreatorPageLaunch>,
 
     // #[property(get, set=Self::set_creation_unit_type, default)]
     pub(super) creation_type: Cell<UnitCreateType>,
@@ -466,7 +466,7 @@ impl ObjectImpl for UnitCreatorWindowImp {
         self.parent_constructed();
         // let s = SimpleActionGroup::new();
         // let first_page = UnitCreatorFirstPage::new(self.obj().downgrade(), PageType::Start);
-        let last_page = LaunchCreatorPage::new(self.obj().downgrade(), PageType::Launch);
+        let last_page = CreatorPageLaunch::new(self.obj().downgrade(), PageType::Launch);
         let mount_page = CreatorPageMount::new(self.obj().downgrade(), PageType::Mount);
         let mount_file_page = UnitFileCreatorPage::new(self.obj().downgrade(), PageType::MountFile);
         let service_page = CreatorPageService::new(self.obj().downgrade(), PageType::Service);
