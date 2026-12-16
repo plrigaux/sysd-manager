@@ -28,10 +28,14 @@
     <keyword translate="no">rust</keyword>
     <keyword translate="no">Systemd</keyword>
   </keywords>
-  <recommends>
+  <supports>
     <control>keyboard</control>
     <control>pointing</control>
-  </recommends>
+    <control>touch</control>
+  </supports>
+  <requires>
+    <display_length compare="ge">700</display_length>
+  </requires>
   <screenshots>
     <screenshot type="default">
       <image type="source">

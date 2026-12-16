@@ -1,8 +1,9 @@
 mod imp;
 pub mod standard_output;
 
-use crate::widget::creator::{
-    PageType, UnitCreatorWindow, unit_file_creator_page::UnitFileCreatorPage,
+use crate::{
+    common_methods_mod,
+    widget::creator::{PageType, UnitCreatorWindow, unit_file_creator_page::UnitFileCreatorPage},
 };
 use adw::prelude::NavigationPageExt;
 use base::enums::UnitDBusLevel;
@@ -17,9 +18,9 @@ glib::wrapper! {
 }
 
 impl CreatorPageService {
-    pub fn new(page: PageType) -> Self {
+    pub fn new() -> Self {
         let obj: CreatorPageService = glib::Object::new();
-        obj.set_tag(Some(page.id()));
+        obj.set_tag(Some(PageType::Service.id()));
         obj
     }
 
@@ -42,18 +43,8 @@ impl CreatorPageService {
     pub fn advanced_mode(&self, advanced: bool) {
         self.imp().advanced_mode(advanced);
     }
-
-    pub fn validate(&self) -> bool {
-        self.imp().validate()
-    }
-
-    pub fn set_level(&self, level: UnitDBusLevel) {
-        self.imp().set_level(level);
-    }
-
-    pub fn set_window(&self, window: WeakRef<UnitCreatorWindow>) {
-        self.imp().set_window(window);
-    }
 }
+
+common_methods_mod!(CreatorPageService);
 
 pub const ENVIRONMENT: &str = "Environment";

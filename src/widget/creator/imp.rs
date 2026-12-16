@@ -9,10 +9,10 @@ use crate::{
             ACTION_CREATOR_AVANCED_MODE, ACTION_CREATOR_CREATE, ACTION_CREATOR_FILE,
             ACTION_CREATOR_NEXT, ACTION_CREATOR_PREVIOUS, ACTION_CREATOR_UNIT_BUS,
             ACTION_CREATOR_UNIT_TYPE_SELECTION, CreateUnitErr, PageType, SaveUnit, UnitCreateType,
-            creator_page_launch::CreatorPageLaunch, creator_page_mount::CreatorPageMount,
-            creator_page_service::CreatorPageService, creator_page_timer::CreatorPageTimer,
-            first_page::UnitCreatorFirstPage, navigation_row::NavigationRow,
-            unit_file_creator_page::UnitFileCreatorPage,
+            VALID_UNIT_NAME, common, creator_page_launch::CreatorPageLaunch,
+            creator_page_mount::CreatorPageMount, creator_page_service::CreatorPageService,
+            creator_page_timer::CreatorPageTimer, first_page::UnitCreatorFirstPage,
+            navigation_row::NavigationRow, unit_file_creator_page::UnitFileCreatorPage,
         },
     },
 };
@@ -21,6 +21,7 @@ use base::enums::UnitDBusLevel;
 use gettextrs::pgettext;
 use gio::{SimpleActionGroup, prelude::ActionMapExtManual};
 use gtk::{TemplateChild, gio, glib, subclass::prelude::*};
+use regex::Regex;
 use std::{
     cell::{Cell, OnceCell, Ref, RefCell},
     collections::BTreeSet,
@@ -78,6 +79,7 @@ pub struct UnitCreatorWindowImp {
     pub(super) session_file_list_model: RefCell<gtk::StringList>,
 
     pub(super) action_group: RefCell<SimpleActionGroup>,
+    valid_unit_name_rx: OnceCell<Regex>,
 }
 
 #[glib::object_subclass]
@@ -117,6 +119,24 @@ impl UnitCreatorWindowImp {
         }
     }
 
+    pub(super) fn init_unit_creation(&self, unit_type: &str) {
+        let page = match UnitCreateType::try_from(unit_type) {
+            Ok(unit_create_type) => {
+                self.set_creation_unit_type(unit_create_type);
+                match unit_create_type {
+                    UnitCreateType::Service => PageType::Service,
+                    UnitCreateType::ServiceTimer => PageType::Service,
+                    UnitCreateType::Timer => PageType::Timer,
+                    UnitCreateType::Mount => PageType::Mount,
+                }
+            }
+            Err(_) => PageType::Start,
+        };
+
+        self.set_page_type(page);
+        self.navigation.push_by_tag(page.id());
+    }
+
     pub(super) fn set_creation_unit_type(&self, unit_type: UnitCreateType) {
         self.creation_type.set(unit_type);
         // self.insert_page(&unit_type);
@@ -125,7 +145,7 @@ impl UnitCreatorWindowImp {
         self.first_page().set_creation_unit_type(unit_type);
         if matches!(
             unit_type,
-            UnitCreateType::Service | UnitCreateType::TimerService
+            UnitCreateType::Service | UnitCreateType::ServiceTimer
         ) {
             self.service_page().set_level(self.level.get());
         }
@@ -140,29 +160,29 @@ impl UnitCreatorWindowImp {
     }
 
     fn first_page(&self) -> &UnitCreatorFirstPage {
-        self.first_page
-            .get_or_init(|| UnitCreatorFirstPage::new(PageType::Start))
+        self.first_page.get_or_init(UnitCreatorFirstPage::new)
+    }
+
+    fn last_page(&self) -> &CreatorPageLaunch {
+        self.last_page.get_or_init(CreatorPageLaunch::new)
     }
 
     fn service_page(&self) -> &CreatorPageService {
-        self.service_page
-            .get_or_init(|| CreatorPageService::new(PageType::Service))
+        self.service_page.get_or_init(CreatorPageService::new)
     }
 
     fn timer_page(&self) -> &CreatorPageTimer {
-        self.timer_page
-            .get_or_init(|| CreatorPageTimer::new(PageType::Timer))
+        self.timer_page.get_or_init(CreatorPageTimer::new)
     }
 
     fn mount_page(&self) -> &CreatorPageMount {
-        self.mount_page
-            .get_or_init(|| CreatorPageMount::new(PageType::Mount))
+        self.mount_page.get_or_init(CreatorPageMount::new)
     }
 
     fn next(&self) -> Option<&'static str> {
         let creation_type = self.creation_type.get();
 
-        let valid = match self.page_type.get() {
+        let is_valid = match self.page_type.get() {
             PageType::Start if let Some(page) = self.start_page.get() => {
                 if matches!(creation_type, UnitCreateType::Mount) {
                     true
@@ -176,7 +196,7 @@ impl UnitCreatorWindowImp {
             _ => true,
         };
 
-        if valid {
+        if is_valid {
             self.page_type.get().next(creation_type)
         } else {
             None
@@ -199,6 +219,8 @@ impl UnitCreatorWindowImp {
 
         self.update_window_subtitle();
         self.service_page().set_level(level);
+        self.timer_page().set_level(level);
+        self.mount_page().set_level(level);
         self.first_page().set_level(level);
     }
 
@@ -281,17 +303,9 @@ impl UnitCreatorWindowImp {
     }
 
     pub fn file_path(&self, create_type: Option<UnitCreateType>) -> Option<PathBuf> {
-        let Some(first_page) = self.first_page.get() else {
-            error!("first page None");
-            return None;
-        };
+        let create_type = self.normalize_create_type(create_type);
 
-        let create_type = match create_type {
-            Some(ct) => ct,
-            None => self.creation_type.get(),
-        };
-
-        let (runtime, prefix) = first_page.fetch_settings();
+        let runtime = self.last_page().runtime();
         let user_session = self.level.get().user_session();
         let Ok(dir) = base::file::determine_unit_file_path_dir(runtime, user_session)
             .inspect_err(|err| error!("path error {err:?}"))
@@ -299,17 +313,30 @@ impl UnitCreatorWindowImp {
             return None;
         };
 
+        let prefix = self.unit_prefix(create_type);
         Some(dir.join(prefix).with_extension(create_type.suffix()))
     }
 
+    fn unit_prefix(&self, create_type: UnitCreateType) -> glib::GString {
+        match create_type {
+            UnitCreateType::ServiceTimer | UnitCreateType::Service => self.service_page().prefix(),
+            UnitCreateType::Timer => self.timer_page().prefix(),
+            UnitCreateType::Mount => self.mount_page().prefix(),
+        }
+    }
+
     pub(super) fn unit_name(&self, create_type: Option<UnitCreateType>) -> String {
-        let first_page = self.first_page();
+        let create_type = self.normalize_create_type(create_type);
 
-        let (_, prefix) = first_page.fetch_settings();
+        let prefix = self.unit_prefix(create_type);
+        create_type.full_name(&prefix)
+    }
 
-        create_type
-            .unwrap_or(self.creation_type.get())
-            .full_name(&prefix)
+    fn normalize_create_type(&self, create_type: Option<UnitCreateType>) -> UnitCreateType {
+        match create_type {
+            Some(ct) => ct,
+            None => self.creation_type.get(),
+        }
     }
 
     fn save_unit_files(&self) {
@@ -332,7 +359,7 @@ impl UnitCreatorWindowImp {
                 let content = self.timer_page().file_content();
                 vec![(file_path, content)]
             }
-            UnitCreateType::TimerService => {
+            UnitCreateType::ServiceTimer => {
                 let Some(service_file_path) = self.file_path(Some(UnitCreateType::Service)) else {
                     error!("No file path");
                     return;
@@ -449,15 +476,11 @@ impl UnitCreatorWindowImp {
     }
 
     fn created_unit_name(&self) -> Vec<String> {
-        let Some(first_page) = self.first_page.get() else {
-            error!("first page None");
-            return Vec::default();
-        };
+        let creation_type = self.creation_type.get();
+        let prefix = self.unit_prefix(creation_type);
 
-        let (_, prefix) = first_page.fetch_settings();
-
-        match self.creation_type.get() {
-            UnitCreateType::TimerService => vec![
+        match creation_type {
+            UnitCreateType::ServiceTimer => vec![
                 UnitCreateType::Service.full_name(&prefix),
                 UnitCreateType::Timer.full_name(&prefix),
             ],
@@ -468,6 +491,99 @@ impl UnitCreatorWindowImp {
     pub(super) fn update_unit_prefix(&self, escaped_prefix: String) -> super::CreateUnitErr {
         self.first_page().update_unit_prefix(escaped_prefix)
     }
+
+    pub(super) fn validate_unit_name(
+        &self,
+        entry: &adw::EntryRow,
+        entry_changed: bool,
+        fix_name_button: &gtk::Button,
+        prefix_title: &str,
+    ) -> bool {
+        let text = entry.text();
+        let text = text.trim();
+
+        let name_err = self.global_validation(text, entry_changed);
+        let fix_visible = matches!(
+            name_err,
+            CreateUnitErr::FileExits | CreateUnitErr::WrongChar
+        );
+        fix_name_button.set_visible(fix_visible);
+        CreateUnitErr::apply_validation_result_error(entry, &name_err, prefix_title, true)
+    }
+
+    fn global_validation(&self, text: &str, entry_changed: bool) -> CreateUnitErr {
+        const MAX: usize = 255;
+
+        if text.is_empty() {
+            if entry_changed {
+                CreateUnitErr::NoErr
+            } else {
+                CreateUnitErr::Empty
+            }
+        } else {
+            // let window = upgrade_opt!(self.window.get(), CreateUnitErr::Unknown);
+            if self.creation_type.get().max_suffix_len() + text.len() > MAX {
+                CreateUnitErr::TooLong(MAX)
+            } else if !self.unit_name_validator().is_match(text) {
+                CreateUnitErr::WrongChar
+            } else if self.is_fill_exist(text) {
+                CreateUnitErr::FileExits
+            } else {
+                CreateUnitErr::NoErr
+            }
+        }
+    }
+
+    fn unit_name_validator(&self) -> &Regex {
+        self.valid_unit_name_rx
+            .get_or_init(|| regex::Regex::new(VALID_UNIT_NAME).unwrap())
+    }
+    fn is_fill_exist(&self, unit_prefix: &str) -> bool {
+        let Ok(unit_names) = self.unit_file_list() else {
+            error!("No unit names");
+            return false;
+        };
+
+        // Self::contains_prefix(unit_prefix, creation_type, &unit_names)
+        let creation_type = self.creation_type.get();
+        match creation_type {
+            UnitCreateType::ServiceTimer => {
+                unit_names.contains(&UnitCreateType::Service.full_name(unit_prefix))
+                    || unit_names.contains(&UnitCreateType::Timer.full_name(unit_prefix))
+            }
+            create_type => unit_names.contains(&create_type.full_name(unit_prefix)),
+        }
+    }
+
+    pub(super) fn fix_unit_name(&self, entry: &adw::EntryRow) {
+        info!("Fixing unit name");
+
+        let text = entry.text();
+        let unit_prefix = text.trim();
+
+        match self.global_validation(unit_prefix, true) {
+            CreateUnitErr::FileExits => {
+                let Some(unit_names) = self.unit_file_list().ok() else {
+                    error!("No parent window");
+                    return;
+                };
+
+                let creation_type = self.creation_type.get();
+                if let Some(new_prefix) =
+                    common::fix_file_exists(unit_prefix, creation_type, &unit_names)
+                {
+                    entry.set_text(&new_prefix);
+                }
+            }
+            CreateUnitErr::WrongChar => {
+                let replaced_prefix = common::fix_wrong_characters(unit_prefix);
+                entry.set_text(&replaced_prefix);
+            }
+            err => {
+                warn!("Can't fix {:?}", err)
+            }
+        }
+    }
 }
 
 #[glib::derived_properties]
@@ -476,14 +592,13 @@ impl ObjectImpl for UnitCreatorWindowImp {
         self.parent_constructed();
         // let s = SimpleActionGroup::new();
         // let first_page = UnitCreatorFirstPage::new(self.obj().downgrade(), PageType::Start);
-        let last_page = CreatorPageLaunch::new(self.obj().downgrade(), PageType::Launch);
         let mount_file_page = UnitFileCreatorPage::new(self.obj().downgrade(), PageType::MountFile);
         let service_file_page =
             UnitFileCreatorPage::new(self.obj().downgrade(), PageType::ServiceFile);
         let timer_file_page = UnitFileCreatorPage::new(self.obj().downgrade(), PageType::TimerFile);
 
         self.navigation.push(self.first_page());
-        self.navigation.add(&last_page);
+        self.navigation.add(self.last_page());
         self.navigation.add(self.timer_page());
         self.navigation.add(self.service_page());
         self.navigation.add(&service_file_page);
@@ -491,9 +606,6 @@ impl ObjectImpl for UnitCreatorWindowImp {
         self.navigation.add(self.mount_page());
         self.navigation.add(&mount_file_page);
 
-        let _ = self.start_page.set(self.first_page().clone());
-        // let _ = self.first_page.set(first_page.clone());
-        let _ = self.last_page.set(last_page.clone());
         let window = self.obj().downgrade();
         self.service_page().set_window(window);
         let window = self.obj().downgrade();
@@ -502,6 +614,8 @@ impl ObjectImpl for UnitCreatorWindowImp {
         self.timer_page().set_window(window);
         let window = self.obj().downgrade();
         self.first_page().set_window(window);
+        let window = self.obj().downgrade();
+        self.last_page().set_window(window);
 
         let service_page = self.service_page().downgrade();
         let mount_page = self.mount_page().downgrade();
@@ -509,8 +623,6 @@ impl ObjectImpl for UnitCreatorWindowImp {
         let service_file_page = service_file_page.downgrade();
         let timer_page = self.timer_page().downgrade();
         let timer_file_page = timer_file_page.downgrade();
-        let last_page = last_page.downgrade();
-
         close_window_shortcut_no_escape(self.obj().as_ref());
         self.set_page_type(PageType::Start);
 
@@ -523,36 +635,29 @@ impl ObjectImpl for UnitCreatorWindowImp {
         );
 
         let next: gio::ActionEntry<_> = {
-            let window = self.obj().downgrade();
+            let window = self.downgrade();
             gio::ActionEntry::builder(&ACTION_CREATOR_NEXT[8..])
                 .activate(move |_, _, _| {
-                    let window = upgrade!(window);
-                    if let Some(next) = window.imp().next() {
-                        window.imp().navigation.push_by_tag(next);
+                    let this = upgrade!(window);
+                    if let Some(next) = this.next() {
+                        this.navigation.push_by_tag(next);
                     }
                 })
                 .build()
         };
         let file: gio::ActionEntry<_> = {
-            let window = self.obj().downgrade();
+            let window = self.downgrade();
             gio::ActionEntry::builder(&ACTION_CREATOR_FILE[8..])
                 .activate(move |_, _, _| {
                     let window = upgrade!(window);
-                    match window.page_type() {
-                        PageType::Service => window
-                            .imp()
-                            .navigation
-                            .push_by_tag(PageType::ServiceFile.id()),
+                    match window.page_type.get() {
+                        PageType::Service => {
+                            window.navigation.push_by_tag(PageType::ServiceFile.id())
+                        }
 
-                        PageType::Timer => window
-                            .imp()
-                            .navigation
-                            .push_by_tag(PageType::TimerFile.id()),
+                        PageType::Timer => window.navigation.push_by_tag(PageType::TimerFile.id()),
 
-                        PageType::Mount => window
-                            .imp()
-                            .navigation
-                            .push_by_tag(PageType::MountFile.id()),
+                        PageType::Mount => window.navigation.push_by_tag(PageType::MountFile.id()),
                         page => {
                             warn!("Page {:?} not handled for File", page)
                         }
@@ -635,8 +740,8 @@ impl ObjectImpl for UnitCreatorWindowImp {
                     mount_page.update_from_file_content(&text);
                 }
                 (PageType::Launch, _) => {
-                    let last_page = upgrade!(last_page);
-                    last_page.update_page();
+                    // let last_page = upgrade!(last_page);
+                    // last_page.update_page();
                 }
                 _ => {}
             }
@@ -687,22 +792,22 @@ impl ObjectImpl for UnitCreatorWindowImp {
             .build();
 
         let type_selection = settings.string(&ACTION_CREATOR_UNIT_TYPE_SELECTION[8..]);
-        let unit_creation_type: UnitCreateType = type_selection.into();
+        let unit_creation_type: UnitCreateType = type_selection.try_into().unwrap_or_default();
         self.set_creation_unit_type(unit_creation_type);
 
         let creation_type_selection_action =
             settings.create_action(&ACTION_CREATOR_UNIT_TYPE_SELECTION[8..]);
-        let first_page = self.first_page().downgrade();
+        // let first_page = self.first_page().downgrade();
         let creation_window = self.obj().downgrade();
         creation_type_selection_action.connect_state_notify(move |action| {
             if let Some(state) = action.state().and_then(|state_v| state_v.get::<String>()) {
                 // let creation_window = upgrade!(unit_creator_window);
                 let creation_window = upgrade!(creation_window);
-                let first_page = upgrade!(first_page);
+                // let first_page = upgrade!(first_page);
                 // let creation_window = creation_window.imp();
-                let unit_creation_type: UnitCreateType = state.into();
+                let unit_creation_type: UnitCreateType = state.try_into().unwrap_or_default();
                 creation_window.set_creation_type(unit_creation_type);
-                first_page.validate_entry_changed();
+                // first_page.validate_entry_changed();
             }
         });
         self.action_group.borrow().add_action(&action);

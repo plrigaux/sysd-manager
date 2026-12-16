@@ -1,7 +1,10 @@
 mod imp;
 pub mod validator;
-use crate::widget::creator::{
-    PageType, UnitCreateType, UnitCreatorWindow, unit_file_creator_page::UnitFileCreatorPage,
+use crate::{
+    common_methods_mod,
+    widget::creator::{
+        PageType, UnitCreateType, UnitCreatorWindow, unit_file_creator_page::UnitFileCreatorPage,
+    },
 };
 use adw::prelude::NavigationPageExt;
 use gettextrs::pgettext;
@@ -16,9 +19,9 @@ glib::wrapper! {
 }
 
 impl CreatorPageTimer {
-    pub fn new(page: PageType) -> Self {
+    pub fn new() -> Self {
         let obj: CreatorPageTimer = glib::Object::new();
-        obj.set_tag(Some(page.id()));
+        obj.set_tag(Some(PageType::Timer.id()));
         obj
     }
 
@@ -45,15 +48,9 @@ impl CreatorPageTimer {
     pub fn advanced_mode(&self, advanced: bool) {
         self.imp().advanced_mode(advanced);
     }
-
-    pub fn validate(&self) -> bool {
-        self.imp().validate()
-    }
-
-    pub fn set_window(&self, window: WeakRef<UnitCreatorWindow>) {
-        self.imp().set_window(window);
-    }
 }
+
+common_methods_mod!(CreatorPageTimer);
 
 #[derive(Debug, Copy, Clone, Default, EnumIter)]
 pub enum MonotonicTimer {

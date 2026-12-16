@@ -148,7 +148,7 @@ fn main() -> glib::ExitCode {
     });
 
     app.connect_activate(move |application| {
-        build_ui(application, unit.as_ref(), args.create, args.manager);
+        build_ui(application, unit.as_ref(), args.command.clone());
 
         //Start the Proxy after the app is loaded
         #[cfg(not(any(feature = "flatpak", feature = "appimage")))]
@@ -190,12 +190,7 @@ fn load_css_ress(resource: &str) {
     );
 }
 
-fn build_ui(
-    application: &adw::Application,
-    unit: Option<&UnitInfo>,
-    create: bool,
-    systemd_manager: bool,
-) {
+fn build_ui(application: &adw::Application, unit: Option<&UnitInfo>, args: Option<Command>) {
     let window = AppWindow::new(application);
 
     let style_manager = application.style_manager();
@@ -232,24 +227,35 @@ fn build_ui(
         adw::prelude::AdwDialogExt::present(&pdialog, Some(&window));
     }
 
-    if create {
-        let window = window.clone();
-        glib::spawn_future_local(async move {
-            if let Err(err) =
-                gtk::prelude::WidgetExt::activate_action(&window, ACTION_APP_CREATE_UNIT, None)
-            {
-                warn!("Activate {ACTION_APP_CREATE_UNIT} {:?} Failed", err);
-            };
-        });
-    } else if systemd_manager {
-        let window = window.clone();
-        glib::spawn_future_local(async move {
-            if let Err(err) =
-                gtk::prelude::WidgetExt::activate_action(&window, ACTION_APP_SYSTEMD_MANAGER, None)
-            {
-                warn!("Activate {ACTION_APP_SYSTEMD_MANAGER} {:?} Failed", err);
-            };
-        });
+    match args {
+        Some(Command::Manager) => {
+            let window = window.clone();
+            glib::spawn_future_local(async move {
+                if let Err(err) = gtk::prelude::WidgetExt::activate_action(
+                    &window,
+                    ACTION_APP_SYSTEMD_MANAGER,
+                    None,
+                ) {
+                    warn!("Activate {ACTION_APP_SYSTEMD_MANAGER} {:?} Failed", err);
+                };
+            });
+        }
+        Some(Command::Create { type_ }) => {
+            let window = window.clone();
+            glib::spawn_future_local(async move {
+                if let Err(err) = gtk::prelude::WidgetExt::activate_action(
+                    &window,
+                    ACTION_APP_CREATE_UNIT,
+                    Some(&type_.to_variant()),
+                ) {
+                    warn!(
+                        "Activate {ACTION_APP_CREATE_UNIT} Failed! param: {type_} error: {:?} ",
+                        err
+                    );
+                };
+            });
+        }
+        _ => {}
     }
 
     glib_unix::unix_signal_add_local(2, move || {
@@ -289,14 +295,6 @@ struct Args {
     #[arg(short, long, default_value_t = false)]
     normal: bool,
 
-    /// Open create unit Window
-    #[arg(short, long, default_value_t = false)]
-    create: bool,
-
-    /// Open Systemd Manager Window
-    #[arg(short, long, default_value_t = false)]
-    manager: bool,
-
     #[command(subcommand)]
     command: Option<Command>,
 }
@@ -317,6 +315,12 @@ enum Command {
     /// Run has proxy (used in flatpak distrubution)
     #[cfg(feature = "flatpak")]
     Proxy,
+
+    /// Open create unit Window
+    Create { type_: String },
+
+    /// Open Systemd Manager Window
+    Manager,
 }
 
 fn handle_args() -> (Option<UnitInfo>, UnitDBusLevel, RunMode, Args) {

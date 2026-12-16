@@ -23,6 +23,7 @@ const SETTING_CREATOR_CLOSE_WINDOW_ON_CREATE: &str = "creator-close-window-on-cr
 const SETTING_DAEMON_RELOAD_AFTER_CREATION: &str = "create-daemon-reload-after-creation";
 const SETTING_ENABLE_AFTER_CREATION: &str = "create-enable-after-creation";
 const SETTING_STARTS_AFTER_CREATION: &str = "create-start-after-creation";
+const SETTING_CREATE_UNIT_RUNTIME: &str = "create-unit-runtime";
 
 #[derive(Default, gtk::CompositeTemplate, glib::Properties)]
 #[template(resource = "/io/github/plrigaux/sysd-manager/launch_creator_page.ui")]
@@ -45,6 +46,9 @@ pub struct LaunchCreatorPageImp {
 
     #[template_child]
     artefacts_group: TemplateChild<adw::PreferencesGroup>,
+
+    #[template_child]
+    pub(super) runtime_switch: TemplateChild<gtk::Switch>,
 
     pub(super) window: OnceCell<WeakRef<UnitCreatorWindow>>,
     rows: RefCell<Vec<InfoRow>>,
@@ -168,7 +172,7 @@ impl LaunchCreatorPageImp {
 
     fn enable_unit(&self, window: &UnitCreatorWindow, level: UnitDBusLevel) {
         match window.creation_type() {
-            UnitCreateType::TimerService => {
+            UnitCreateType::ServiceTimer => {
                 self.enable_unit_call(window, level, UnitCreateType::Service);
                 self.enable_unit_call(window, level, UnitCreateType::Timer);
             }
@@ -200,7 +204,7 @@ impl LaunchCreatorPageImp {
 
     fn start_unit(&self, window: &UnitCreatorWindow, level: UnitDBusLevel) {
         match window.creation_type() {
-            UnitCreateType::TimerService => {
+            UnitCreateType::ServiceTimer => {
                 self.start_unit_call(window, level, UnitCreateType::Service);
                 self.start_unit_call(window, level, UnitCreateType::Timer);
             }
@@ -223,36 +227,115 @@ impl LaunchCreatorPageImp {
             }
         });
     }
+
+    pub(crate) fn runtime(&self) -> bool {
+        self.runtime_switch.is_active()
+    }
 }
 
 #[gtk::template_callbacks]
 impl LaunchCreatorPageImp {
     pub(crate) fn update_page(&self) {
         // let window = upgrade_opt!(self.window.get());
-        let window = self.window.get().unwrap();
-        let window = upgrade!(window);
-        let creation_type = window.creation_type();
 
         while let Some(child) = self.artefacts_group.row(0) {
             self.artefacts_group.remove(&child);
         }
 
+        let window = self.window.get().unwrap();
+        let window = upgrade!(window);
+        let creation_type = window.creation_type();
+
         let rows = match creation_type {
-            UnitCreateType::TimerService => {
+            UnitCreateType::ServiceTimer => {
                 vec![
-                    build_action_row(
-                        &window,
-                        Some(UnitCreateType::Service),
-                        &self.artefacts_group,
-                    ),
-                    build_action_row(&window, Some(UnitCreateType::Timer), &self.artefacts_group),
+                    self.build_action_row(&window, Some(UnitCreateType::Service)),
+                    self.build_action_row(&window, Some(UnitCreateType::Timer)),
                 ]
             }
             _ => {
-                vec![build_action_row(&window, None, &self.artefacts_group)]
+                vec![self.build_action_row(&window, None)]
             }
         };
         self.rows.replace(rows);
+    }
+
+    fn build_action_row(
+        &self,
+        window: &UnitCreatorWindow,
+        creator_type: Option<UnitCreateType>,
+    ) -> InfoRow {
+        let creation_type = match creator_type {
+            Some(ct) => ct,
+            None => window.creation_type(),
+        };
+
+        let row_title = match creation_type {
+            UnitCreateType::Service => {
+                //Action Row New Unit title
+                pgettext("create_unit", "Service File")
+            }
+            UnitCreateType::Timer => {
+                //Action Row New Unit title
+                pgettext("create_unit", "Timer File")
+            }
+            UnitCreateType::ServiceTimer => {
+                error!("Not suppose to happen");
+                String::new()
+            }
+            UnitCreateType::Mount => {
+                //Action Row New Unit title
+                pgettext("create_unit", "Mount File")
+            }
+        };
+
+        let action_row = adw::ActionRow::builder()
+            .subtitle_selectable(true)
+            .title(&row_title)
+            .build();
+
+        if let Some(file_path) = window.imp().file_path(creator_type)
+            && let Some(file_path) = file_path.to_str()
+        {
+            action_row.set_subtitle(file_path);
+        }
+
+        let show_file_button = gtk::Button::builder()
+            .icon_name("document-text-symbolic")
+            .sensitive(false)
+            //Tooltip Created new unit file
+            .tooltip_text(pgettext("create_unit", "Show Unit File"))
+            .valign(gtk::Align::Center)
+            .build();
+
+        let window_wr = glib::object::ObjectExt::downgrade(window);
+        show_file_button.connect_clicked(move |_| {
+            let window = upgrade!(window_wr);
+            show_file(window, creator_type)
+        });
+        action_row.add_suffix(&show_file_button);
+
+        let show_unit_button = gtk::Button::builder()
+            //Button label on last creation page to show unit in browser
+            .label(pgettext("create_unit", "Unit"))
+            .sensitive(false)
+            //Tooltip Created new unit
+            .tooltip_text(pgettext("create_unit", "Show Unit in Browser"))
+            .valign(gtk::Align::Center)
+            .build();
+
+        let window_wr = glib::object::ObjectExt::downgrade(window);
+        show_unit_button.connect_clicked(move |_| {
+            let window = upgrade!(window_wr);
+            show_unit(&window, creator_type)
+        });
+        action_row.add_suffix(&show_unit_button);
+
+        self.artefacts_group.add(&action_row);
+        InfoRow {
+            file_button: show_file_button,
+            unit_button: show_unit_button,
+        }
     }
 }
 
@@ -314,6 +397,24 @@ impl ObjectImpl for LaunchCreatorPageImp {
                 "active",
             )
             .build();
+
+        settings
+            .bind(
+                SETTING_CREATE_UNIT_RUNTIME,
+                &self.runtime_switch.get(),
+                "active",
+            )
+            .build();
+
+        self.obj().connect_shown(move |service_page| {
+            service_page.imp().update_page();
+        });
+
+        let this = self.downgrade();
+        self.runtime_switch.connect_active_notify(move |_| {
+            let this = upgrade!(this);
+            this.update_page();
+        });
     }
 }
 
@@ -324,84 +425,6 @@ impl NavigationPageImpl for LaunchCreatorPageImp {}
 struct InfoRow {
     file_button: gtk::Button,
     unit_button: gtk::Button,
-}
-
-fn build_action_row(
-    window: &UnitCreatorWindow,
-    creator_type: Option<UnitCreateType>,
-    artefacts_group: &adw::PreferencesGroup,
-) -> InfoRow {
-    let create_type = match creator_type {
-        Some(ct) => ct,
-        None => window.creation_type(),
-    };
-
-    let row_title = match create_type {
-        UnitCreateType::Service => {
-            //Action Row New Unit title
-            pgettext("create_unit", "Service File")
-        }
-        UnitCreateType::Timer => {
-            //Action Row New Unit title
-            pgettext("create_unit", "Timer File")
-        }
-        UnitCreateType::TimerService => {
-            error!("Not suppose to happen");
-            String::new()
-        }
-        UnitCreateType::Mount => {
-            //Action Row New Unit title
-            pgettext("create_unit", "Mount File")
-        }
-    };
-
-    let action_row = adw::ActionRow::builder()
-        .subtitle_selectable(true)
-        .title(&row_title)
-        .build();
-
-    if let Some(file_path) = window.imp().file_path(creator_type)
-        && let Some(file_path) = file_path.to_str()
-    {
-        action_row.set_subtitle(file_path);
-    }
-
-    let show_file_button = gtk::Button::builder()
-        .icon_name("document-text-symbolic")
-        .sensitive(false)
-        //Tooltip Created new unit file
-        .tooltip_text(pgettext("create_unit", "Show Unit File"))
-        .valign(gtk::Align::Center)
-        .build();
-
-    let window_wr = glib::object::ObjectExt::downgrade(window);
-    show_file_button.connect_clicked(move |_| {
-        let window = upgrade!(window_wr);
-        show_file(window, creator_type)
-    });
-    action_row.add_suffix(&show_file_button);
-
-    let show_unit_button = gtk::Button::builder()
-        //Button label on last creation page to show unit in browser
-        .label(pgettext("create_unit", "Unit"))
-        .sensitive(false)
-        //Tooltip Created new unit
-        .tooltip_text(pgettext("create_unit", "Show Unit in Browser"))
-        .valign(gtk::Align::Center)
-        .build();
-
-    let window_wr = glib::object::ObjectExt::downgrade(window);
-    show_unit_button.connect_clicked(move |_| {
-        let window = upgrade!(window_wr);
-        show_unit(&window, creator_type)
-    });
-    action_row.add_suffix(&show_unit_button);
-
-    artefacts_group.add(&action_row);
-    InfoRow {
-        file_button: show_file_button,
-        unit_button: show_unit_button,
-    }
 }
 
 fn show_file(window: UnitCreatorWindow, create_type: Option<UnitCreateType>) {

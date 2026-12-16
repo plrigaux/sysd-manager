@@ -15,6 +15,22 @@
             <property name="spacing">12</property>
             <child>
               <object class="AdwPreferencesGroup">
+                <child>
+                  <object class="AdwActionRow">
+                    <property name="focusable">False</property>
+                    <property name="subtitle" translatable="yes" context="create_unit" comments="info subtitle">Runtime units are discarded at next reboot</property>
+                    <property name="title" translatable="yes" context="create_unit" comments="info subtitle">Runtime</property>
+                    <child type="prefix">
+                      <object class="GtkSwitch" id="runtime_switch">
+                        <property name="valign">center</property>
+                      </object>
+                    </child>
+                  </object>
+                </child>
+              </object>
+            </child>
+            <child>
+              <object class="AdwPreferencesGroup">
                 <property name="title" translatable="yes" context="create_unit" comments="Prefererence group after creation options">After creation</property>
                 <child>
                   <object class="AdwSwitchRow" id="daemon_reload_switch">

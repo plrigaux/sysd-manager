@@ -99,6 +99,21 @@ flat</property>
                     </property>
                     <property name="title" translatable="yes" context="create_unit" comments="Prefererence group">Service</property>
                     <child>
+                      <object class="AdwEntryRow" id="exec_start_entry">
+                        <property name="title">ExecStart</property>
+                        <property name="title-selectable">True</property>
+                        <property name="use-underline">True</property>
+                        <child>
+                          <object class="GtkButton">
+                            <property name="css-classes">flat</property>
+                            <property name="icon-name">folder-open-symbolic</property>
+                            <property name="valign">center</property>
+                            <signal name="clicked" handler="exec_start_dialog_clicked" swapped="True"/>
+                          </object>
+                        </child>
+                      </object>
+                    </child>
+                    <child>
                       <object class="AdwEntryRow" id="environment_entry">
                         <property name="title">Environment</property>
                         <property name="title-selectable">True</property>
@@ -110,21 +125,6 @@ circular</property>
                             <property name="icon-name">list-add-symbolic</property>
                             <property name="valign">center</property>
                             <signal name="clicked" handler="environment_add_clicked" swapped="True"/>
-                          </object>
-                        </child>
-                      </object>
-                    </child>
-                    <child>
-                      <object class="AdwEntryRow" id="exec_start_entry">
-                        <property name="title">ExecStart</property>
-                        <property name="title-selectable">True</property>
-                        <property name="use-underline">True</property>
-                        <child>
-                          <object class="GtkButton">
-                            <property name="css-classes">flat</property>
-                            <property name="icon-name">folder-open-symbolic</property>
-                            <property name="valign">center</property>
-                            <signal name="clicked" handler="exec_start_dialog_clicked" swapped="True"/>
                           </object>
                         </child>
                       </object>

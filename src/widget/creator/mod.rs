@@ -34,9 +34,10 @@ glib::wrapper! {
 }
 
 impl UnitCreatorWindow {
-    pub fn new(app_window: &AppWindow) -> Self {
+    pub fn new(app_window: &AppWindow, unit_type: &str) -> Self {
         let obj: UnitCreatorWindow = glib::Object::new();
         let _ = obj.imp().app_window.set(app_window.clone());
+        obj.imp().init_unit_creation(unit_type);
         obj
     }
 
@@ -88,6 +89,21 @@ impl UnitCreatorWindow {
     pub(crate) fn unit_names(&self) -> Result<Ref<'_, BTreeSet<String>>, CreateUnitErr> {
         self.imp().unit_file_list()
     }
+
+    pub(super) fn validate_unit_name(
+        &self,
+        entry: &adw::EntryRow,
+        entry_changed: bool,
+        fix_name_button: &gtk::Button,
+        prefix_title: &str,
+    ) -> bool {
+        self.imp()
+            .validate_unit_name(entry, entry_changed, fix_name_button, prefix_title)
+    }
+
+    fn fix_unit_name(&self, entry: &adw::EntryRow) {
+        self.imp().fix_unit_name(entry)
+    }
 }
 
 //https://www.freedesktop.org/software/systemd/man/latest/systemd.unit.html
@@ -113,8 +129,8 @@ pub const PAGE_MOUNT: &str = "mount-page";
 pub enum UnitCreateType {
     #[default]
     Service,
+    ServiceTimer,
     Timer,
-    TimerService,
     Mount,
 }
 
@@ -125,7 +141,7 @@ impl UnitCreateType {
 
     pub fn dot_suffix(&self) -> &str {
         match self {
-            UnitCreateType::Service | UnitCreateType::TimerService => ".service",
+            UnitCreateType::Service | UnitCreateType::ServiceTimer => ".service",
             UnitCreateType::Timer => ".timer",
             UnitCreateType::Mount => ".mount",
         }
@@ -137,10 +153,10 @@ impl UnitCreateType {
 
     pub fn full_name(&self, prefix: &str) -> String {
         let dot_suffix = self.dot_suffix();
-        let mut s = String::with_capacity(prefix.len() + dot_suffix.len());
-        s.push_str(prefix);
-        s.push_str(dot_suffix);
-        s
+        let mut full_name = String::with_capacity(prefix.len() + dot_suffix.len());
+        full_name.push_str(prefix.trim_ascii());
+        full_name.push_str(dot_suffix);
+        full_name
     }
 
     fn title(&self) -> String {
@@ -150,50 +166,85 @@ impl UnitCreateType {
             //Create Unit title
             UnitCreateType::Timer => pgettext("create", "Timer"),
             //Create Unit title
-            UnitCreateType::TimerService => pgettext("create", "Timer with Service"),
+            UnitCreateType::ServiceTimer => pgettext("create", "Timer with Service"),
             //Create Unit title
             UnitCreateType::Mount => pgettext("create", "Mount"),
         }
     }
-}
 
-impl From<&glib::Variant> for UnitCreateType {
-    fn from(value: &glib::Variant) -> Self {
-        match value.get::<String>() {
-            Some(s) => s.into(),
-            None => {
-                warn!("Unkown type None",);
-                UnitCreateType::Service
-            }
+    pub fn code(&self) -> &str {
+        match self {
+            UnitCreateType::Service => SERVICE,
+            UnitCreateType::Timer => TIMER,
+            UnitCreateType::ServiceTimer => SERVICE_TIMER,
+            UnitCreateType::Mount => MOUNT,
         }
     }
 }
 
-impl From<glib::GString> for UnitCreateType {
-    fn from(value: glib::GString) -> Self {
-        value.as_str().into()
-    }
-}
+const SERVICE: &str = "service";
+const TIMER: &str = "timer";
+const SERVICE_TIMER: &str = "service_timer";
+const MOUNT: &str = "mount";
 
-impl From<&str> for UnitCreateType {
-    fn from(value: &str) -> Self {
+// impl From<&str> for UnitCreateType {
+//     fn from(value: &str) -> Self {
+//         match value {
+//             SERVICE => UnitCreateType::Service,
+//             TIMER => UnitCreateType::Timer,
+//             SERVICE_TIMER => UnitCreateType::ServiceTimer,
+//             MOUNT => UnitCreateType::Mount,
+
+//             other => {
+//                 warn!("Unkown type {:?}", other);
+//                 UnitCreateType::Service
+//             }
+//         }
+//     }
+// }
+
+impl TryFrom<&str> for UnitCreateType {
+    type Error = String;
+    fn try_from(value: &str) -> Result<UnitCreateType, Self::Error> {
         match value {
-            "service" => UnitCreateType::Service,
-            "timer" => UnitCreateType::Timer,
-            "timer_service" => UnitCreateType::TimerService,
-            "mount" => UnitCreateType::Mount,
+            SERVICE => Ok(UnitCreateType::Service),
+            TIMER => Ok(UnitCreateType::Timer),
+            SERVICE_TIMER => Ok(UnitCreateType::ServiceTimer),
+            MOUNT => Ok(UnitCreateType::Mount),
 
             other => {
-                warn!("Unkown type {:?}", other);
-                UnitCreateType::Service
+                let err = format!("Unkown creation type {:?}", other);
+                warn!("{err}");
+                Err(err)
             }
         }
     }
 }
 
-impl From<String> for UnitCreateType {
-    fn from(value: String) -> Self {
-        value.as_str().into()
+impl TryFrom<String> for UnitCreateType {
+    type Error = String;
+    fn try_from(value: String) -> Result<UnitCreateType, Self::Error> {
+        value.as_str().try_into()
+    }
+}
+
+impl TryFrom<glib::GString> for UnitCreateType {
+    type Error = String;
+    fn try_from(value: glib::GString) -> Result<UnitCreateType, Self::Error> {
+        value.as_str().try_into()
+    }
+}
+impl TryFrom<&glib::Variant> for UnitCreateType {
+    type Error = String;
+    fn try_from(value: &glib::Variant) -> Result<UnitCreateType, Self::Error> {
+        match value.get::<String>() {
+            Some(s) => s.try_into(),
+            None => {
+                let err = format!("Unkown creation type varaint {:?}", value);
+                warn!("{err}");
+                Err(err)
+            }
+        }
     }
 }
 
@@ -346,9 +397,9 @@ impl PageType {
             (PageType::Start, UnitCreateType::Timer) => Some(PAGE_TIMER),
             (PageType::Start, UnitCreateType::Mount) => Some(PAGE_MOUNT),
             (PageType::Start, _) => Some(PAGE_SERVICE),
-            (PageType::Service, UnitCreateType::TimerService) => Some(PAGE_TIMER),
+            (PageType::Service, UnitCreateType::ServiceTimer) => Some(PAGE_TIMER),
             (PageType::Service, _) => Some(PageType::Launch.id()),
-            (PageType::ServiceFile, UnitCreateType::TimerService) => Some(PAGE_TIMER),
+            (PageType::ServiceFile, UnitCreateType::ServiceTimer) => Some(PAGE_TIMER),
             (PageType::ServiceFile, _) => Some(PageType::Launch.id()),
             (PageType::Timer, _) => Some(PageType::Launch.id()),
             (PageType::TimerFile, _) => Some(PageType::Launch.id()),

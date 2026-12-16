@@ -1,6 +1,6 @@
 use super::CreatorPageTimer;
 use crate::{
-    upgrade, upgrade_opt,
+    common_methods, unit_name_prefix_construct, upgrade, upgrade_opt,
     widget::creator::{
         CreateUnitErr, UnitCreateType, UnitCreatorWindow,
         common::{self},
@@ -15,6 +15,7 @@ use crate::{
     },
 };
 use adw::{prelude::*, subclass::prelude::*};
+use base::enums::UnitDBusLevel;
 use gettextrs::pgettext;
 use glib::{VariantTy, WeakRef};
 use gtk::{
@@ -68,6 +69,15 @@ pub struct CreatorPageTimerImp {
     #[template_child]
     install_group: TemplateChild<adw::PreferencesGroup>,
 
+    #[template_child]
+    unit_name_prefix_entry: TemplateChild<adw::EntryRow>,
+
+    #[template_child]
+    fix_name_button: TemplateChild<gtk::Button>,
+
+    #[template_child]
+    dbus_level_combo: TemplateChild<adw::ComboRow>,
+
     pub(super) file_data: RefCell<UnitFileData>,
 
     pub(super) window: OnceCell<WeakRef<UnitCreatorWindow>>,
@@ -76,6 +86,7 @@ pub struct CreatorPageTimerImp {
     realtime_type: Cell<RealTimeTimer>,
 
     pub list_of_timers: RefCell<Vec<(String, adw::EntryRow)>>,
+    unit_name_prefix_title: RefCell<String>,
 }
 
 #[glib::object_subclass]
@@ -155,13 +166,17 @@ impl ObjectImpl for CreatorPageTimerImp {
         event_controller.connect_leave(move |_event| {
             let this = upgrade!(this);
 
-            this.validate_unit();
+            this.validate_triggered_unit();
         });
         self.trigger_unit.add_controller(event_controller);
 
         // self.obj().connect_showing(|page| {
         // page.imp().validate();
         // });
+
+        //Entry title for unit name prefix
+        let title = pgettext("creator", "Timer Name Prefix");
+        unit_name_prefix_construct!(self, title);
     }
 }
 
@@ -169,7 +184,8 @@ impl CreatorPageTimerImp {
     pub(super) fn validate(&self) -> bool {
         let mut valid = true;
         self.validate_unit_wanted_by();
-        valid &= self.validate_unit();
+        valid &= self.validate_triggered_unit();
+        valid &= self.validate_unit_name(false);
 
         for (label, entry_row) in self.list_of_timers.borrow().iter() {
             let entry_row = entry_row.clone();
@@ -189,7 +205,7 @@ impl CreatorPageTimerImp {
         );
     }
 
-    fn validate_unit(&self) -> bool {
+    fn validate_triggered_unit(&self) -> bool {
         let preference = &self.trigger_unit.get();
         let prefix = "Unit";
         let unit_name = preference.subtitle().unwrap_or_default();
@@ -214,9 +230,9 @@ impl CreatorPageTimerImp {
                         CreateUnitErr::NoErr
                     }
                 }
-                UnitCreateType::TimerService => CreateUnitErr::NoErr,
-                ct => {
-                    error!("Invalid Creation Type {ct:?}");
+                UnitCreateType::ServiceTimer => CreateUnitErr::NoErr,
+                unit_creation_type => {
+                    error!("Invalid Creation Type \"{unit_creation_type:?}\" for Timer");
                     CreateUnitErr::NoErr
                 }
             }
@@ -415,7 +431,7 @@ impl CreatorPageTimerImp {
             UnitCreateType::Timer => {
                 self.trigger_unit.set_visible(true);
             }
-            UnitCreateType::TimerService => {
+            UnitCreateType::ServiceTimer => {
                 self.trigger_unit.set_visible(false);
                 self.trigger_unit.set_subtitle("");
                 self.file_data.borrow_mut().remove_trigger_unit();
@@ -529,7 +545,13 @@ impl CreatorPageTimerImp {
         self.update_from_unit_info();
         self.create_actions();
     }
+
+    pub(super) fn set_level(&self, level: UnitDBusLevel) {
+        self.set_dbus_level(level);
+    }
 }
+
+common_methods!(CreatorPageTimerImp);
 
 fn add_menu_item_param(menu: &gio::Menu, label: &str, action: &str, param: &str) {
     add_menu_item(menu, label, action, Some(param));

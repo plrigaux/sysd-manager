@@ -1,5 +1,5 @@
 use crate::{
-    upgrade, upgrade_opt,
+    common_methods, unit_name_prefix_construct, upgrade, upgrade_opt,
     widget::{
         self,
         creator::{
@@ -13,6 +13,7 @@ use crate::{
     },
 };
 use adw::{prelude::*, subclass::prelude::*};
+use base::enums::UnitDBusLevel;
 use gettextrs::pgettext;
 use glib::WeakRef;
 use regex::Regex;
@@ -51,19 +52,33 @@ pub struct CreatorPageMountImp {
 
     #[template_child]
     directory_mode_entry: TemplateChild<adw::EntryRow>,
+
     #[template_child]
     timeout_sec_entry: TemplateChild<adw::EntryRow>,
+
     #[template_child]
     lazy_unmount_switch: TemplateChild<adw::SwitchRow>,
+
     #[template_child]
     sloppy_options_switch: TemplateChild<adw::SwitchRow>,
+
     #[template_child]
     read_write_only_switch: TemplateChild<adw::SwitchRow>,
+
     #[template_child]
     force_unmount_switch: TemplateChild<adw::SwitchRow>,
 
     #[template_child]
     wanted_by_entry: TemplateChild<SuggestionRow>,
+
+    #[template_child]
+    unit_name_prefix_entry: TemplateChild<adw::EntryRow>,
+
+    #[template_child]
+    fix_name_button: TemplateChild<gtk::Button>,
+
+    #[template_child]
+    dbus_level_combo: TemplateChild<adw::ComboRow>,
 
     pub(super) window: OnceCell<WeakRef<UnitCreatorWindow>>,
 
@@ -74,6 +89,7 @@ pub struct CreatorPageMountImp {
 
     directory_mode_validator: OnceCell<Regex>,
     directory_mode_typing_validator: OnceCell<Regex>,
+    unit_name_prefix_title: RefCell<String>,
 }
 
 #[glib::object_subclass]
@@ -215,6 +231,10 @@ impl ObjectImpl for CreatorPageMountImp {
             this.validate_unit_wanted_by();
         });
         self.wanted_by_entry.add_controller(event_controller);
+
+        //Entry title for unit name prefix
+        let title = pgettext("creator", "Mount Name Prefix");
+        unit_name_prefix_construct!(self, title);
     }
 }
 
@@ -456,6 +476,7 @@ impl CreatorPageMountImp {
     }
 
     fn update_unit_prefix(&self, escaped_prefix: String) -> CreateUnitErr {
+        self.unit_name_prefix_entry.set_text(&escaped_prefix);
         if let Some(window) = self.window.get() {
             let window = upgrade!(window, CreateUnitErr::Unknown);
             window.update_unit_prefix(escaped_prefix)
@@ -463,7 +484,13 @@ impl CreatorPageMountImp {
             CreateUnitErr::Unknown
         }
     }
+
+    pub(super) fn set_level(&self, level: UnitDBusLevel) {
+        self.set_dbus_level(level);
+    }
 }
+
+common_methods!(CreatorPageMountImp);
 
 impl WidgetImpl for CreatorPageMountImp {}
 

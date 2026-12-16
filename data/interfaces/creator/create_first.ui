@@ -18,17 +18,9 @@
                 <child>
                   <object class="AdwEntryRow" id="unit_name_prefix_entry">
                     <property name="input-hints">lowercase</property>
+                    <property name="sensitive">False</property>
                     <property name="title">Unit Name Prefix</property>
                     <property name="use-underline">True</property>
-                    <child>
-                      <object class="GtkButton" id="fix_name_button">
-                        <property name="css-classes">circular</property>
-                        <property name="icon-name">preferences-system-symbolic</property>
-                        <property name="tooltip-text" translatable="yes" context="creator" comments="Button tooltip for the button that appears when the unit name is wrong">Automatically fix the unit name</property>
-                        <property name="valign">center</property>
-                        <property name="visible">False</property>
-                      </object>
-                    </child>
                   </object>
                 </child>
               </object>
@@ -58,7 +50,7 @@
                     <child type="prefix">
                       <object class="GtkCheckButton">
                         <property name="action-name">creator.create-unit-type-selection</property>
-                        <property name="action-target">"timer_service"</property>
+                        <property name="action-target">"tservice_timer"</property>
                         <property name="valign">center</property>
                       </object>
                     </child>
@@ -120,22 +112,6 @@
                       <object class="GtkCheckButton">
                         <property name="action-name">creator.create-unit-bus-selection</property>
                         <property name="action-target">"user"</property>
-                        <property name="valign">center</property>
-                      </object>
-                    </child>
-                  </object>
-                </child>
-              </object>
-            </child>
-            <child>
-              <object class="AdwPreferencesGroup">
-                <child>
-                  <object class="AdwActionRow">
-                    <property name="focusable">False</property>
-                    <property name="subtitle" translatable="yes" context="create_unit" comments="info subtitle">Runtime units are discarded at next reboot</property>
-                    <property name="title" translatable="yes" context="create_unit" comments="info subtitle">Runtime</property>
-                    <child type="prefix">
-                      <object class="GtkSwitch" id="runtime_switch">
                         <property name="valign">center</property>
                       </object>
                     </child>

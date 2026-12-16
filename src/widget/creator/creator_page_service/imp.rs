@@ -1,11 +1,10 @@
 use super::*;
 use crate::{
-    upgrade, upgrade_opt,
+    common_methods, unit_name_prefix_construct, upgrade, upgrade_opt,
     widget::creator::{
-        ACTION_CREATOR_UNIT_BUS, CreateUnitErr, UnitCreateType,
+        CreateUnitErr, UnitCreateType,
         common::{self},
         creator_page_service::standard_output::{StandardOutput, output_file_descriptor},
-        dbus_level::DBusLevelSelect,
         mydropdown::MyDropDown,
         suggestion::SuggestionRow,
         unit_file::{STANDARD_ERROR, STANDARD_OUTPUT, UnitFileData},
@@ -90,6 +89,9 @@ pub struct CreatorPageServiceImp {
     unit_name_prefix_entry: TemplateChild<adw::EntryRow>,
 
     #[template_child]
+    fix_name_button: TemplateChild<gtk::Button>,
+
+    #[template_child]
     dbus_level_combo: TemplateChild<adw::ComboRow>,
 
     #[template_child]
@@ -103,6 +105,7 @@ pub struct CreatorPageServiceImp {
 
     validate_cpu_quota_regex: OnceCell<Regex>,
     validate_memory_high_regex: OnceCell<Regex>,
+    unit_name_prefix_title: RefCell<String>,
 }
 
 #[glib::object_subclass]
@@ -135,9 +138,27 @@ impl ObjectImpl for CreatorPageServiceImp {
             }
         });
 
-        event_focus.connect_leave(|event| {
-            if let Some(entry) = event.widget().and_downcast_ref::<adw::EntryRow>() {
-                CreatorPageServiceImp::validate_entry_exec_start(entry);
+        let this = self.downgrade();
+        event_focus.connect_leave(move |event| {
+            if let Some(entry) = event.widget().and_downcast_ref::<adw::EntryRow>()
+                && CreatorPageServiceImp::validate_entry_exec_start(entry)
+            {
+                let text = entry.text();
+                let this = upgrade!(this);
+                if !text.is_empty()
+                    && this.unit_name_prefix_entry.text().is_empty()
+                    && let Some((_, prog)) = text.rsplit_once('/')
+                {
+                    let exec = if let Some((clean_exec, _)) =
+                        prog.split_once(|c| char::is_ascii_whitespace(&c))
+                    {
+                        clean_exec
+                    } else {
+                        prog
+                    };
+
+                    this.unit_name_prefix_entry.set_text(exec);
+                }
             }
         });
 
@@ -308,26 +329,12 @@ impl ObjectImpl for CreatorPageServiceImp {
         });
         self.wanted_by_entry.add_controller(event_controller);
 
-        let model = gio::ListStore::new::<DBusLevelSelect>();
-        for item in DBusLevelSelect::list() {
-            model.append(&item);
-        }
+        //Entry title for unit name prefix
+        let title = pgettext("creator", "Service Name Prefix");
+        unit_name_prefix_construct!(self, title);
 
-        let expression = gtk::PropertyExpression::new(
-            DBusLevelSelect::static_type(),
-            None::<gtk::Expression>,
-            "label",
-        );
-
-        self.dbus_level_combo.set_model(Some(&model));
-        self.dbus_level_combo.set_expression(Some(expression));
-
-        self.dbus_level_combo.connect_selected_notify(|row| {
-            if let Some(item) = row.selected_item().and_downcast::<DBusLevelSelect>() {
-                let key = item.key();
-                row.activate_action(ACTION_CREATOR_UNIT_BUS, Some(&key.to_variant()))
-                    .expect("Action must exist");
-            }
+        self.obj().connect_shown(move |service_page| {
+            service_page.imp().exec_start_entry.grab_focus();
         });
     }
 }
@@ -338,7 +345,8 @@ impl CreatorPageServiceImp {
     }
 
     pub(super) fn validate(&self) -> bool {
-        let valid = self.validate_exec_start();
+        let mut valid = self.validate_exec_start();
+        valid &= self.validate_unit_name(false);
         Self::validate_entry_exec_reload(&self.exec_reload_entry);
         Self::validate_working_directory(&self.working_directory_entry);
         self.validate_memory_high();
@@ -611,37 +619,26 @@ impl CreatorPageServiceImp {
         let create_type = window.creation_type();
         const DEFAULT_TARGET: &str = "default.target";
         const MULTI_USER_TARGET: &str = "multi-user.target";
-        let default_wanted_by = match (level, create_type) {
-            (_, UnitCreateType::TimerService) => "",
-            (base::enums::UnitDBusLevel::System | base::enums::UnitDBusLevel::Both, _) => {
-                MULTI_USER_TARGET
-            }
-            (base::enums::UnitDBusLevel::UserSession, _) => DEFAULT_TARGET,
-        };
 
         self.update_from_unit_info();
+
+        //Set default only if no other values are present
         match self.wanted_by_entry.text().as_str() {
             DEFAULT_TARGET | MULTI_USER_TARGET | "" => {
+                let default_wanted_by = match (level, create_type) {
+                    (_, UnitCreateType::ServiceTimer) => "",
+                    (base::enums::UnitDBusLevel::System | base::enums::UnitDBusLevel::Both, _) => {
+                        MULTI_USER_TARGET
+                    }
+                    (base::enums::UnitDBusLevel::UserSession, _) => DEFAULT_TARGET,
+                };
+
                 self.wanted_by_entry.set_text2(default_wanted_by)
             }
             _ => {}
         }
 
-        let selected_idx = self.dbus_level_combo.selected();
-
-        if let Some(model) = self.dbus_level_combo.model() {
-            for position in 0..model.n_items() {
-                if let Some(item) = model.item(position).and_downcast_ref::<DBusLevelSelect>()
-                    && item.key() == level.as_str()
-                {
-                    if position != selected_idx {
-                        self.dbus_level_combo.set_selected(position);
-                    } else {
-                        break;
-                    }
-                }
-            }
-        }
+        self.set_dbus_level(level);
     }
 }
 
@@ -940,6 +937,8 @@ impl CreatorPageServiceImp {
         self.file_data.replace(data);
     }
 }
+
+common_methods!(CreatorPageServiceImp);
 
 impl WidgetImpl for CreatorPageServiceImp {}
 

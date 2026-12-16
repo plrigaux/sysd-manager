@@ -1,8 +1,9 @@
 mod imp;
 mod mount_tools;
 mod validator;
-use crate::widget::creator::{
-    PageType, UnitCreatorWindow, unit_file_creator_page::UnitFileCreatorPage,
+use crate::{
+    common_methods_mod,
+    widget::creator::{PageType, UnitCreatorWindow, unit_file_creator_page::UnitFileCreatorPage},
 };
 use adw::prelude::NavigationPageExt;
 use glib::{WeakRef, subclass::types::ObjectSubclassIsExt};
@@ -16,9 +17,9 @@ glib::wrapper! {
 }
 
 impl CreatorPageMount {
-    pub fn new(page: PageType) -> Self {
+    pub fn new() -> Self {
         let obj: CreatorPageMount = glib::Object::new();
-        obj.set_tag(Some(page.id()));
+        obj.set_tag(Some(PageType::Mount.id()));
         obj
     }
 
@@ -41,12 +42,6 @@ impl CreatorPageMount {
     pub fn advanced_mode(&self, advanced: bool) {
         self.imp().advanced_mode(advanced);
     }
-
-    pub fn validate(&self) -> bool {
-        self.imp().validate()
-    }
-
-    pub fn set_window(&self, window: WeakRef<UnitCreatorWindow>) {
-        self.imp().set_window(window);
-    }
 }
+
+common_methods_mod!(CreatorPageMount);

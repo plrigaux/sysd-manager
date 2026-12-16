@@ -13,7 +13,7 @@ use crate::{
     widget::{
         InterPanelMessage,
         app_window::ToastAction,
-        creator::UnitCreatorWindow,
+        creator::{UnitCreateType, UnitCreatorWindow},
         info_window::InfoWindow,
         journal::list_boots::ListBootsWindow,
         preferences::data::{DbusLevel, KEY_PREF_ORIENTATION_MODE, OrientationMode, PREFERENCES},
@@ -275,19 +275,62 @@ impl ObjectImpl for AppWindowImpl {
             Some("app.signals"),
         );
 
-        main_menu.append(
-            Some(&pgettext("menu", "Create Unit")),
-            Some(ACTION_APP_CREATE_UNIT),
+        let create_unit_menu = gio::Menu::new();
+
+        create_unit_menu.append(
+            //Main menu item
+            Some(&pgettext("menu", "Create Service")),
+            Some(&format!(
+                "{}::{}",
+                ACTION_APP_CREATE_UNIT,
+                UnitCreateType::Service.code()
+            )),
         );
 
-        let menu_section = gio::Menu::new();
+        create_unit_menu.append(
+            //Main menu item
+            Some(&pgettext("menu", "Create Service & Timer")),
+            Some(&format!(
+                "{}::{}",
+                ACTION_APP_CREATE_UNIT,
+                UnitCreateType::ServiceTimer.code()
+            )),
+        );
 
+        create_unit_menu.append(
+            //Main menu item
+            Some(&pgettext("menu", "Create Timer")),
+            Some(&format!(
+                "{}::{}",
+                ACTION_APP_CREATE_UNIT,
+                UnitCreateType::Timer.code()
+            )),
+        );
+
+        create_unit_menu.append(
+            //Main menu item
+            Some(&pgettext("menu", "Create Mount")),
+            Some(&format!(
+                "{}::{}",
+                ACTION_APP_CREATE_UNIT,
+                UnitCreateType::Mount.code()
+            )),
+        );
+
+        //Main menu item
+        let item =
+            gio::MenuItem::new_submenu(Some(&pgettext("menu", "Create Unit")), &create_unit_menu);
+
+        main_menu.append_item(&item);
+
+        let menu_section = gio::Menu::new();
         //Menu item
         menu_section.append(
             Some(&pgettext("menu", "Systemd Manager")),
             Some(ACTION_APP_SYSTEMD_MANAGER),
         );
 
+        //Main menu item
         let menu_item = gio::MenuItem::new(Some(&pgettext("menu", "Daemon Reload")), None);
         menu_item.set_action_and_target_value(
             Some(ACTION_APP_DAEMON_RELOAD_BUS),
@@ -297,6 +340,7 @@ impl ObjectImpl for AppWindowImpl {
 
         //Menu item
         menu_section.append(
+            //Main menu item
             Some(&pgettext("menu", "Reset all \"failed\" state")),
             Some(ACTION_APP_SYSTEMD_MANAGER_RESET_FAILED),
         );
@@ -305,21 +349,25 @@ impl ObjectImpl for AppWindowImpl {
         let menu_section = gio::Menu::new();
 
         menu_section.append(
+            //Main menu item
             Some(&pgettext("menu", "Preferences")),
             Some("app.preferences"),
         );
 
         #[cfg(not(any(feature = "flatpak", feature = "appimage")))]
         menu_section.append(
+            //Main menu item
             Some(&pgettext("menu", "Proxy Preferences")),
             Some("app.proxy-management"),
         );
 
         menu_section.append(
+            //Main menu item
             Some(&pgettext("menu", "Keyboard Shortcuts")),
             Some("app.shortcuts"),
         );
 
+        //Main menu item
         menu_section.append(Some(&pgettext("menu", "About")), Some("app.about"));
 
         main_menu.append_section(None, &menu_section);
@@ -530,13 +578,18 @@ impl AppWindowImpl {
             let app_window = self.obj().clone();
 
             gio::ActionEntry::builder(&ACTION_APP_CREATE_UNIT[4..])
-                .activate(move |_, _action, _variant| {
-                    let list_boots_window = UnitCreatorWindow::new(&app_window);
-                    //    list_boots_window.set_transient_for(Some(&list_boots_window));
+                .activate(move |_, _action, variant| {
+                    let Some(unit_type) = variant.and_then(|v| v.get::<String>()) else {
+                        warn!("Malformed {:?}", variant);
+                        return;
+                    };
+
+                    let list_boots_window = UnitCreatorWindow::new(&app_window, &unit_type);
                     list_boots_window.set_modal(false);
 
                     list_boots_window.present();
                 })
+                .parameter_type(Some(VariantTy::STRING))
                 .build()
         };
 
@@ -607,7 +660,7 @@ impl AppWindowImpl {
 
             gio::ActionEntry::builder(&ACTION_APP_DISPLAY_UNIT[4..])
                 .activate(move |_, _action, variant| {
-                    println!("variant {:?}", variant);
+                    debug!("variant {:?}", variant);
 
                     let Some(params) = variant.and_then(|v| v.get::<Vec<String>>()) else {
                         warn!("Malformed {:?}", variant);
