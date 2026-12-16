@@ -120,7 +120,7 @@ impl UnitCreatorWindowImp {
     pub(super) fn set_creation_unit_type(&self, unit_type: UnitCreateType) {
         self.creation_type.set(unit_type);
         // self.insert_page(&unit_type);
-        self.window_title.set_subtitle(&unit_type.title());
+        self.update_window_subtitle();
 
         self.first_page().set_creation_unit_type(unit_type);
         if matches!(
@@ -129,6 +129,14 @@ impl UnitCreatorWindowImp {
         ) {
             self.service_page().set_level(self.level.get());
         }
+    }
+
+    fn update_window_subtitle(&self) {
+        self.window_title.set_subtitle(&format!(
+            "{} - {}",
+            self.creation_type.get().title(),
+            self.level.get().nice_label()
+        ));
     }
 
     fn first_page(&self) -> &UnitCreatorFirstPage {
@@ -184,11 +192,14 @@ impl UnitCreatorWindowImp {
         debug!("Set level {}", level);
         self.level.set(level);
 
-        self.service_page().set_level(level);
         let creation_window = self.obj().clone();
         glib::spawn_future_local(async move {
             creation_window.imp().fill_unit_files().await;
         });
+
+        self.update_window_subtitle();
+        self.service_page().set_level(level);
+        self.first_page().set_level(level);
     }
 
     async fn fill_unit_files(&self) {
@@ -698,6 +709,27 @@ impl ObjectImpl for UnitCreatorWindowImp {
         self.action_group
             .borrow()
             .add_action(&creation_type_selection_action);
+
+        let creation_unit_bus = settings.create_action(&ACTION_CREATOR_UNIT_BUS[8..]);
+        let creation_window = self.downgrade();
+        creation_unit_bus.connect_state_notify(move |action| {
+            let Some(state) = action.state().and_then(|state_v| state_v.get::<String>()) else {
+                warn!("No state");
+                return;
+            };
+
+            // let creation_window = creation_window.clone();
+            let creation_window = upgrade!(creation_window);
+            let level: UnitDBusLevel = state.into();
+            creation_window.set_bus_level(level);
+        });
+
+        self.action_group.borrow().add_action(&creation_unit_bus);
+
+        let unit_bus = settings.string(&ACTION_CREATOR_UNIT_BUS[8..]);
+
+        let level: UnitDBusLevel = unit_bus.into();
+        self.set_bus_level(level);
     }
 }
 

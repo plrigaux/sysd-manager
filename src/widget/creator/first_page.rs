@@ -1,5 +1,6 @@
 use crate::widget::creator::{PageType, UnitCreateType, UnitCreatorWindow};
 use adw::prelude::NavigationPageExt;
+use base::enums::UnitDBusLevel;
 use glib::{WeakRef, subclass::types::ObjectSubclassIsExt};
 use gtk::{
     glib::{self},
@@ -44,6 +45,10 @@ impl UnitCreatorFirstPage {
     pub fn set_window(&self, window: WeakRef<UnitCreatorWindow>) {
         self.imp().set_window(window);
     }
+
+    pub fn set_level(&self, level: UnitDBusLevel) {
+        self.imp().set_level(level);
+    }
 }
 
 mod imp {
@@ -55,8 +60,8 @@ mod imp {
         widget::{
             self,
             creator::{
-                ACTION_CREATOR_UNIT_BUS, CreateUnitErr, INVALID_UNIT_CHAR, UnitCreateType,
-                UnitCreatorWindow, VALID_UNIT_NAME,
+                CreateUnitErr, INVALID_UNIT_CHAR, UnitCreateType, UnitCreatorWindow,
+                VALID_UNIT_NAME,
             },
         },
     };
@@ -186,32 +191,6 @@ mod imp {
                 });
             }
 
-            let settings = new_settings();
-
-            let creation_unit_bus = settings.create_action(&ACTION_CREATOR_UNIT_BUS[8..]);
-            let first_page = self.downgrade();
-            let creation_window = window.downgrade();
-            creation_unit_bus.connect_state_notify(move |action| {
-                let Some(state) = action.state().and_then(|state_v| state_v.get::<String>()) else {
-                    warn!("No state");
-                    return;
-                };
-
-                // let creation_window = creation_window.clone();
-                let creation_window = upgrade!(creation_window);
-                let first_page = upgrade!(first_page);
-                let level: UnitDBusLevel = state.into();
-                first_page.set_level(creation_window, level);
-                glib::spawn_future_local(async move {
-                    first_page.validate_entry_changed();
-                });
-            });
-
-            let unit_bus = settings.string(&ACTION_CREATOR_UNIT_BUS[8..]);
-
-            let level: UnitDBusLevel = unit_bus.into();
-            window.set_level(level);
-
             let jailbreak: gio::ActionEntry<_> = gio::ActionEntry::builder("jailbreak-how-to")
                 .activate(|_, _, _| {
                     let launcher = gtk::UriLauncher::new(
@@ -231,15 +210,15 @@ mod imp {
 
             let action_group = window.imp().action_group.borrow().clone();
             action_group.add_action_entries([jailbreak]);
-            action_group.add_action(&creation_unit_bus);
             window.insert_action_group("creator", Some(&action_group));
-
-            let bus_level = settings.string(&ACTION_CREATOR_UNIT_BUS[8..]);
-            self.set_level(window, bus_level.into());
         }
 
-        fn set_level(&self, creation_window: UnitCreatorWindow, level: UnitDBusLevel) {
-            creation_window.set_level(level);
+        pub(super) fn set_level(&self, _level: UnitDBusLevel) {
+            let this = self.downgrade();
+            glib::spawn_future_local(async move {
+                let this = upgrade!(this);
+                this.validate_entry_changed();
+            });
         }
 
         fn is_fill_exist(&self, unit_prefix: &str) -> bool {

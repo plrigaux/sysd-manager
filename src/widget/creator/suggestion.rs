@@ -95,6 +95,16 @@ mod imp {
             }
         }
 
+        fn expression(&self) -> &gtk::PropertyExpression {
+            self.expression.get_or_init(|| {
+                gtk::PropertyExpression::new(
+                    gtk::StringObject::static_type(),
+                    None::<gtk::Expression>,
+                    "string",
+                )
+            })
+        }
+
         fn create_filter(&self) -> gtk::CustomFilter {
             let this = self.downgrade();
 
@@ -105,11 +115,7 @@ mod imp {
                     return true;
                 }
 
-                let Some(expression) = this.expression.get() else {
-                    return true;
-                };
-
-                let Some(value) = expression.evaluate(Some(object)).and_then(|value| {
+                let Some(value) = this.expression().evaluate(Some(object)).and_then(|value| {
                     value
                         .get::<String>()
                         .inspect_err(|err| error!("bad convertion {:?}", err))
@@ -301,12 +307,8 @@ mod imp {
             let obj = self.obj();
             obj.block_signal(handler_id);
 
-            let Some(expression) = self.expression.get() else {
-                error!("Suggestion Expression None");
-                return;
-            };
-
-            if let Some(value) = expression
+            if let Some(value) = self
+                .expression()
                 .evaluate(Some(&item))
                 .and_then(|v| v.get::<String>().ok())
             {
@@ -487,13 +489,8 @@ mod imp {
             });
             self.obj().add_controller(controller);
 
-            let expression = gtk::PropertyExpression::new(
-                gtk::StringObject::static_type(),
-                None::<gtk::Expression>,
-                "string",
-            );
-
-            self.obj().set_expression(expression);
+            // println!("hh");
+            // self.obj().set_expression(expression);
 
             let factory = gtk::SignalListItemFactory::new();
             factory.connect_setup(move |_factory, item| {

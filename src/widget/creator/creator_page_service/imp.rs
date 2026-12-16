@@ -2,9 +2,10 @@ use super::*;
 use crate::{
     upgrade, upgrade_opt,
     widget::creator::{
-        CreateUnitErr, UnitCreateType,
+        ACTION_CREATOR_UNIT_BUS, CreateUnitErr, UnitCreateType,
         common::{self},
         creator_page_service::standard_output::{StandardOutput, output_file_descriptor},
+        dbus_level::DBusLevelSelect,
         mydropdown::MyDropDown,
         suggestion::SuggestionRow,
         unit_file::{STANDARD_ERROR, STANDARD_OUTPUT, UnitFileData},
@@ -84,6 +85,12 @@ pub struct CreatorPageServiceImp {
 
     #[template_child]
     wanted_by_entry: TemplateChild<SuggestionRow>,
+
+    #[template_child]
+    unit_name_prefix_entry: TemplateChild<adw::EntryRow>,
+
+    #[template_child]
+    dbus_level_combo: TemplateChild<adw::ComboRow>,
 
     #[template_child]
     install_group: TemplateChild<adw::PreferencesGroup>,
@@ -300,6 +307,28 @@ impl ObjectImpl for CreatorPageServiceImp {
             this.validate_unit_wanted_by();
         });
         self.wanted_by_entry.add_controller(event_controller);
+
+        let model = gio::ListStore::new::<DBusLevelSelect>();
+        for item in DBusLevelSelect::list() {
+            model.append(&item);
+        }
+
+        let expression = gtk::PropertyExpression::new(
+            DBusLevelSelect::static_type(),
+            None::<gtk::Expression>,
+            "label",
+        );
+
+        self.dbus_level_combo.set_model(Some(&model));
+        self.dbus_level_combo.set_expression(Some(expression));
+
+        self.dbus_level_combo.connect_selected_notify(|row| {
+            if let Some(item) = row.selected_item().and_downcast::<DBusLevelSelect>() {
+                let key = item.key();
+                row.activate_action(ACTION_CREATOR_UNIT_BUS, Some(&key.to_variant()))
+                    .expect("Action must exist");
+            }
+        });
     }
 }
 
@@ -580,17 +609,39 @@ impl CreatorPageServiceImp {
     pub(crate) fn set_level(&self, level: UnitDBusLevel) {
         let window = upgrade_opt!(self.window.get());
         let create_type = window.creation_type();
+        const DEFAULT_TARGET: &str = "default.target";
+        const MULTI_USER_TARGET: &str = "multi-user.target";
         let default_wanted_by = match (level, create_type) {
             (_, UnitCreateType::TimerService) => "",
             (base::enums::UnitDBusLevel::System | base::enums::UnitDBusLevel::Both, _) => {
-                "multi-user.target"
+                MULTI_USER_TARGET
             }
-            (base::enums::UnitDBusLevel::UserSession, _) => "default.target",
+            (base::enums::UnitDBusLevel::UserSession, _) => DEFAULT_TARGET,
         };
 
         self.update_from_unit_info();
+        match self.wanted_by_entry.text().as_str() {
+            DEFAULT_TARGET | MULTI_USER_TARGET | "" => {
+                self.wanted_by_entry.set_text2(default_wanted_by)
+            }
+            _ => {}
+        }
 
-        self.wanted_by_entry.set_text(default_wanted_by);
+        let selected_idx = self.dbus_level_combo.selected();
+
+        if let Some(model) = self.dbus_level_combo.model() {
+            for position in 0..model.n_items() {
+                if let Some(item) = model.item(position).and_downcast_ref::<DBusLevelSelect>()
+                    && item.key() == level.as_str()
+                {
+                    if position != selected_idx {
+                        self.dbus_level_combo.set_selected(position);
+                    } else {
+                        break;
+                    }
+                }
+            }
+        }
     }
 }
 

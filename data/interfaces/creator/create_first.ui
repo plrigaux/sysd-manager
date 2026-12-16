@@ -99,12 +99,11 @@
                 <property name="title" translatable="yes" context="create_unit" comments="Group title">Process Management Modes</property>
                 <child>
                   <object class="AdwActionRow">
-                    <property name="activatable-widget">system_bus</property>
                     <property name="focusable">False</property>
                     <property name="subtitle" translatable="yes" context="create_unit" comments="Unit type selection">Create unit at System level</property>
                     <property name="title" translatable="yes">System</property>
                     <child type="prefix">
-                      <object class="GtkCheckButton" id="system_bus">
+                      <object class="GtkCheckButton">
                         <property name="action-name">creator.create-unit-bus-selection</property>
                         <property name="action-target">'system'</property>
                         <property name="valign">center</property>
@@ -118,7 +117,7 @@
                     <property name="subtitle" translatable="yes" context="create_unit" comments="Unit type selection">Create unit at User level</property>
                     <property name="title" translatable="yes" context="create_unit" comments="Unit type selection">User Session</property>
                     <child type="prefix">
-                      <object class="GtkCheckButton" id="session_bus">
+                      <object class="GtkCheckButton">
                         <property name="action-name">creator.create-unit-bus-selection</property>
                         <property name="action-target">"user"</property>
                         <property name="valign">center</property>
