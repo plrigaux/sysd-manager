@@ -54,7 +54,7 @@ User Session</property>
                           </object>
                         </property>
                         <property name="subtitle">Create service at System level</property>
-                        <property name="title">Process Management Mode</property>
+                        <property name="title">Instance Mode</property>
                       </object>
                     </child>
                   </object>

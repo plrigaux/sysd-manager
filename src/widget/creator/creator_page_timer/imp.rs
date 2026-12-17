@@ -176,7 +176,31 @@ impl ObjectImpl for CreatorPageTimerImp {
 
         //Entry title for unit name prefix
         let title = pgettext("creator", "Timer Name Prefix");
-        unit_name_prefix_construct!(self, title);
+        unit_name_prefix_construct!(self, title, UnitCreateType::Timer);
+
+        self.obj().connect_shown(move |timer_page| {
+            // timer_page.imp().exec_start_entry.grab_focus();
+            let Some(window) = timer_page.imp().window() else {
+                error!("No window");
+                return;
+            };
+
+            let sensitive = window.creation_type() != UnitCreateType::ServiceTimer;
+
+            timer_page
+                .imp()
+                .unit_name_prefix_entry
+                .set_sensitive(sensitive);
+            timer_page.imp().dbus_level_combo.set_sensitive(sensitive);
+
+            if window.creation_type() == UnitCreateType::ServiceTimer {
+                let unit_name_prefix = window.imp().service_page().prefix();
+                timer_page
+                    .imp()
+                    .unit_name_prefix_entry
+                    .set_text(&unit_name_prefix);
+            }
+        });
     }
 }
 
@@ -185,7 +209,11 @@ impl CreatorPageTimerImp {
         let mut valid = true;
         self.validate_unit_wanted_by();
         valid &= self.validate_triggered_unit();
-        valid &= self.validate_unit_name(false);
+        if let Some(window) = self.window()
+            && window.creation_type() != UnitCreateType::ServiceTimer
+        {
+            valid &= self.validate_unit_name(false);
+        }
 
         for (label, entry_row) in self.list_of_timers.borrow().iter() {
             let entry_row = entry_row.clone();
@@ -194,15 +222,6 @@ impl CreatorPageTimerImp {
         }
 
         valid
-    }
-
-    fn validate_unit_wanted_by(&self) {
-        common::validate_unit_common(
-            &self.wanted_by_entry.get(),
-            "WantedBy",
-            Some(&self.wanted_by_entry.text()),
-            self.window(),
-        );
     }
 
     fn validate_triggered_unit(&self) -> bool {
@@ -247,10 +266,6 @@ impl CreatorPageTimerImp {
         let is_error = matches!(name_err, CreateUnitErr::Mandatory | CreateUnitErr::NotUnit);
         CreateUnitErr::apply_validation_result_error(preference, &name_err, prefix, is_error);
         !is_error
-    }
-
-    fn window(&self) -> &WeakRef<UnitCreatorWindow> {
-        self.window.get().unwrap()
     }
 
     pub(super) fn update_from_unit_info(&self) {

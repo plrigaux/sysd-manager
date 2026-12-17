@@ -3,7 +3,7 @@ use crate::{
     widget::{
         self,
         creator::{
-            CreateUnitErr, UnitCreatorWindow, common,
+            CreateUnitErr, UnitCreateType, UnitCreatorWindow, common,
             creator_page_mount::{CreatorPageMount, mount_tools, validator},
             creator_page_timer::validator::validate_time,
             suggestion::SuggestionRow,
@@ -234,7 +234,11 @@ impl ObjectImpl for CreatorPageMountImp {
 
         //Entry title for unit name prefix
         let title = pgettext("creator", "Mount Name Prefix");
-        unit_name_prefix_construct!(self, title);
+        unit_name_prefix_construct!(self, title, UnitCreateType::Mount);
+
+        self.obj().connect_shown(move |page| {
+            page.imp().where_entry.grab_focus();
+        });
     }
 }
 
@@ -299,19 +303,6 @@ impl CreatorPageMountImp {
     pub(crate) fn set_window(&self, window: WeakRef<UnitCreatorWindow>) {
         let _ = self.window.set(window);
         self.update_from_unit_info();
-    }
-
-    fn validate_unit_wanted_by(&self) {
-        common::validate_unit_common(
-            &self.wanted_by_entry.get(),
-            "WantedBy",
-            Some(&self.wanted_by_entry.text()),
-            self.window(),
-        );
-    }
-
-    fn window(&self) -> &WeakRef<UnitCreatorWindow> {
-        self.window.get().unwrap()
     }
 
     pub(super) fn update_from_unit_info(&self) {

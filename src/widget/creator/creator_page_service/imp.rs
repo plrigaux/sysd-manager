@@ -141,7 +141,7 @@ impl ObjectImpl for CreatorPageServiceImp {
         let this = self.downgrade();
         event_focus.connect_leave(move |event| {
             if let Some(entry) = event.widget().and_downcast_ref::<adw::EntryRow>()
-                && CreatorPageServiceImp::validate_entry_exec_start(entry)
+                && CreatorPageServiceImp::validate_entry_exec_start(entry, false)
             {
                 let text = entry.text();
                 let this = upgrade!(this);
@@ -164,6 +164,10 @@ impl ObjectImpl for CreatorPageServiceImp {
 
         self.exec_start_entry.add_controller(event_focus);
 
+        self.exec_start_entry.connect_changed(move |entry| {
+            CreatorPageServiceImp::validate_entry_exec_start(entry, true);
+        });
+
         let event_focus = gtk::EventControllerFocus::new();
         event_focus.connect_enter(|event| {
             if let Some(entry) = event.widget().and_downcast_ref::<adw::EntryRow>() {
@@ -172,10 +176,13 @@ impl ObjectImpl for CreatorPageServiceImp {
         });
         event_focus.connect_leave(|event| {
             if let Some(entry) = event.widget().and_downcast_ref::<adw::EntryRow>() {
-                CreatorPageServiceImp::validate_entry_exec_reload(entry);
+                CreatorPageServiceImp::validate_entry_exec_reload(entry, false);
             }
         });
         self.exec_reload_entry.add_controller(event_focus);
+        self.exec_reload_entry.connect_changed(|entry| {
+            CreatorPageServiceImp::validate_entry_exec_reload(entry, true);
+        });
 
         let vec = vec![
             "always",
@@ -331,7 +338,7 @@ impl ObjectImpl for CreatorPageServiceImp {
 
         //Entry title for unit name prefix
         let title = pgettext("creator", "Service Name Prefix");
-        unit_name_prefix_construct!(self, title);
+        unit_name_prefix_construct!(self, title, UnitCreateType::Service);
 
         self.obj().connect_shown(move |service_page| {
             service_page.imp().exec_start_entry.grab_focus();
@@ -347,7 +354,7 @@ impl CreatorPageServiceImp {
     pub(super) fn validate(&self) -> bool {
         let mut valid = self.validate_exec_start();
         valid &= self.validate_unit_name(false);
-        Self::validate_entry_exec_reload(&self.exec_reload_entry);
+        Self::validate_entry_exec_reload(&self.exec_reload_entry, false);
         Self::validate_working_directory(&self.working_directory_entry);
         self.validate_memory_high();
         self.validate_cpu_quota();
@@ -360,18 +367,24 @@ impl CreatorPageServiceImp {
     }
 
     fn validate_exec_start(&self) -> bool {
-        Self::validate_entry_exec_start(&self.exec_start_entry)
+        Self::validate_entry_exec_start(&self.exec_start_entry, false)
     }
 
-    fn validate_entry_exec_start(entry: &adw::EntryRow) -> bool {
+    fn validate_entry_exec_start(entry: &adw::EntryRow, typing_change: bool) -> bool {
         let text = entry.text();
-        let text = text.trim();
-        entry.set_text(text);
+        let text_trimed = text.trim();
+        if text.as_str() != text_trimed {
+            entry.set_text(text_trimed);
+        }
 
-        let name_err = if text.is_empty() {
-            CreateUnitErr::Mandatory
+        let name_err = if text_trimed.is_empty() {
+            if typing_change {
+                CreateUnitErr::NoErr
+            } else {
+                CreateUnitErr::Mandatory
+            }
         } else {
-            Self::validate_exec(text)
+            Self::validate_exec(text_trimed)
         };
 
         let is_error = matches!(name_err, CreateUnitErr::Mandatory);
@@ -379,15 +392,17 @@ impl CreatorPageServiceImp {
         !is_error
     }
 
-    fn validate_entry_exec_reload(entry: &adw::EntryRow) -> bool {
+    fn validate_entry_exec_reload(entry: &adw::EntryRow, _typing_change: bool) -> bool {
         let text = entry.text();
-        let text = text.trim();
-        entry.set_text(text);
+        let text_trimed = text.trim();
+        if text.as_str() != text_trimed {
+            entry.set_text(text_trimed);
+        }
 
-        let name_err = if text.is_empty() {
+        let name_err = if text_trimed.is_empty() {
             CreateUnitErr::NoErr
         } else {
-            Self::validate_exec(text)
+            Self::validate_exec(text_trimed)
         };
 
         let is_error = matches!(name_err, CreateUnitErr::Mandatory);
@@ -591,15 +606,6 @@ impl CreatorPageServiceImp {
         self.standard_error_entry.set_visible(advanced);
     }
 
-    fn validate_unit_wanted_by(&self) {
-        common::validate_unit_common(
-            &self.wanted_by_entry.get(),
-            "WantedBy",
-            Some(&self.wanted_by_entry.text()),
-            self.window(),
-        );
-    }
-
     fn validate_unit_wants(&self) {
         let entry = self.unit_wants.get();
         common::validate_unit_common(&entry, "Wants", entry.subtitle().as_deref(), self.window());
@@ -608,10 +614,6 @@ impl CreatorPageServiceImp {
     fn validate_unit_after(&self) {
         let entry = self.unit_after.get();
         common::validate_unit_common(&entry, "After", entry.subtitle().as_deref(), self.window());
-    }
-
-    fn window(&self) -> &WeakRef<UnitCreatorWindow> {
-        self.window.get().unwrap()
     }
 
     pub(crate) fn set_level(&self, level: UnitDBusLevel) {
@@ -714,7 +716,7 @@ impl CreatorPageServiceImp {
     fn exec_dialog_clicked(
         &self,
         entry: &adw::EntryRow,
-        validate_entry: fn(&adw::EntryRow) -> bool,
+        validate_entry: fn(&adw::EntryRow, bool) -> bool,
     ) {
         let file_dialog = gtk::FileDialog::builder()
             //Button title of the executable selection widget
@@ -753,7 +755,7 @@ impl CreatorPageServiceImp {
                     escape(&mut file_path_str);
                     let entry = upgrade!(entry_wr);
                     entry.set_text(&file_path_str);
-                    (validate_entry)(&entry);
+                    (validate_entry)(&entry, false);
                 }
             }
             Err(e) => warn!("Unit File Selection Error {e:?}"),

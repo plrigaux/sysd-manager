@@ -167,7 +167,7 @@ impl UnitCreatorWindowImp {
         self.last_page.get_or_init(CreatorPageLaunch::new)
     }
 
-    fn service_page(&self) -> &CreatorPageService {
+    pub fn service_page(&self) -> &CreatorPageService {
         self.service_page.get_or_init(CreatorPageService::new)
     }
 
@@ -439,9 +439,7 @@ impl UnitCreatorWindowImp {
             }
         }
 
-        if let Some(last_page) = self.last_page.get() {
-            last_page.handle_create_after(message);
-        }
+        self.last_page().handle_create_after(message);
     }
 
     pub fn save_window_context(&self) -> Result<(), glib::BoolError> {
@@ -581,6 +579,30 @@ impl UnitCreatorWindowImp {
             }
             err => {
                 warn!("Can't fix {:?}", err)
+            }
+        }
+    }
+
+    pub(super) fn show_unit(&self, unit_create_type: Option<UnitCreateType>) {
+        let create_type = self.normalize_create_type(unit_create_type);
+        if create_type == UnitCreateType::ServiceTimer {
+            self.show_unit(Some(UnitCreateType::Service));
+            self.show_unit(Some(UnitCreateType::Timer));
+        } else {
+            let unit_name = self.unit_name(unit_create_type);
+
+            let level = self.level.get();
+
+            info!("Opening unit {:?} at level {:?}", unit_name, level);
+
+            let unit = systemd::fetch_unit(level, &unit_name)
+                .inspect_err(|e| warn!("Cli unit: {e:?}"))
+                .ok();
+
+            if let Some(app_window) = self.app_window.get() {
+                app_window.set_unit(unit.as_ref());
+            } else {
+                warn!("app_window missing");
             }
         }
     }

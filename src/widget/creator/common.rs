@@ -6,7 +6,7 @@ use tracing::{debug, error, warn};
 
 #[macro_export]
 macro_rules! unit_name_prefix_construct {
-    ($this:expr, $title:expr) => {
+    ($this:expr, $title:expr, $create_type:expr) => {
         let model = gio::ListStore::new::<$crate::widget::creator::dbus_level::DBusLevelSelect>();
         for item in $crate::widget::creator::dbus_level::DBusLevelSelect::list() {
             model.append(&item);
@@ -20,6 +20,17 @@ macro_rules! unit_name_prefix_construct {
 
         $this.dbus_level_combo.set_model(Some(&model));
         $this.dbus_level_combo.set_expression(Some(expression));
+
+        //Instance selector title for System or User Session
+        let instance_title = pgettext("creator", "Instance mode");
+        $this.dbus_level_combo.set_title(&instance_title);
+
+        //Instance selector subtitle for System or User Session. The {} is the unit type title
+        let instance_subtitle = systemd::format2!(
+            pgettext("creator", "Create {} on System or User Session Instance"),
+            $create_type.title()
+        );
+        $this.dbus_level_combo.set_subtitle(&instance_subtitle);
 
         $this.dbus_level_combo.connect_selected_notify(|row| {
             if let Some(item) =
@@ -118,7 +129,21 @@ macro_rules! common_methods {
                     }
                 }
             }
+
+            fn validate_unit_wanted_by(&self) {
+                common::validate_unit_common(
+                    &self.wanted_by_entry.get(),
+                    "WantedBy",
+                    Some(&self.wanted_by_entry.text()),
+                    self.window(),
+                );
+            }
+
+            fn window(&self) -> Option<UnitCreatorWindow> {
+                self.window.get().and_then(|w| w.upgrade())
+            }
         }
+
     };
 }
 
@@ -126,8 +151,20 @@ macro_rules! common_methods {
 macro_rules! common_methods_mod {
     ($struct_name:ident) => {
         impl $struct_name {
+            pub fn update_from_file_content(&self, content: &str) {
+                self.imp().update_from_file_content(content);
+            }
+
+            pub fn file_content(&self) -> String {
+                self.imp().file_content()
+            }
+
             pub fn validate(&self) -> bool {
                 self.imp().validate()
+            }
+
+            pub fn advanced_mode(&self, advanced: bool) {
+                self.imp().advanced_mode(advanced);
             }
 
             pub fn set_level(&self, level: base::enums::UnitDBusLevel) {
@@ -149,7 +186,7 @@ pub fn validate_unit_common(
     preference: &(impl IsA<adw::PreferencesRow> + gtk::prelude::WidgetExt),
     prefix: &str,
     unit_name: Option<&str>,
-    window: &glib::WeakRef<UnitCreatorWindow>,
+    window: Option<UnitCreatorWindow>,
 ) {
     let unit_name = unit_name.map(|s| s.trim()).unwrap_or_default();
     let name_err = if unit_name.is_empty() {
@@ -166,10 +203,10 @@ pub fn validate_unit_common(
 }
 
 pub(crate) fn is_fill_exist(
-    window: &glib::WeakRef<UnitCreatorWindow>,
+    window: Option<UnitCreatorWindow>,
     unit_name: &str,
 ) -> Result<bool, CreateUnitErr> {
-    let Some(window) = window.upgrade() else {
+    let Some(window) = window else {
         error!("No parent window");
         return Err(CreateUnitErr::Unknown);
     };

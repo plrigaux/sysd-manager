@@ -110,7 +110,7 @@ impl LaunchCreatorPageImp {
             self.daemon_reload(window.clone(), level);
         }
 
-        show_unit(&window, None);
+        window.show_unit(None);
 
         if self.close_on_create_checkbox.is_active() {
             window.close();
@@ -327,7 +327,7 @@ impl LaunchCreatorPageImp {
         let window_wr = glib::object::ObjectExt::downgrade(window);
         show_unit_button.connect_clicked(move |_| {
             let window = upgrade!(window_wr);
-            show_unit(&window, creator_type)
+            window.show_unit(creator_type)
         });
         action_row.add_suffix(&show_unit_button);
 
@@ -442,23 +442,5 @@ fn show_file(window: UnitCreatorWindow, create_type: Option<UnitCreateType>) {
                 )
             }
         });
-    }
-}
-
-fn show_unit(window: &UnitCreatorWindow, unit_create_type: Option<UnitCreateType>) {
-    let unit_name = window.unit_name(unit_create_type);
-
-    let level = window.level();
-
-    info!("Opening unit {:?} at level {:?}", unit_name, level);
-
-    let unit = systemd::fetch_unit(level, &unit_name)
-        .inspect_err(|e| warn!("Cli unit: {e:?}"))
-        .ok();
-
-    if let Some(app_window) = window.app_window() {
-        app_window.set_unit(unit.as_ref());
-    } else {
-        warn!("app_window missing");
     }
 }

@@ -33,20 +33,8 @@ impl CreatorPageTimer {
         self.imp().update_view(page);
     }
 
-    pub fn update_from_file_content(&self, content: &str) {
-        self.imp().update_from_file_content(content);
-    }
-
-    pub fn file_content(&self) -> String {
-        self.imp().file_content()
-    }
-
     pub fn set_creation_type(&self, creation_type: UnitCreateType) {
         self.imp().set_creation_type(creation_type)
-    }
-
-    pub fn advanced_mode(&self, advanced: bool) {
-        self.imp().advanced_mode(advanced);
     }
 }
 

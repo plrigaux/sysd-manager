@@ -104,6 +104,10 @@ impl UnitCreatorWindow {
     fn fix_unit_name(&self, entry: &adw::EntryRow) {
         self.imp().fix_unit_name(entry)
     }
+
+    pub fn show_unit(&self, unit_create_type: Option<UnitCreateType>) {
+        self.imp().show_unit(unit_create_type)
+    }
 }
 
 //https://www.freedesktop.org/software/systemd/man/latest/systemd.unit.html
