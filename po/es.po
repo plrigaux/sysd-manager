@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: \n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-18 11:14-0500\n"
+"POT-Creation-Date: 2026-12-18 12:34-0500\n"
 "PO-Revision-Date: 2025-08-14 23:57+0000\n"
 "Last-Translator: Anonymous <noreply@weblate.org>\n"
 "Language-Team: Spanish <https://hosted.weblate.org/projects/sysd-manager/"
@@ -273,7 +273,7 @@ msgstr "Unidad de recarga"
 #: data/interfaces/creator/create_first.ui:50
 #, fuzzy
 msgctxt "create_unit"
-msgid " Service with Timer"
+msgid "Service with Timer"
 msgstr "Gerente de servicio"
 
 #. info subtitle

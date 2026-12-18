@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version:\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-18 11:14-0500\n"
+"POT-Creation-Date: 2026-12-18 12:34-0500\n"
 "PO-Revision-Date: 2025-09-26 15:40+0000\n"
 "Last-Translator: linusmuth <tropedat@mailbox.org>\n"
 "Language-Team: German <https://hosted.weblate.org/projects/sysd-manager/"
@@ -265,7 +265,7 @@ msgstr "Lade alle Units neu"
 #. Unit type selection
 #: data/interfaces/creator/create_first.ui:50
 msgctxt "create_unit"
-msgid " Service with Timer"
+msgid "Service with Timer"
 msgstr ""
 
 #. info subtitle

@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-18 11:14-0500\n"
+"POT-Creation-Date: 2026-12-18 12:34-0500\n"
 "PO-Revision-Date: 2026-12-14 00:51+0000\n"
 "Last-Translator: Andrei Stepanov <adem@users.noreply.hosted.weblate.org>\n"
 "Language-Team: Russian <https://hosted.weblate.org/projects/sysd-manager/"
@@ -279,7 +279,7 @@ msgstr "Создать задачу по расписанию"
 #: data/interfaces/creator/create_first.ui:50
 #, fuzzy
 msgctxt "create_unit"
-msgid " Service with Timer"
+msgid "Service with Timer"
 msgstr "Менеджер служб"
 
 #. info subtitle

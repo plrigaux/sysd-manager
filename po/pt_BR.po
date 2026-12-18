@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: \n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-18 11:14-0500\n"
+"POT-Creation-Date: 2026-12-18 12:34-0500\n"
 "PO-Revision-Date: 2026-09-11 01:51+0000\n"
 "Last-Translator: John Peter Sa <johnppetersa@gmail.com>\n"
 "Language-Team: Portuguese (Brazil) <https://hosted.weblate.org/projects/sysd-"
@@ -287,7 +287,7 @@ msgstr "Criar uma tarefa agendada"
 #: data/interfaces/creator/create_first.ui:50
 #, fuzzy
 msgctxt "create_unit"
-msgid " Service with Timer"
+msgid "Service with Timer"
 msgstr "Gerente de serviço"
 
 #. info subtitle
