@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-11 10:23-0500\n"
+"POT-Creation-Date: 2026-12-18 11:14-0500\n"
 "PO-Revision-Date: 2026-09-11 01:51+0000\n"
 "Last-Translator: Magnus Vikan <dizzi90@gmail.com>\n"
 "Language-Team: Norwegian Bokmål <https://hosted.weblate.org/projects/sysd-"
@@ -51,23 +51,23 @@ msgid ""
 "at their journal logs."
 msgstr ""
 
-#: data/metainfo/io.github.plrigaux.sysd-manager.metainfo.xml:39
-#: data/metainfo/io.github.plrigaux.sysd-manager.metainfo.xml:44
+#: data/metainfo/io.github.plrigaux.sysd-manager.metainfo.xml:43
+#: data/metainfo/io.github.plrigaux.sysd-manager.metainfo.xml:48
 msgid "Unit Status"
 msgstr ""
 
-#: data/metainfo/io.github.plrigaux.sysd-manager.metainfo.xml:49
-#: data/metainfo/io.github.plrigaux.sysd-manager.metainfo.xml:54
+#: data/metainfo/io.github.plrigaux.sysd-manager.metainfo.xml:53
+#: data/metainfo/io.github.plrigaux.sysd-manager.metainfo.xml:58
 msgid "Unit Dependencies"
 msgstr "enhetsavhengigheter"
 
-#: data/metainfo/io.github.plrigaux.sysd-manager.metainfo.xml:59
-#: data/metainfo/io.github.plrigaux.sysd-manager.metainfo.xml:64
+#: data/metainfo/io.github.plrigaux.sysd-manager.metainfo.xml:63
+#: data/metainfo/io.github.plrigaux.sysd-manager.metainfo.xml:68
 msgid "Unit File"
 msgstr "enhetsfil"
 
-#: data/metainfo/io.github.plrigaux.sysd-manager.metainfo.xml:69
-#: data/metainfo/io.github.plrigaux.sysd-manager.metainfo.xml:74
+#: data/metainfo/io.github.plrigaux.sysd-manager.metainfo.xml:73
+#: data/metainfo/io.github.plrigaux.sysd-manager.metainfo.xml:78
 msgid "Unit Journal"
 msgstr "enhetsjournal"
 
@@ -79,28 +79,33 @@ msgstr ""
 "Autentisering kreves for å kjøre priviligerte systemd-kall via SysD "
 "behandlerproxy"
 
+#. top button tooltip
 #: data/interfaces/app_window.ui:42
-msgctxt "top button tooltip"
+msgctxt "main"
 msgid "Open Search Bar"
 msgstr ""
 
+#. Tooltip on Combo box to select instance
 #: data/interfaces/app_window.ui:53
-msgid "To select system or session bus"
+msgctxt "main"
+msgid "To select system and/or user session instance"
 msgstr ""
 
 #. selector of differents units list
 #: data/interfaces/app_window.ui:60
-msgctxt "menu"
+msgctxt "main"
 msgid "Curated Lists"
 msgstr ""
 
+#. tooltip on currated list button
 #: data/interfaces/app_window.ui:61
-msgctxt "tooltip"
+msgctxt "main"
 msgid "To display different units' presentation and subset"
 msgstr ""
 
+#. top button tooltip
 #: data/interfaces/app_window.ui:68
-msgctxt "top button tooltip"
+msgctxt "main"
 msgid "Refresh Unit List"
 msgstr ""
 
@@ -231,14 +236,8 @@ msgid ""
 "programs or to save files on the host system."
 msgstr ""
 
-#. Button tooltip for the button that appears when the unit name is wrong
-#: data/interfaces/creator/create_first.ui:27
-msgctxt "creator"
-msgid "Automatically fix the unit name"
-msgstr ""
-
 #. info subtitle
-#: data/interfaces/creator/create_first.ui:42
+#: data/interfaces/creator/create_first.ui:35
 msgctxt "create_unit"
 msgid "Create a task"
 msgstr ""
@@ -246,42 +245,43 @@ msgstr ""
 #. Unit type selection
 #. Panel title
 #. Prefererence group
-#: data/interfaces/creator/create_first.ui:43
+#: data/interfaces/creator/create_first.ui:36
 #: data/interfaces/creator/creator_page_service.ui:24
-#: data/interfaces/creator/creator_page_service.ui:65
+#: data/interfaces/creator/creator_page_service.ui:100
 #, fuzzy
 msgctxt "create_unit"
 msgid "Service"
 msgstr "Tjenestebehandler"
 
 #. info subtitle
-#: data/interfaces/creator/create_first.ui:56
+#: data/interfaces/creator/create_first.ui:49
 msgctxt "create_unit"
 msgid "Create a scheduled task"
 msgstr ""
 
 #. Unit type selection
-#: data/interfaces/creator/create_first.ui:57
+#: data/interfaces/creator/create_first.ui:50
+#, fuzzy
 msgctxt "create_unit"
-msgid "Timer with Service"
-msgstr ""
+msgid " Service with Timer"
+msgstr "Tjenestebehandler"
 
 #. info subtitle
-#: data/interfaces/creator/create_first.ui:70
+#: data/interfaces/creator/create_first.ui:63
 msgctxt "create_unit"
 msgid "Trigger an existing task (service)"
 msgstr ""
 
 #. Unit type selection
 #. Prefererence group
-#: data/interfaces/creator/create_first.ui:71
-#: data/interfaces/creator/creator_page_timer.ui:94
+#: data/interfaces/creator/create_first.ui:64
+#: data/interfaces/creator/creator_page_timer.ui:139
 msgctxt "create_unit"
 msgid "Timer"
 msgstr ""
 
 #. info subtitle
-#: data/interfaces/creator/create_first.ui:84
+#: data/interfaces/creator/create_first.ui:77
 msgctxt "unit creation"
 msgid "Create a mount unit"
 msgstr ""
@@ -289,112 +289,120 @@ msgstr ""
 #. Unit type selection
 #. Panel Title
 #. Preference section title
-#: data/interfaces/creator/create_first.ui:85
+#: data/interfaces/creator/create_first.ui:78
 #: data/interfaces/creator/creator_page_mount.ui:24
-#: data/interfaces/creator/creator_page_mount.ui:55
+#: data/interfaces/creator/creator_page_mount.ui:90
 msgctxt "create_unit"
 msgid "Mount"
 msgstr ""
 
 #. Group title
-#: data/interfaces/creator/create_first.ui:99
+#: data/interfaces/creator/create_first.ui:92
 msgctxt "create_unit"
 msgid "Process Management Modes"
 msgstr ""
 
 #. Unit type selection
-#: data/interfaces/creator/create_first.ui:104
+#: data/interfaces/creator/create_first.ui:96
 msgctxt "create_unit"
 msgid "Create unit at System level"
 msgstr ""
 
-#: data/interfaces/creator/create_first.ui:105
+#: data/interfaces/creator/create_first.ui:97
 msgid "System"
 msgstr ""
 
 #. Unit type selection
-#: data/interfaces/creator/create_first.ui:118
+#: data/interfaces/creator/create_first.ui:110
 msgctxt "create_unit"
 msgid "Create unit at User level"
 msgstr ""
 
 #. Unit type selection
-#: data/interfaces/creator/create_first.ui:119
+#: data/interfaces/creator/create_first.ui:111
 msgctxt "create_unit"
 msgid "User Session"
 msgstr ""
 
 #. info subtitle
-#: data/interfaces/creator/create_first.ui:136
+#: data/interfaces/creator/creator_end_page.ui:21
 msgctxt "create_unit"
 msgid "Runtime units are discarded at next reboot"
 msgstr ""
 
 #. info subtitle
-#: data/interfaces/creator/create_first.ui:137
+#: data/interfaces/creator/creator_end_page.ui:22
 msgctxt "create_unit"
 msgid "Runtime"
 msgstr ""
 
 #. Prefererence group after creation options
-#: data/interfaces/creator/creator_end_page.ui:18
+#: data/interfaces/creator/creator_end_page.ui:34
 msgctxt "create_unit"
 msgid "After creation"
 msgstr ""
 
 #. switch row subtitle
-#: data/interfaces/creator/creator_end_page.ui:23
+#: data/interfaces/creator/creator_end_page.ui:39
 msgctxt "create_unit"
 msgid "Reload systemd config"
 msgstr ""
 
 #. switch row title
-#: data/interfaces/creator/creator_end_page.ui:24
+#: data/interfaces/creator/creator_end_page.ui:40
 msgctxt "create_unit"
 msgid "Daemon Reload"
 msgstr ""
 
 #. Switch row subtitle
-#: data/interfaces/creator/creator_end_page.ui:35
+#: data/interfaces/creator/creator_end_page.ui:51
 msgctxt "create_unit"
 msgid "Start Unit after creation"
 msgstr ""
 
 #. Option to start after creation
-#: data/interfaces/creator/creator_end_page.ui:36
+#: data/interfaces/creator/creator_end_page.ui:52
 msgctxt "create_unit"
 msgid "Start"
 msgstr ""
 
 #. Creation end page action row subtitle
-#: data/interfaces/creator/creator_end_page.ui:41
+#: data/interfaces/creator/creator_end_page.ui:57
 msgctxt "create_unit"
 msgid "Close this window after successful creation"
 msgstr ""
 
 #. Creation end page action row title
-#: data/interfaces/creator/creator_end_page.ui:42
+#: data/interfaces/creator/creator_end_page.ui:58
 msgctxt ""
 "create_unit\n"
 "\n"
 msgid "Close on create"
 msgstr ""
 
+#. Button tooltip for the button that appears when the unit name is wrong
+#: data/interfaces/creator/creator_page_mount.ui:37
+#: data/interfaces/creator/creator_page_service.ui:37
+#: data/interfaces/creator/creator_page_timer.ui:36
+msgctxt "creator"
+msgid "Automatically fix the unit name"
+msgstr ""
+
 #. Preference section title
 #. Prefererence group
 #. Prefererence group title
 #. Button label on last creation page to show unit in browser
-#: data/interfaces/creator/creator_page_mount.ui:37
-#: data/interfaces/creator/creator_page_service.ui:37
-#: data/interfaces/creator/creator_page_timer.ui:37
-#: src/widget/creator/launch_creator_page.rs:427
+#: data/interfaces/creator/creator_page_mount.ui:72
+#: data/interfaces/creator/creator_page_service.ui:72
+#: data/interfaces/creator/creator_page_timer.ui:71
+#: src/widget/creator/creator_page_launch/imp.rs:320
 #, fuzzy
 msgctxt "create_unit"
 msgid "Unit"
 msgstr "enhetsfil"
 
 #. Preference Section title
-#: data/interfaces/creator/creator_page_mount.ui:98
+#: data/interfaces/creator/creator_page_mount.ui:133
 msgctxt "create_unit"
 msgid "Mount Advanced"
 msgstr ""
@@ -402,38 +410,44 @@ msgstr ""
 #. Preference Section title
 #. Prefererence group
 #. Prefererence group title
-#: data/interfaces/creator/creator_page_mount.ui:141
-#: data/interfaces/creator/creator_page_service.ui:202
-#: data/interfaces/creator/creator_page_timer.ui:118
+#: data/interfaces/creator/creator_page_mount.ui:176
+#: data/interfaces/creator/creator_page_service.ui:237
+#: data/interfaces/creator/creator_page_timer.ui:163
 msgctxt "create_unit"
 msgid "Install"
 msgstr ""
 
 #. Prefererence group
-#: data/interfaces/creator/creator_page_service.ui:179
+#: data/interfaces/creator/creator_page_service.ui:214
 msgctxt "create_unit"
 msgid "Resource Control"
 msgstr ""
 
-#. Button to add Monotonic timer
-#: data/interfaces/creator/creator_page_timer.ui:52
-msgctxt "create_unit"
-msgid "Add"
+#. split button tooltip
+#: data/interfaces/creator/creator_page_timer.ui:92
+msgctxt "creator"
+msgid "Add a monotonic timer"
 msgstr ""
 
 #. Button to add Realtime timer
-#: data/interfaces/creator/creator_page_timer.ui:60
+#: data/interfaces/creator/creator_page_timer.ui:100
 msgctxt "create_unit"
 msgid "Real-time Timer"
 msgstr ""
 
+#. split button tooltip
+#: data/interfaces/creator/creator_page_timer.ui:108
+msgctxt "creator"
+msgid "Add a real-time timer"
+msgstr ""
+
 #. Prefererence group title
-#: data/interfaces/creator/creator_page_timer.ui:81
+#: data/interfaces/creator/creator_page_timer.ui:126
 msgctxt "create_unit"
 msgid "Timer Triggers"
 msgstr ""
 
-#: data/interfaces/creator/creator_page_timer.ui:102
+#: data/interfaces/creator/creator_page_timer.ui:147
 msgid "Catch up missed runs after boot "
 msgstr ""
 
@@ -2039,53 +2053,84 @@ msgctxt "menu"
 msgid "Watch Signals"
 msgstr ""
 
-#: src/widget/app_window/imp.rs:279
+#. Main menu item
+#: src/widget/app_window/imp.rs:282
+#, fuzzy
+msgctxt "menu"
+msgid "Create Service"
+msgstr "Tjenestebehandler"
+
+#. Main menu item
+#: src/widget/app_window/imp.rs:292
+msgctxt "menu"
+msgid "Create Service & Timer"
+msgstr ""
+
+#. Main menu item
+#: src/widget/app_window/imp.rs:302
+msgctxt "menu"
+msgid "Create Timer"
+msgstr ""
+
+#. Main menu item
+#: src/widget/app_window/imp.rs:312
+msgctxt "menu"
+msgid "Create Mount"
+msgstr ""
+
+#: src/widget/app_window/imp.rs:322
 msgctxt "menu"
 msgid "Create Unit"
 msgstr ""
 
-#: src/widget/app_window/imp.rs:287
+#: src/widget/app_window/imp.rs:329
 #, fuzzy
 msgctxt "menu"
 msgid "Systemd Manager"
 msgstr "Tjenestebehandler"
 
-#: src/widget/app_window/imp.rs:291
+#. Main menu item
+#: src/widget/app_window/imp.rs:334
 msgctxt "menu"
 msgid "Daemon Reload"
 msgstr ""
 
-#: src/widget/app_window/imp.rs:300
+#. Main menu item
+#: src/widget/app_window/imp.rs:344
 msgctxt "menu"
 msgid "Reset all \"failed\" state"
 msgstr ""
 
-#: src/widget/app_window/imp.rs:308
+#. Main menu item
+#: src/widget/app_window/imp.rs:353
 msgctxt "menu"
 msgid "Preferences"
 msgstr ""
 
-#: src/widget/app_window/imp.rs:314
+#. Main menu item
+#: src/widget/app_window/imp.rs:360
 msgctxt "menu"
 msgid "Proxy Preferences"
 msgstr ""
 
-#: src/widget/app_window/imp.rs:319
+#. Main menu item
+#: src/widget/app_window/imp.rs:366
 msgctxt "menu"
 msgid "Keyboard Shortcuts"
 msgstr ""
 
-#: src/widget/app_window/imp.rs:323
+#. Main menu item
+#: src/widget/app_window/imp.rs:371
 msgctxt "menu"
 msgid "About"
 msgstr ""
 
-#: src/widget/app_window/imp.rs:704
+#: src/widget/app_window/imp.rs:760
 msgctxt "toast"
 msgid "Check Proxy"
 msgstr ""
 
-#: src/widget/app_window/imp.rs:809
+#: src/widget/app_window/imp.rs:865
 #, rust-format
 msgctxt "toast"
 msgid ""
@@ -2096,15 +2141,15 @@ msgstr ""
 #: src/widget/app_window/menu.rs:283
 msgctxt "manager"
 msgid ""
-"Need to determine the bus to use for daemon reload.\n"
+"Need to determine the instance to use for daemon reload.\n"
 "\n"
-"Please select either <b>System</b> or <b>User Session</b> bus."
+"Please select either <b>System</b> or <b>User Session</b> instance."
 msgstr ""
 
-#. Select bus Dialog Heading
+#. Select instance Dialog Heading
 #: src/widget/app_window/menu.rs:288
 msgctxt "manager"
-msgid "Select bus"
+msgid "Select instance"
 msgstr ""
 
 #: src/widget/app_window/menu.rs:297
@@ -2276,273 +2321,304 @@ msgctxt "action unit file"
 msgid "Stoping mode options"
 msgstr ""
 
-#. Title of the folder selection widget window
-#: src/widget/creator/creator_page_mount/imp.rs:234
-msgctxt "create_unit"
-msgid "Select a mount point"
-msgstr ""
-
-#. Button title of the folder selection widget
-#. Button title of the executable selection widget
-#: src/widget/creator/creator_page_mount/imp.rs:236
-#: src/widget/creator/creator_page_service/imp.rs:593
-#: src/widget/creator/creator_page_service/imp.rs:653
-msgctxt "create_unit"
-msgid "Select"
-msgstr ""
-
-#. Title of the folder selection widget window
-#: src/widget/creator/creator_page_service/imp.rs:591
-msgctxt "create_unit"
-msgid "Select a working directory"
-msgstr ""
-
-#. Title of the executable selection widget window
-#: src/widget/creator/creator_page_service/imp.rs:655
-msgctxt "create_unit"
-msgid "Select executable"
-msgstr ""
-
-#: src/widget/creator/creator_page_timer/imp.rs:587
-msgctxt "timer"
-msgid "Custom"
-msgstr ""
-
-#: src/widget/creator/creator_page_timer/imp.rs:588
-msgctxt "timer"
-msgid "Minutely"
-msgstr ""
-
-#: src/widget/creator/creator_page_timer/imp.rs:589
-msgctxt "timer"
-msgid "Hourly"
-msgstr ""
-
-#: src/widget/creator/creator_page_timer/imp.rs:590
-msgctxt "timer"
-msgid "Daily"
-msgstr ""
-
-#: src/widget/creator/creator_page_timer/imp.rs:591
-msgctxt "timer"
-msgid "Monthly"
-msgstr ""
-
-#: src/widget/creator/creator_page_timer/imp.rs:592
-msgctxt "timer"
-msgid "Weekly"
-msgstr ""
-
-#: src/widget/creator/creator_page_timer/imp.rs:593
-msgctxt "timer"
-msgid "Yearly"
-msgstr ""
-
-#: src/widget/creator/creator_page_timer/imp.rs:594
-msgctxt "timer"
-msgid "Quarterly"
-msgstr ""
-
-#: src/widget/creator/creator_page_timer/imp.rs:595
-msgctxt "timer"
-msgid "Semiannually"
-msgstr ""
-
-#: src/widget/creator/creator_page_timer.rs:80
-msgctxt "timer"
-msgid "OnActiveSec"
-msgstr ""
-
-#: src/widget/creator/creator_page_timer.rs:81
-msgctxt "timer"
-msgid "OnBootSec"
-msgstr ""
-
-#: src/widget/creator/creator_page_timer.rs:82
-msgctxt "timer"
-msgid "OnStartupSec"
-msgstr ""
-
-#: src/widget/creator/creator_page_timer.rs:83
-msgctxt "timer"
-msgid "OnUnitActiveSec"
-msgstr ""
-
-#: src/widget/creator/creator_page_timer.rs:84
-msgctxt "timer"
-msgid "OnUnitInactiveSec"
-msgstr ""
-
-#. Entry title for unit name prefix
-#: src/widget/creator/first_page.rs:144
-msgctxt "creator"
-msgid "Unit Name Prefix"
-msgstr ""
-
-#. Entry title for unit name prefix
-#: src/widget/creator/first_page.rs:148
-msgctxt "creator"
-msgid "(automatically generated )"
-msgstr ""
-
-#: src/widget/creator/imp.rs:392
-#, rust-format
-msgctxt "create"
-msgid "Unit {} Created!"
-msgstr ""
-
-#: src/widget/creator/imp.rs:399
-#, rust-format
-msgctxt "create"
-msgid "Creation Failed! {}"
-msgstr ""
-
 #. Faild to reload manager at {System or User level}
-#: src/widget/creator/launch_creator_page.rs:191
+#: src/widget/creator/creator_page_launch/imp.rs:163
 #, rust-format
 msgid "Daemon Reload failed at {} level"
 msgstr ""
 
 #. Action Row New Unit title
-#: src/widget/creator/launch_creator_page.rs:276
-#: src/widget/creator/launch_creator_page.rs:285
-#: src/widget/creator/launch_creator_page.rs:295
-#: src/widget/creator/launch_creator_page.rs:302
+#: src/widget/creator/creator_page_launch/imp.rs:276
 #, fuzzy
 msgctxt "create_unit"
 msgid "Service File"
 msgstr "Tjenestebehandler"
 
 #. Action Row New Unit title
-#: src/widget/creator/launch_creator_page.rs:312
+#: src/widget/creator/creator_page_launch/imp.rs:280
+#, fuzzy
+msgctxt "create_unit"
+msgid "Timer File"
+msgstr "Tjenestebehandler"
+
+#. Action Row New Unit title
+#: src/widget/creator/creator_page_launch/imp.rs:288
 #, fuzzy
 msgctxt "create_unit"
 msgid "Mount File"
 msgstr "enhetsfil"
 
 #. Tooltip Created new unit file
-#: src/widget/creator/launch_creator_page.rs:414
+#: src/widget/creator/creator_page_launch/imp.rs:307
 #, fuzzy
 msgctxt "create_unit"
 msgid "Show Unit File"
 msgstr "enhetsfil"
 
 #. Tooltip Created new unit
-#: src/widget/creator/launch_creator_page.rs:430
+#: src/widget/creator/creator_page_launch/imp.rs:323
 msgctxt "create_unit"
 msgid "Show Unit in Browser"
 msgstr ""
 
+#. Entry title for unit name prefix
+#: src/widget/creator/creator_page_mount/imp.rs:236
+msgctxt "creator"
+msgid "Mount Name Prefix"
+msgstr ""
+
+#. Title of the folder selection widget window
+#: src/widget/creator/creator_page_mount/imp.rs:251
+msgctxt "create_unit"
+msgid "Select a mount point"
+msgstr ""
+
+#. Button title of the folder selection widget
+#: src/widget/creator/creator_page_mount/imp.rs:253
+msgctxt "creator"
+msgid "Select"
+msgstr ""
+
+#. Entry title for unit name prefix
+#: src/widget/creator/creator_page_service/imp.rs:340
+#, fuzzy
+msgctxt "creator"
+msgid "Service Name Prefix"
+msgstr "Tjenestebehandler"
+
+#. Title of the folder selection widget window
+#: src/widget/creator/creator_page_service/imp.rs:661
+msgctxt "create_unit"
+msgid "Select a working directory"
+msgstr ""
+
+#. Button title of the folder selection widget
+#. Button title of the executable selection widget
+#: src/widget/creator/creator_page_service/imp.rs:663
+#: src/widget/creator/creator_page_service/imp.rs:723
+msgctxt "create_unit"
+msgid "Select"
+msgstr ""
+
+#. Title of the executable selection widget window
+#: src/widget/creator/creator_page_service/imp.rs:725
+msgctxt "create_unit"
+msgid "Select executable"
+msgstr ""
+
+#. self.obj().connect_showing(|page| {
+#. page.imp().validate();
+#. });
+#. Entry title for unit name prefix
+#: src/widget/creator/creator_page_timer/imp.rs:178
+msgctxt "creator"
+msgid "Timer Name Prefix"
+msgstr ""
+
+#: src/widget/creator/creator_page_timer/imp.rs:627
+msgctxt "timer"
+msgid "Custom"
+msgstr ""
+
+#: src/widget/creator/creator_page_timer/imp.rs:628
+msgctxt "timer"
+msgid "Minutely"
+msgstr ""
+
+#: src/widget/creator/creator_page_timer/imp.rs:629
+msgctxt "timer"
+msgid "Hourly"
+msgstr ""
+
+#: src/widget/creator/creator_page_timer/imp.rs:630
+msgctxt "timer"
+msgid "Daily"
+msgstr ""
+
+#: src/widget/creator/creator_page_timer/imp.rs:631
+msgctxt "timer"
+msgid "Monthly"
+msgstr ""
+
+#: src/widget/creator/creator_page_timer/imp.rs:632
+msgctxt "timer"
+msgid "Weekly"
+msgstr ""
+
+#: src/widget/creator/creator_page_timer/imp.rs:633
+msgctxt "timer"
+msgid "Yearly"
+msgstr ""
+
+#: src/widget/creator/creator_page_timer/imp.rs:634
+msgctxt "timer"
+msgid "Quarterly"
+msgstr ""
+
+#: src/widget/creator/creator_page_timer/imp.rs:635
+msgctxt "timer"
+msgid "Semiannually"
+msgstr ""
+
+#: src/widget/creator/creator_page_timer.rs:66
+msgctxt "timer"
+msgid "OnActiveSec"
+msgstr ""
+
+#: src/widget/creator/creator_page_timer.rs:67
+msgctxt "timer"
+msgid "OnBootSec"
+msgstr ""
+
+#: src/widget/creator/creator_page_timer.rs:68
+msgctxt "timer"
+msgid "OnStartupSec"
+msgstr ""
+
+#: src/widget/creator/creator_page_timer.rs:69
+msgctxt "timer"
+msgid "OnUnitActiveSec"
+msgstr ""
+
+#: src/widget/creator/creator_page_timer.rs:70
+msgctxt "timer"
+msgid "OnUnitInactiveSec"
+msgstr ""
+
+#. Entry title for unit name prefix
+#: src/widget/creator/first_page.rs:130
+msgctxt "creator"
+msgid "Unit Name Prefix"
+msgstr ""
+
+#. Entry title for unit name prefix
+#: src/widget/creator/first_page.rs:134
+msgctxt "creator"
+msgid "(automatically generated )"
+msgstr ""
+
+#: src/widget/creator/imp.rs:431
+#, rust-format
+msgctxt "create"
+msgid "Unit {} Created!"
+msgstr ""
+
+#: src/widget/creator/imp.rs:438
+#, rust-format
+msgctxt "create"
+msgid "Creation Failed! {}"
+msgstr ""
+
 #. Create Unit title
-#: src/widget/creator/mod.rs:148
+#: src/widget/creator/mod.rs:169
 msgctxt "create"
 msgid "Service"
 msgstr ""
 
 #. Create Unit title
-#: src/widget/creator/mod.rs:150
+#: src/widget/creator/mod.rs:171
 msgctxt "create"
 msgid "Timer"
 msgstr ""
 
 #. Create Unit title
-#: src/widget/creator/mod.rs:152
+#: src/widget/creator/mod.rs:173
 msgctxt "create"
 msgid "Timer with Service"
 msgstr ""
 
 #. Create Unit title
-#: src/widget/creator/mod.rs:154
+#: src/widget/creator/mod.rs:175
 msgctxt "create"
 msgid "Mount"
 msgstr ""
 
 #. Field validation message
-#: src/widget/creator/mod.rs:230
+#: src/widget/creator/mod.rs:286
 msgctxt "validator"
 msgid "Invalid character"
 msgstr ""
 
 #. Field validation message
-#: src/widget/creator/mod.rs:232
+#: src/widget/creator/mod.rs:288
 msgctxt "validator"
 msgid "Unit File already exists"
 msgstr ""
 
 #. Field validation message
-#: src/widget/creator/mod.rs:234
+#: src/widget/creator/mod.rs:290
 msgctxt "validator"
 msgid "Empty"
 msgstr ""
 
 #. Field validation message
-#: src/widget/creator/mod.rs:236
+#: src/widget/creator/mod.rs:292
 msgctxt "validator"
 msgid "File does not exist"
 msgstr ""
 
 #. Field validation message
-#: src/widget/creator/mod.rs:238
+#: src/widget/creator/mod.rs:294
 #, fuzzy
 msgctxt "validator"
 msgid "Not a File"
 msgstr "enhetsfil"
 
 #. Field validation message
-#: src/widget/creator/mod.rs:240
+#: src/widget/creator/mod.rs:296
 msgctxt "validator"
 msgid "Not an executable"
 msgstr ""
 
 #. Field validation message
-#: src/widget/creator/mod.rs:242
+#: src/widget/creator/mod.rs:298
 msgctxt "validator"
 msgid "Malformed"
 msgstr ""
 
 #. Field validation message
-#: src/widget/creator/mod.rs:244
+#: src/widget/creator/mod.rs:300
 msgctxt "validator"
 msgid "Not absolute path"
 msgstr ""
 
 #. Field validation message
-#: src/widget/creator/mod.rs:246
+#: src/widget/creator/mod.rs:302
 msgctxt "validator"
 msgid "Not a directory"
 msgstr ""
 
 #. Field validation message
-#: src/widget/creator/mod.rs:248
+#: src/widget/creator/mod.rs:304
 msgctxt "validator"
 msgid "No path specified"
 msgstr ""
 
-#: src/widget/creator/mod.rs:251
+#: src/widget/creator/mod.rs:307
 #, rust-format
 msgctxt "validator"
 msgid "Too short, under the limit of {} characters"
 msgstr ""
 
-#: src/widget/creator/mod.rs:256
+#: src/widget/creator/mod.rs:312
 #, rust-format
 msgctxt "validator"
 msgid "Too long, over the limit of {} characters"
 msgstr ""
 
-#: src/widget/creator/mod.rs:259
+#: src/widget/creator/mod.rs:315
 msgctxt "validator"
 msgid "Mandatory field"
 msgstr ""
 
 #. Field validation message
-#: src/widget/creator/mod.rs:261
+#: src/widget/creator/mod.rs:317
 msgctxt "validator"
 msgid "Unknown error"
 msgstr ""
 
 #. Field validation message
-#: src/widget/creator/mod.rs:263
+#: src/widget/creator/mod.rs:319
 msgctxt "validator"
 msgid "Not a Unit"
 msgstr ""
@@ -2862,19 +2938,19 @@ msgstr ""
 #. browser dbus option
 #: src/widget/preferences/data.rs:69
 msgctxt "dbus"
-msgid "User Session Bus"
+msgid "User Session"
 msgstr ""
 
 #. browser dbus option
 #: src/widget/preferences/data.rs:71
 msgctxt "dbus"
-msgid "System Bus"
+msgid "System"
 msgstr ""
 
 #. browser dbus option
 #: src/widget/preferences/data.rs:73
 msgctxt "dbus"
-msgid "System & User Session Bus"
+msgid "System & User Session"
 msgstr ""
 
 #. preference color scheme option
@@ -3588,90 +3664,90 @@ msgstr ""
 #. Path list column name
 #. Unit full name column name
 #: src/widget/unit_list/imp/construct.rs:325
-#: src/widget/unit_list/imp/construct.rs:810
-#: src/widget/unit_list/imp/construct.rs:829
+#: src/widget/unit_list/imp/construct.rs:818
+#: src/widget/unit_list/imp/construct.rs:837
 msgctxt "list column"
 msgid "Unit"
 msgstr ""
 
-#: src/widget/unit_list/imp/construct.rs:678
+#: src/widget/unit_list/imp/construct.rs:686
 msgctxt "list column"
 msgid "Sub"
 msgstr ""
 
-#: src/widget/unit_list/imp/construct.rs:696
+#: src/widget/unit_list/imp/construct.rs:704
 msgctxt "list column"
 msgid "Load"
 msgstr ""
 
-#: src/widget/unit_list/imp/construct.rs:714
+#: src/widget/unit_list/imp/construct.rs:722
 msgctxt "list column"
 msgid "Bus"
 msgstr ""
 
-#: src/widget/unit_list/imp/construct.rs:733
+#: src/widget/unit_list/imp/construct.rs:741
 msgctxt "list column"
 msgid "Preset"
 msgstr ""
 
-#: src/widget/unit_list/imp/construct.rs:752
+#: src/widget/unit_list/imp/construct.rs:760
 msgctxt "list column"
 msgid "State"
 msgstr ""
 
-#: src/widget/unit_list/imp/construct.rs:771
+#: src/widget/unit_list/imp/construct.rs:779
 msgctxt "list column"
 msgid "Active"
 msgstr ""
 
-#: src/widget/unit_list/imp/construct.rs:790
+#: src/widget/unit_list/imp/construct.rs:798
 msgctxt "list column"
 msgid "Description"
 msgstr ""
 
-#: src/widget/unit_list/imp/construct.rs:848
+#: src/widget/unit_list/imp/construct.rs:856
 msgctxt "list column"
 msgid "Type"
 msgstr ""
 
 #. Socket list column name
-#: src/widget/unit_list/imp/construct.rs:858
+#: src/widget/unit_list/imp/construct.rs:866
 msgctxt "list column"
 msgid "Listen Type"
 msgstr ""
 
 #. Socket list column name
-#: src/widget/unit_list/imp/construct.rs:868
+#: src/widget/unit_list/imp/construct.rs:876
 msgctxt "list column"
 msgid "Listen"
 msgstr ""
 
 #. Timer list column name
-#: src/widget/unit_list/imp/construct.rs:879
+#: src/widget/unit_list/imp/construct.rs:887
 msgctxt "list column"
 msgid "Next"
 msgstr ""
 
 #. Timer list column name
-#: src/widget/unit_list/imp/construct.rs:889
+#: src/widget/unit_list/imp/construct.rs:897
 msgctxt "list column"
 msgid "Left"
 msgstr ""
 
 #. Timer list column name
-#: src/widget/unit_list/imp/construct.rs:899
+#: src/widget/unit_list/imp/construct.rs:907
 msgctxt "list column"
 msgid "Last"
 msgstr ""
 
 #. Timer list column name
-#: src/widget/unit_list/imp/construct.rs:908
+#: src/widget/unit_list/imp/construct.rs:916
 msgctxt "list column"
 msgid "Passed"
 msgstr ""
 
 #. Timer list column name
-#: src/widget/unit_list/imp/construct.rs:919
+#: src/widget/unit_list/imp/construct.rs:927
 msgctxt "list column"
 msgid "Activates"
 msgstr ""
@@ -3709,42 +3785,42 @@ msgid ""
 msgstr ""
 
 #. Unit list summary long description
-#: src/widget/unit_list/imp.rs:2192
+#: src/widget/unit_list/imp.rs:2184
 #, rust-format
 msgctxt "browser"
 msgid "{} Loaded Units"
 msgstr ""
 
 #. Unit list summary medium description
-#: src/widget/unit_list/imp.rs:2197
+#: src/widget/unit_list/imp.rs:2189
 #, rust-format
 msgctxt "browser"
 msgid "{} Loaded"
 msgstr ""
 
 #. Unit list summary long description
-#: src/widget/unit_list/imp.rs:2210
+#: src/widget/unit_list/imp.rs:2202
 #, fuzzy, rust-format
 msgctxt "browser"
 msgid "{} Units Files"
 msgstr "enhetsfil"
 
 #. Unit list summary medium description
-#: src/widget/unit_list/imp.rs:2215
+#: src/widget/unit_list/imp.rs:2207
 #, fuzzy, rust-format
 msgctxt "browser"
 msgid "{} Files"
 msgstr "enhetsfil"
 
 #. Unit list summary long description
-#: src/widget/unit_list/imp.rs:2227
+#: src/widget/unit_list/imp.rs:2219
 #, rust-format
 msgctxt "browser"
 msgid "{} Total units displayed"
 msgstr ""
 
 #. Unit list summary medium description
-#: src/widget/unit_list/imp.rs:2233
+#: src/widget/unit_list/imp.rs:2225
 #, fuzzy, rust-format
 msgctxt "browser"
 msgid "{} Units"
