@@ -8,7 +8,7 @@ msgstr ""
 "Project-Id-Version: \n"
 "Report-Msgid-Bugs-To: \n"
 "POT-Creation-Date: 2026-12-18 12:34-0500\n"
-"PO-Revision-Date: 2026-12-18 17:47+0000\n"
+"PO-Revision-Date: 2026-12-18 18:10+0000\n"
 "Last-Translator: Pier <491172+plrigaux@users.noreply.github.com>\n"
 "Language-Team: French <https://hosted.weblate.org/projects/sysd-manager/"
 "translation/fr/>\n"
@@ -275,10 +275,9 @@ msgstr "Créer une tâche planifiée"
 
 #. Unit type selection
 #: data/interfaces/creator/create_first.ui:50
-#, fuzzy
 msgctxt "create_unit"
 msgid "Service with Timer"
-msgstr " Services avec Timer"
+msgstr "Services avec Timer"
 
 #. info subtitle
 #: data/interfaces/creator/create_first.ui:63
@@ -440,7 +439,7 @@ msgstr "Contrôle des ressources"
 #: data/interfaces/creator/creator_page_timer.ui:92
 msgctxt "creator"
 msgid "Add a monotonic timer"
-msgstr "Ajouter un monotonic timer"
+msgstr "Ajouter un minuteur monotone"
 
 #. Button to add Realtime timer
 #: data/interfaces/creator/creator_page_timer.ui:100
@@ -452,7 +451,7 @@ msgstr "Timer temps réel"
 #: data/interfaces/creator/creator_page_timer.ui:108
 msgctxt "creator"
 msgid "Add a real-time timer"
-msgstr "Ajouter un timer temps réel"
+msgstr "Ajouter un minuteur temps réel"
 
 #. Prefererence group title
 #: data/interfaces/creator/creator_page_timer.ui:126
