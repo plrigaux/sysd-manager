@@ -15,6 +15,7 @@ If this project saves you or your company time, consider [sponsoring](https://gi
 - Create Service: Improve default WantedBy targets for User interface and time triggered Services
 [Issue 93](https://github.com/plrigaux/sysd-manager/issues/93)
 - UX Change the Unit Creation flow and menu opening
+- Russian translation
 
 ### Fixed
 - Create Timer: Fix OnCalendar validator [Issue 91](https://github.com/plrigaux/sysd-manager/issues/91)

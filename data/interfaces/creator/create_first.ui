@@ -15,6 +15,7 @@
             <property name="spacing">12</property>
             <child>
               <object class="AdwPreferencesGroup">
+                <property name="visible">False</property>
                 <child>
                   <object class="AdwEntryRow" id="unit_name_prefix_entry">
                     <property name="input-hints">lowercase</property>
