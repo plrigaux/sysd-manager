@@ -250,7 +250,7 @@ impl CreatorPageMountImp {
             //Title of the folder selection widget window
             .title(pgettext("create_unit", "Select a mount point"))
             //Button title of the folder selection widget
-            .accept_label(pgettext("create_unit", "Select"))
+            .accept_label(pgettext("creator", "Select"))
             .build();
 
         let create_service_page = self.obj().clone();

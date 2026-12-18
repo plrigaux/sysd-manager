@@ -66,11 +66,11 @@ impl DbusLevel {
     pub fn label(&self) -> String {
         match self {
             //browser dbus option
-            DbusLevel::UserSession => pgettext("dbus", "User Session Bus"),
+            DbusLevel::UserSession => pgettext("dbus", "User Session"),
             //browser dbus option
-            DbusLevel::System => pgettext("dbus", "System Bus"),
+            DbusLevel::System => pgettext("dbus", "System"),
             //browser dbus option
-            DbusLevel::SystemAndSession => pgettext("dbus", "System & User Session Bus"),
+            DbusLevel::SystemAndSession => pgettext("dbus", "System & User Session"),
         }
     }
 }

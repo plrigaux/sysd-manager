@@ -132,9 +132,11 @@ impl UnitCreatorWindowImp {
             }
             Err(_) => PageType::Start,
         };
-
         self.set_page_type(page);
-        self.navigation.push_by_tag(page.id());
+        //FIXME Workaround Adwaita-CRITICAL ** Page with the tag 'first-page' is already in navigation stack
+        if page != PageType::Start {
+            self.navigation.push_by_tag(page.id());
+        }
     }
 
     pub(super) fn set_creation_unit_type(&self, unit_type: UnitCreateType) {
@@ -619,7 +621,7 @@ impl ObjectImpl for UnitCreatorWindowImp {
             UnitFileCreatorPage::new(self.obj().downgrade(), PageType::ServiceFile);
         let timer_file_page = UnitFileCreatorPage::new(self.obj().downgrade(), PageType::TimerFile);
 
-        self.navigation.push(self.first_page());
+        self.navigation.add(self.first_page());
         self.navigation.add(self.last_page());
         self.navigation.add(self.timer_page());
         self.navigation.add(self.service_page());

@@ -280,12 +280,12 @@ fn system_user_dialog(
                 //Select bus Dialog Body
                 let body = pgettext(
                     "manager",
-                    "Need to determine the bus to use for daemon reload.\n\n\
-                        Please select either <b>System</b> or <b>User\u{00A0}Session</b> bus.",
+                    "Need to determine the instance to use for daemon reload.\n\n\
+                        Please select either <b>System</b> or <b>User\u{00A0}Session</b> instance.",
                 );
 
-                //Select bus Dialog Heading
-                let heading = pgettext("manager", "Select bus");
+                //Select instance Dialog Heading
+                let heading = pgettext("manager", "Select instance");
                 let alert = adw::AlertDialog::builder()
                     .heading(heading)
                     .body_use_markup(true)

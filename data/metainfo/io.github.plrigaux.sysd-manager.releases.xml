@@ -1,6 +1,27 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!--File generated from CHANGELOG.md-->
 <releases>
+	<release version="2.28.0" date="2026-12-18">
+		<description>
+			<p>Changed</p>
+			<ul>
+				<li>Create Service: Improve default WantedBy targets for User interface and time
+triggered Services [Issue 93]</li>
+				<li>UX Change the Unit creation flow and menu opening</li>
+			</ul>
+			<p>Fixed</p>
+			<ul>
+				<li>Create Timer: Fix OnCalendar validator [Issue 91]</li>
+				<li>Create Service &amp; Timer: Fix incorrect filenames and labels [Issue 92]</li>
+				<li>Fix Unit Name sorting in the browser</li>
+			</ul>
+		</description>
+		<issues>
+			<issue url="https://github.com/plrigaux/sysd-manager/issues/93">Issue 93</issue>
+			<issue url="https://github.com/plrigaux/sysd-manager/issues/91">Issue 91</issue>
+			<issue url="https://github.com/plrigaux/sysd-manager/issues/92">Issue 92</issue>
+		</issues>
+	</release>
 	<release version="2.27.4" date="2026-12-11">
 		<description>
 			<p>Changed</p>

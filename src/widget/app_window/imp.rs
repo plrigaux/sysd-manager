@@ -727,7 +727,10 @@ impl AppWindowImpl {
             &["<Ctrl>r"],
         );
         application.set_accels_for_action(ACTION_FIND_IN_TEXT_OPEN, &["<Shift><Ctrl>f"]);
-        application.set_accels_for_action(ACTION_APP_CREATE_UNIT, &["<Shift><Ctrl>c"]);
+        application.set_accels_for_action(
+            &format!("{}::{}", ACTION_APP_CREATE_UNIT, "any"),
+            &["<Shift><Ctrl>c"],
+        );
         application.set_accels_for_action("win.close", &["<Ctrl>w"]);
 
         for ui in UnitCuratedList::iter() {
