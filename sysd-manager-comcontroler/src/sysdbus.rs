@@ -1,6 +1,7 @@
 //! Dbus abstraction
 //! Documentation can be found at https://www.freedesktop.org/wiki/Software/systemd/dbus/
 pub(super) mod dbus_proxies;
+#[cfg(not(any(feature = "flatpak", feature = "appimage")))]
 pub(super) mod to_proxy;
 pub(crate) mod watcher;
 
