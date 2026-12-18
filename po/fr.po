@@ -8,7 +8,7 @@ msgstr ""
 "Project-Id-Version: \n"
 "Report-Msgid-Bugs-To: \n"
 "POT-Creation-Date: 2026-12-18 11:14-0500\n"
-"PO-Revision-Date: 2026-12-11 15:24+0000\n"
+"PO-Revision-Date: 2026-12-18 17:47+0000\n"
 "Last-Translator: Pier <491172+plrigaux@users.noreply.github.com>\n"
 "Language-Team: French <https://hosted.weblate.org/projects/sysd-manager/"
 "translation/fr/>\n"
@@ -17,7 +17,7 @@ msgstr ""
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=2; plural=n > 1;\n"
-"X-Generator: Weblate 2026.12.2.dev0\n"
+"X-Generator: Weblate 2027.1.0.dev0\n"
 
 #. Desktop File Name please do not translate
 #: data/applications/io.github.plrigaux.sysd-manager.desktop:3
@@ -84,28 +84,24 @@ msgstr ""
 
 #. top button tooltip
 #: data/interfaces/app_window.ui:42
-#, fuzzy
 msgctxt "main"
 msgid "Open Search Bar"
 msgstr "Ouvrir la barre de recherche"
 
 #. Tooltip on Combo box to select instance
 #: data/interfaces/app_window.ui:53
-#, fuzzy
 msgctxt "main"
 msgid "To select system and/or user session instance"
-msgstr "Pour sélectionner le bus système ou session"
+msgstr "Pour sélectionner une instance de système et/ou de session utilisateur"
 
 #. selector of differents units list
 #: data/interfaces/app_window.ui:60
-#, fuzzy
 msgctxt "main"
 msgid "Curated Lists"
 msgstr "Listes organisées"
 
 #. tooltip on currated list button
 #: data/interfaces/app_window.ui:61
-#, fuzzy
 msgctxt "main"
 msgid "To display different units' presentation and subset"
 msgstr ""
@@ -113,7 +109,6 @@ msgstr ""
 
 #. top button tooltip
 #: data/interfaces/app_window.ui:68
-#, fuzzy
 msgctxt "main"
 msgid "Refresh Unit List"
 msgstr "Rafraîchir la liste des unités"
@@ -280,10 +275,9 @@ msgstr "Créer une tâche planifiée"
 
 #. Unit type selection
 #: data/interfaces/creator/create_first.ui:50
-#, fuzzy
 msgctxt "create_unit"
 msgid " Service with Timer"
-msgstr "Gestionnaire de services"
+msgstr " Services avec Timer"
 
 #. info subtitle
 #: data/interfaces/creator/create_first.ui:63
@@ -445,7 +439,7 @@ msgstr "Contrôle des ressources"
 #: data/interfaces/creator/creator_page_timer.ui:92
 msgctxt "creator"
 msgid "Add a monotonic timer"
-msgstr ""
+msgstr "Ajouter un monotonic timer"
 
 #. Button to add Realtime timer
 #: data/interfaces/creator/creator_page_timer.ui:100
@@ -455,10 +449,9 @@ msgstr "Timer temps réel"
 
 #. split button tooltip
 #: data/interfaces/creator/creator_page_timer.ui:108
-#, fuzzy
 msgctxt "creator"
 msgid "Add a real-time timer"
-msgstr "Timer temps réel"
+msgstr "Ajouter un timer temps réel"
 
 #. Prefererence group title
 #: data/interfaces/creator/creator_page_timer.ui:126
@@ -2116,31 +2109,27 @@ msgstr "Monitorer les signaux"
 
 #. Main menu item
 #: src/widget/app_window/imp.rs:282
-#, fuzzy
 msgctxt "menu"
 msgid "Create Service"
-msgstr "Créer fichier"
+msgstr "Créer un service"
 
 #. Main menu item
 #: src/widget/app_window/imp.rs:292
-#, fuzzy
 msgctxt "menu"
 msgid "Create Service & Timer"
-msgstr "Créer une unité de type timer ou service"
+msgstr "Créer Service et Timer"
 
 #. Main menu item
 #: src/widget/app_window/imp.rs:302
-#, fuzzy
 msgctxt "menu"
 msgid "Create Timer"
-msgstr "Créer fichier"
+msgstr "Créer un Timer"
 
 #. Main menu item
 #: src/widget/app_window/imp.rs:312
-#, fuzzy
 msgctxt "menu"
 msgid "Create Mount"
-msgstr "Créer une Unité"
+msgstr "Créer un Mount"
 
 #: src/widget/app_window/imp.rs:322
 msgctxt "menu"
@@ -2204,25 +2193,23 @@ msgstr ""
 "Raison : <red>{}</red>."
 
 #: src/widget/app_window/menu.rs:283
-#, fuzzy
 msgctxt "manager"
 msgid ""
 "Need to determine the instance to use for daemon reload.\n"
 "\n"
 "Please select either <b>System</b> or <b>User Session</b> instance."
 msgstr ""
-"Il est nécessaire de déterminer le bus à utiliser pour le rechargement du "
-"daemon.\n"
+"Il est nécessaire de déterminer l'instance à utiliser pour le rechargement "
+"du daemon.\n"
 "\n"
-"Veuillez sélectionner le bus <b>Système</b> ou le bus <b>Session "
+"Veuillez sélectionner l'instance <b>Système</b> ou le bus <b>Session "
 "utilisateur</b>."
 
 #. Select instance Dialog Heading
 #: src/widget/app_window/menu.rs:288
-#, fuzzy
 msgctxt "manager"
 msgid "Select instance"
-msgstr "Choisir la police"
+msgstr "Choisir l'instance"
 
 #: src/widget/app_window/menu.rs:297
 msgctxt "manager"
@@ -2409,10 +2396,9 @@ msgstr "Fichier Service"
 
 #. Action Row New Unit title
 #: src/widget/creator/creator_page_launch/imp.rs:280
-#, fuzzy
 msgctxt "create_unit"
 msgid "Timer File"
-msgstr "Déclencheurs"
+msgstr "Fichier Timer"
 
 #. Action Row New Unit title
 #: src/widget/creator/creator_page_launch/imp.rs:288
@@ -2434,10 +2420,9 @@ msgstr "Afficher l'unité dans le navigateur"
 
 #. Entry title for unit name prefix
 #: src/widget/creator/creator_page_mount/imp.rs:236
-#, fuzzy
 msgctxt "creator"
 msgid "Mount Name Prefix"
-msgstr "Préfixe du nom de l'unité"
+msgstr "Préfixe du nom du Mount"
 
 #. Title of the folder selection widget window
 #: src/widget/creator/creator_page_mount/imp.rs:251
@@ -2447,17 +2432,15 @@ msgstr "Sélectionnez un point de montage"
 
 #. Button title of the folder selection widget
 #: src/widget/creator/creator_page_mount/imp.rs:253
-#, fuzzy
 msgctxt "creator"
 msgid "Select"
 msgstr "Sélectionner"
 
 #. Entry title for unit name prefix
 #: src/widget/creator/creator_page_service/imp.rs:340
-#, fuzzy
 msgctxt "creator"
 msgid "Service Name Prefix"
-msgstr "Préfixe du nom de l'unité"
+msgstr "Préfixe du nom du Service"
 
 #. Title of the folder selection widget window
 #: src/widget/creator/creator_page_service/imp.rs:661
@@ -2484,10 +2467,9 @@ msgstr "Sélectionner l'exécutable"
 #. });
 #. Entry title for unit name prefix
 #: src/widget/creator/creator_page_timer/imp.rs:178
-#, fuzzy
 msgctxt "creator"
 msgid "Timer Name Prefix"
-msgstr "Préfixe du nom de l'unité"
+msgstr "Préfixe du nom du Timer"
 
 #: src/widget/creator/creator_page_timer/imp.rs:627
 msgctxt "timer"
@@ -3015,24 +2997,21 @@ msgstr "Ajouter {} aux Favoris"
 
 #. browser dbus option
 #: src/widget/preferences/data.rs:69
-#, fuzzy
 msgctxt "dbus"
 msgid "User Session"
 msgstr "Session utilisateur"
 
 #. browser dbus option
 #: src/widget/preferences/data.rs:71
-#, fuzzy
 msgctxt "dbus"
 msgid "System"
 msgstr "Système"
 
 #. browser dbus option
 #: src/widget/preferences/data.rs:73
-#, fuzzy
 msgctxt "dbus"
 msgid "System & User Session"
-msgstr "Bus système et Bus session utilisateur"
+msgstr "Système et session utilisateur"
 
 #. preference color scheme option
 #: src/widget/preferences/data.rs:166
