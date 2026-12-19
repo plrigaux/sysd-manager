@@ -483,19 +483,21 @@ def deploy():
 
     # git push -u origin master
 
+    version = bcommon.get_version_tag()
+
     bcommon.cmd_run(
         ["git", "config", "pull.rebase", "true"], cwd=FLATHUB_DIR, on_fail_exit=False
     )
 
     bcommon.cmd_run(
-        ["git", "merge", "origin/master"], cwd=FLATHUB_DIR, on_fail_exit=False
+        ["git", "merge", "origin/master", "-m", f"pre {version}"],
+        cwd=FLATHUB_DIR,
+        on_fail_exit=False,
     )
 
     bcommon.cmd_run(["git", "pull"], cwd=FLATHUB_DIR, on_fail_exit=False)
 
     set_manifest(True, FLATHUB_DIR)
-
-    version = bcommon.get_version_tag()
 
     bcommon.cmd_run(
         ["git", "commit", "-a", "-m", version], cwd=FLATHUB_DIR, on_fail_exit=False
