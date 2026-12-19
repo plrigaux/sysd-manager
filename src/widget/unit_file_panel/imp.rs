@@ -4,9 +4,7 @@ use crate::{
         ACTION_APP_DAEMON_RELOAD_BUS, ACTION_SAVE_UNIT_FILE, SETTING_FIND_IN_TEXT,
         UNIT_FILE_LINE_NUMBER_ACTION,
     },
-    systemd::{
-        self, data::UnitInfo, errors::SystemdErrors, generate_file_uri, sysd_proxy_service_name,
-    },
+    systemd::{self, data::UnitInfo, errors::SystemdErrors, generate_file_uri},
     systemd_gui::{self},
     upgrade,
     utils::font_management::set_text_view_font_display,
@@ -301,7 +299,7 @@ impl UnitFilePanelImp {
 
                         // Service Name
                         // Action Start it or install it
-                        let service_name = sysd_proxy_service_name();
+                        let service_name = service_name();
                         let app_window = self.app_window.get();
                         let dialog = flatpak::proxy_service_not_started(&service_name, app_window);
                         let window = self.app_window.get().expect("AppWindow supposed to be set");
@@ -331,6 +329,14 @@ impl UnitFilePanelImp {
             }
         };
     }
+}
+
+fn service_name() -> String {
+    #[cfg(not(any(feature = "flatpak", feature = "appimage")))]
+    let service_name = systemd::sysd_proxy_service_name();
+    #[cfg(any(feature = "flatpak", feature = "appimage"))]
+    let service_name = "No Proxy Service".to_string();
+    service_name
 }
 
 macro_rules! get_unit {
@@ -1043,7 +1049,7 @@ impl UnitFilePanelImp {
                         SystemdErrors::ZFdoServiceUnknown(_s) => {
                             // Service Name
                             // Action Start it or install it
-                            let service_name = sysd_proxy_service_name();
+                            let service_name = service_name();
                             let app_window = file_panel.imp().app_window.get();
                             let dialog =
                                 flatpak::proxy_service_not_started(&service_name, app_window);

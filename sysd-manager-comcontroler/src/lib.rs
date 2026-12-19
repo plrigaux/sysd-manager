@@ -44,7 +44,7 @@ use std::{
     time::Duration,
 };
 pub use sysdbus::{
-    get_unit_file_state, list_units_description_and_state_async, sysd_proxy_service_name,
+    get_unit_file_state, list_units_description_and_state_async,
     watcher::{SystemdSignal, SystemdSignalRow, init_signal_watcher},
 };
 use tokio::{
@@ -54,6 +54,9 @@ use tokio::{
 };
 use tracing::{error, info, warn};
 use zbus::OwnedVariant;
+
+#[cfg(not(any(feature = "flatpak", feature = "appimage")))]
+pub use sysdbus::sysd_proxy_service_name;
 
 #[cfg(not(any(feature = "flatpak", feature = "appimage")))]
 pub use sysdbus::shut_down_sysd_proxy;
