@@ -28,7 +28,7 @@ use crate::{
             KEY_PREF_UNIT_LIST_DISPLAY_COLORS, PREFERENCES,
         },
         unit_list::{
-            COL_ID_UNIT, MEDIUM_THRESHOLD, UnitCuratedList, UnitListPanel,
+            COL_ID_UNIT, MEDIUM_THRESHOLD, UnitChange, UnitCuratedList, UnitListPanel,
             column::SysdColumn,
             filter::{
                 UnitListFilterWindow, custom_bool, custom_num, custom_str, filter_active_state,
@@ -782,7 +782,7 @@ impl UnitListPanelImp {
         if let Some(unit) = self.tracker.borrow().get(unit) {
             self.unit.replace(Some(unit.clone()));
         } else {
-            self.add_one_unit(unit, true);
+            self.add_one_unit(unit, UnitChange::Add);
         }
 
         let this = self.downgrade();
@@ -886,12 +886,12 @@ impl UnitListPanelImp {
         match signal {
             SystemdSignal::UnitNew(unit_dbus_level, unit_name) => {
                 let unit = UnitInfo::from_unit_key(&unit_name, unit_dbus_level);
-                self.add_one_unit(&unit, true);
+                self.add_one_unit(&unit, UnitChange::Add);
             }
 
             SystemdSignal::UnitRemoved(unit_dbus_level, unit_name) => {
                 let unit = UnitInfo::from_unit_key(&unit_name, unit_dbus_level);
-                self.add_one_unit(&unit, false);
+                self.add_one_unit(&unit, UnitChange::Update);
             }
 
             _ => {}
@@ -933,7 +933,7 @@ impl UnitListPanelImp {
         }
     }
 
-    pub(super) fn add_one_unit(&self, unit: &UnitInfo, add_unit: bool) {
+    pub(super) fn add_one_unit(&self, unit: &UnitInfo, change: UnitChange) {
         let view = self.selected_list_view.get();
 
         if !self.can_add_unit_to_view(view, unit) {
@@ -946,58 +946,71 @@ impl UnitListPanelImp {
         //TODO need set of use cases to test
         glib::spawn_future_local(async move {
             let this = upgrade!(panel);
-            if add_unit {
-                info!("Adding unit {} {:?}", unit.dbus_level(), unit.primary());
+            match change {
+                UnitChange::Add => {
+                    info!("Adding unit {} {:?}", unit.dbus_level(), unit.primary());
+                    let update = {
+                        let mut tracker = this.tracker.borrow_mut();
 
-                let mut tracker = this.tracker.borrow_mut();
+                        match tracker.entry(&unit) {
+                            hash_map::Entry::Occupied(_occupied_entry) => {
+                                info!(
+                                    "Adding Existing unit {} {:?}",
+                                    unit.dbus_level(),
+                                    unit.primary()
+                                );
+                                true
+                            }
+                            hash_map::Entry::Vacant(vacant_entry) => {
+                                let list_store = this.list_store();
 
-                match tracker.entry(&unit) {
-                    hash_map::Entry::Occupied(_occupied_entry) => {
-                        warn!(
-                            "Occupied Adding unit {} {:?}",
-                            unit.dbus_level(),
-                            unit.primary()
-                        );
-                    }
-                    hash_map::Entry::Vacant(vacant_entry) => {
-                        let list_store = this.list_store();
+                                list_store.insert_sorted(&unit, data::compare_units_func);
+                                vacant_entry.insert(unit.clone());
 
-                        list_store.insert_sorted(&unit, data::compare_units_func);
-                        vacant_entry.insert(unit.clone());
+                                if LoadState::Loaded == unit.load_state() {
+                                    let count = this.unit_loaded_count.get();
+                                    this.set_loaded_units_count(count + 1)
+                                }
 
-                        if LoadState::Loaded == unit.load_state() {
-                            let count = this.unit_loaded_count.get();
-                            this.set_loaded_units_count(count + 1)
+                                if unit.enable_status() != UnitFileStatus::Unknown {
+                                    let count = this.unit_files_count.get();
+                                    this.set_unit_files_count(count + 1);
+                                }
+                                false
+                            }
                         }
+                    };
+                    if update {
+                        update_unit_information(&unit).await;
+                    }
+                }
+                UnitChange::Remove => {
+                    info!("Removing unit {} {:?}", unit.dbus_level(), unit.primary());
 
-                        if unit.enable_status() != UnitFileStatus::Unknown {
-                            let count = this.unit_files_count.get();
-                            this.set_unit_files_count(count + 1);
+                    let list_store = this.list_store();
+
+                    if let Some((position, _)) = list_store_binary_search(list_store, &unit) {
+                        list_store.remove(position);
+                    }
+
+                    this.tracker.borrow_mut().remove(&unit);
+                    if LoadState::Loaded == unit.load_state() {
+                        let count = this.unit_loaded_count.get();
+                        if count > 1 {
+                            this.set_loaded_units_count(count - 1);
+                        }
+                    }
+
+                    if unit.enable_status() != UnitFileStatus::Unknown {
+                        let count = this.unit_files_count.get();
+                        if count > 1 {
+                            this.set_unit_files_count(count - 1);
                         }
                     }
                 }
-            } else {
-                info!("Removing unit {} {:?}", unit.dbus_level(), unit.primary());
-
-                let list_store = this.list_store();
-
-                if let Some((position, _)) = list_store_binary_search(list_store, &unit) {
-                    list_store.remove(position);
-                }
-
-                this.tracker.borrow_mut().remove(&unit);
-                if LoadState::Loaded == unit.load_state() {
-                    let count = this.unit_loaded_count.get();
-                    if count > 1 {
-                        this.set_loaded_units_count(count - 1);
-                    }
-                }
-
-                if unit.enable_status() != UnitFileStatus::Unknown {
-                    let count = this.unit_files_count.get();
-                    if count > 1 {
-                        this.set_unit_files_count(count - 1);
-                    }
+                UnitChange::Update => {
+                    info!("Update unit {} {:?}", unit.dbus_level(), unit.primary());
+                    update_unit_information(&unit).await;
                 }
             }
         });
@@ -1915,6 +1928,15 @@ impl UnitListPanelImp {
 
     pub(super) fn on_close_request(&self) {
         self.saving_filter(true);
+    }
+}
+
+async fn update_unit_information(unit: &UnitInfo) {
+    //TODO check if enable and active status in batch
+    if let Err(err) =
+        crate::widget::control_action_dialog::imp::complete_unit_information(unit).await
+    {
+        warn!("Complete Unit error {:?}", err)
     }
 }
 

@@ -19,6 +19,7 @@ use crate::{
         text_search::TextSearchEntry,
         unit_dependencies_panel::UnitDependenciesPanel,
         unit_file_panel::UnitFilePanel,
+        unit_list::UnitChange,
         unit_status::UnitStatusPanel,
     },
 };
@@ -884,7 +885,7 @@ impl UnitControlPanelImpl {
 
     pub(crate) fn remove_unit(&self, unit: &UnitInfo) {
         if let Some(window) = self.app_window() {
-            window.add_one_unit(unit, false);
+            window.add_one_unit(unit, UnitChange::Remove);
         }
     }
 }

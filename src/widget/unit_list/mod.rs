@@ -123,9 +123,16 @@ impl UnitListPanel {
         self.imp().on_close_request();
     }
 
-    pub fn add_one_unit(&self, unit: &UnitInfo, add_unit: bool) {
-        self.imp().add_one_unit(unit, add_unit);
+    pub fn add_one_unit(&self, unit: &UnitInfo, change: UnitChange) {
+        self.imp().add_one_unit(unit, change);
     }
+}
+
+#[derive(Debug)]
+pub enum UnitChange {
+    Add,
+    Remove,
+    Update,
 }
 
 pub fn get_clean_col_title(title: &str) -> String {

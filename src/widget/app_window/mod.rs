@@ -3,7 +3,10 @@ use glib::Object;
 use gtk::{gio, glib, subclass::prelude::*};
 use systemd::errors::SystemdErrors;
 
-use crate::{systemd::data::UnitInfo, widget::unit_control_panel::UnitControlPanel};
+use crate::{
+    systemd::data::UnitInfo,
+    widget::{unit_control_panel::UnitControlPanel, unit_list::UnitChange},
+};
 
 use super::{InterPanelMessage, signals_dialog::SignalsWindow};
 
@@ -70,8 +73,8 @@ impl AppWindow {
         self.imp().get_control_panel()
     }
 
-    pub fn add_one_unit(&self, unit: &UnitInfo, add_unit: bool) {
-        self.imp().add_one_unit(unit, add_unit);
+    pub fn add_one_unit(&self, unit: &UnitInfo, change: UnitChange) {
+        self.imp().add_one_unit(unit, change);
     }
 
     pub fn reset_failed(&self, simple_action: gio::SimpleAction, dbus_level: UnitDBusLevel) {

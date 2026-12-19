@@ -20,7 +20,7 @@ use crate::{
         replace_tags,
         signals_dialog::SignalsWindow,
         unit_control_panel::UnitControlPanel,
-        unit_list::{UnitCuratedList, UnitListPanel},
+        unit_list::{UnitChange, UnitCuratedList, UnitListPanel},
         unit_properties_selector::UnitPropertiesSelectorDialog,
     },
 };
@@ -833,8 +833,8 @@ impl AppWindowImpl {
         &self.unit_control_panel
     }
 
-    pub(super) fn add_one_unit(&self, unit: &UnitInfo, add_unit: bool) {
-        self.unit_list_panel.add_one_unit(unit, add_unit);
+    pub(super) fn add_one_unit(&self, unit: &UnitInfo, change: UnitChange) {
+        self.unit_list_panel.add_one_unit(unit, change);
     }
 
     pub(super) fn reset_failed(&self, simple_action: gio::SimpleAction, dbus_level: UnitDBusLevel) {
