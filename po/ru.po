@@ -8,7 +8,7 @@ msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
 "POT-Creation-Date: 2026-12-18 12:34-0500\n"
-"PO-Revision-Date: 2026-12-14 00:51+0000\n"
+"PO-Revision-Date: 2026-12-20 07:51+0000\n"
 "Last-Translator: Andrei Stepanov <adem@users.noreply.hosted.weblate.org>\n"
 "Language-Team: Russian <https://hosted.weblate.org/projects/sysd-manager/"
 "translation/ru/>\n"
@@ -85,35 +85,30 @@ msgstr ""
 
 #. top button tooltip
 #: data/interfaces/app_window.ui:42
-#, fuzzy
 msgctxt "main"
 msgid "Open Search Bar"
 msgstr "Открыть панель поиска"
 
 #. Tooltip on Combo box to select instance
 #: data/interfaces/app_window.ui:53
-#, fuzzy
 msgctxt "main"
 msgid "To select system and/or user session instance"
-msgstr "Выбор системной шины или шины сеанса"
+msgstr "Выбор экземпляра системы и/или сеанса пользователя"
 
 #. selector of differents units list
 #: data/interfaces/app_window.ui:60
-#, fuzzy
 msgctxt "main"
 msgid "Curated Lists"
 msgstr "Подборки списков"
 
 #. tooltip on currated list button
 #: data/interfaces/app_window.ui:61
-#, fuzzy
 msgctxt "main"
 msgid "To display different units' presentation and subset"
 msgstr "Отображение разных представлений и подмножеств юнитов"
 
 #. top button tooltip
 #: data/interfaces/app_window.ui:68
-#, fuzzy
 msgctxt "main"
 msgid "Refresh Unit List"
 msgstr "Обновить список юнитов"
@@ -277,10 +272,9 @@ msgstr "Создать задачу по расписанию"
 
 #. Unit type selection
 #: data/interfaces/creator/create_first.ui:50
-#, fuzzy
 msgctxt "create_unit"
 msgid "Service with Timer"
-msgstr "Менеджер служб"
+msgstr "Служба с таймером"
 
 #. info subtitle
 #: data/interfaces/creator/create_first.ui:63
@@ -442,7 +436,7 @@ msgstr "Управление ресурсами"
 #: data/interfaces/creator/creator_page_timer.ui:92
 msgctxt "creator"
 msgid "Add a monotonic timer"
-msgstr ""
+msgstr "Добавить монотонный таймер"
 
 #. Button to add Realtime timer
 #: data/interfaces/creator/creator_page_timer.ui:100
@@ -452,10 +446,9 @@ msgstr "Таймер реального времени"
 
 #. split button tooltip
 #: data/interfaces/creator/creator_page_timer.ui:108
-#, fuzzy
 msgctxt "creator"
 msgid "Add a real-time timer"
-msgstr "Таймер реального времени"
+msgstr "Добавить таймер реального времени"
 
 #. Prefererence group title
 #: data/interfaces/creator/creator_page_timer.ui:126
@@ -2100,31 +2093,27 @@ msgstr "Отслеживать сигналы"
 
 #. Main menu item
 #: src/widget/app_window/imp.rs:282
-#, fuzzy
 msgctxt "menu"
 msgid "Create Service"
-msgstr "Создать файл"
+msgstr "Создать службу"
 
 #. Main menu item
 #: src/widget/app_window/imp.rs:292
-#, fuzzy
 msgctxt "menu"
 msgid "Create Service & Timer"
-msgstr "Создать тип юнита «Таймер» или «Служба»"
+msgstr "Создать службу и таймер"
 
 #. Main menu item
 #: src/widget/app_window/imp.rs:302
-#, fuzzy
 msgctxt "menu"
 msgid "Create Timer"
-msgstr "Создать файл"
+msgstr "Создать таймер"
 
 #. Main menu item
 #: src/widget/app_window/imp.rs:312
-#, fuzzy
 msgctxt "menu"
 msgid "Create Mount"
-msgstr "Создать юнит"
+msgstr "Создать точку монтирования"
 
 #: src/widget/app_window/imp.rs:322
 msgctxt "menu"
@@ -2188,23 +2177,21 @@ msgstr ""
 "Причина: <red>{}</red>."
 
 #: src/widget/app_window/menu.rs:283
-#, fuzzy
 msgctxt "manager"
 msgid ""
 "Need to determine the instance to use for daemon reload.\n"
 "\n"
 "Please select either <b>System</b> or <b>User Session</b> instance."
 msgstr ""
-"Необходимо определить шину для перезагрузки демона.\n"
+"Необходимо определить экземпляр для перезагрузки демона.\n"
 "\n"
-"Выберите шину <b>Системы</b> или <b>Сеанса пользователя</b>."
+"Выберите экземпляр <b>Система</b> или <b>Сеанс пользователя</b>."
 
 #. Select instance Dialog Heading
 #: src/widget/app_window/menu.rs:288
-#, fuzzy
 msgctxt "manager"
 msgid "Select instance"
-msgstr "Выбрать шрифт"
+msgstr "Выбор экземпляра"
 
 #: src/widget/app_window/menu.rs:297
 msgctxt "manager"
@@ -2391,10 +2378,9 @@ msgstr "Файл службы"
 
 #. Action Row New Unit title
 #: src/widget/creator/creator_page_launch/imp.rs:280
-#, fuzzy
 msgctxt "create_unit"
 msgid "Timer File"
-msgstr "Триггеры таймера"
+msgstr "Файл таймера"
 
 #. Action Row New Unit title
 #: src/widget/creator/creator_page_launch/imp.rs:288
@@ -2416,10 +2402,9 @@ msgstr "Показать юнит в браузере"
 
 #. Entry title for unit name prefix
 #: src/widget/creator/creator_page_mount/imp.rs:236
-#, fuzzy
 msgctxt "creator"
 msgid "Mount Name Prefix"
-msgstr "Префикс имени юнита"
+msgstr "Префикс имени точки монтирования"
 
 #. Title of the folder selection widget window
 #: src/widget/creator/creator_page_mount/imp.rs:251
@@ -2429,17 +2414,15 @@ msgstr "Выберите точку монтирования"
 
 #. Button title of the folder selection widget
 #: src/widget/creator/creator_page_mount/imp.rs:253
-#, fuzzy
 msgctxt "creator"
 msgid "Select"
 msgstr "Выбрать"
 
 #. Entry title for unit name prefix
 #: src/widget/creator/creator_page_service/imp.rs:340
-#, fuzzy
 msgctxt "creator"
 msgid "Service Name Prefix"
-msgstr "Префикс имени юнита"
+msgstr "Префикс имени службы"
 
 #. Title of the folder selection widget window
 #: src/widget/creator/creator_page_service/imp.rs:661
@@ -2466,10 +2449,9 @@ msgstr "Выберите исполняемый файл"
 #. });
 #. Entry title for unit name prefix
 #: src/widget/creator/creator_page_timer/imp.rs:178
-#, fuzzy
 msgctxt "creator"
 msgid "Timer Name Prefix"
-msgstr "Префикс имени юнита"
+msgstr "Префикс имени таймера"
 
 #: src/widget/creator/creator_page_timer/imp.rs:627
 msgctxt "timer"
@@ -2995,24 +2977,21 @@ msgstr "Добавить {} в избранное"
 
 #. browser dbus option
 #: src/widget/preferences/data.rs:69
-#, fuzzy
 msgctxt "dbus"
 msgid "User Session"
 msgstr "Сеанс пользователя"
 
 #. browser dbus option
 #: src/widget/preferences/data.rs:71
-#, fuzzy
 msgctxt "dbus"
 msgid "System"
 msgstr "Система"
 
 #. browser dbus option
 #: src/widget/preferences/data.rs:73
-#, fuzzy
 msgctxt "dbus"
 msgid "System & User Session"
-msgstr "Шина системы и сеанса пользователя"
+msgstr "Система и сеанс пользователя"
 
 #. preference color scheme option
 #: src/widget/preferences/data.rs:166
