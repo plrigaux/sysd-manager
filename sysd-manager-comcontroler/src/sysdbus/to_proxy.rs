@@ -1,6 +1,6 @@
 //#![allow(dead_code)]
 
-use crate::{errors::SystemdErrors, sysd_proxy_service_name, sysdbus::get_connection};
+use crate::{errors::SystemdErrors, sysdbus::get_connection};
 use base::{
     consts::{MAX_HEART_BEAT_ELAPSE, MIN_HEART_BEAT_ELAPSE},
     enums::UnitDBusLevel,
@@ -124,7 +124,7 @@ async fn send_heart_beat() -> Result<(), SystemdErrors> {
 
 pub fn map_unknown_service_to_proxy_error(action_err: SystemdErrors) -> SystemdErrors {
     if matches!(action_err, SystemdErrors::ZFdoServiceUnknown(..)) {
-        SystemdErrors::ProxyUnknown(sysd_proxy_service_name())
+        SystemdErrors::ProxyUnknown(super::sysd_proxy_service_name())
     } else {
         action_err
     }

@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!--File generated from CHANGELOG.md-->
 <releases>
-	<release version="2.28.1" date="2026-12-18">
+	<release version="2.28.2" date="2026-12-18">
 		<description>
 			<p>Fixed</p>
 			<ul>

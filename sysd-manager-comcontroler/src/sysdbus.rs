@@ -13,14 +13,9 @@ use crate::{
     CompleteUnitPropertiesCallParams, Dependency, SystemdUnitFile, UnitProperties,
     UnitPropertiesFlags, UnitPropertyFetch, UpdatedUnitInfo,
     data::{ListedLoadedUnit, UnitInfo, UnitPropertySetter},
-    enums::{
-        ActiveState, DependencyType, KillWho, LoadState, Preset, StartStopMode, UnitFileStatus,
-        UnitType,
-    },
+    enums::{ActiveState, DependencyType, KillWho, LoadState, Preset, UnitFileStatus, UnitType},
     errors::SystemdErrors,
-    sysdbus::dbus_proxies::{
-        JobRemovedStream, ZPropertiesProxy, ZUnitInfoProxy, systemd_manager_async,
-    },
+    sysdbus::dbus_proxies::{ZPropertiesProxy, ZUnitInfoProxy, systemd_manager_async},
 };
 use base::{
     RunMode,
@@ -34,9 +29,7 @@ use std::{
     collections::{BTreeMap, BTreeSet, HashMap, HashSet},
     str::FromStr,
     sync::{OnceLock, RwLock},
-    time::Duration,
 };
-use tokio::time::{sleep, timeout};
 use tracing::{debug, error, info, trace, warn};
 use zbus::{
     Array, Connection, DynamicType, Message, MessageStream, ObjectPath, OwnedVariant, Proxy, Type,
@@ -63,10 +56,12 @@ const METHOD_REENABLE_UNIT_FILES: &str = "ReenableUnitFiles";
 pub static CON_ASYNC_SYST: RwLock<Option<zbus::Connection>> = RwLock::new(None);
 pub static CON_ASYNC_USER: RwLock<Option<zbus::Connection>> = RwLock::new(None);
 
+#[cfg(not(any(feature = "flatpak", feature = "appimage")))]
 struct RunContext {
     run_mode: RunMode,
 }
 
+#[cfg(not(any(feature = "flatpak", feature = "appimage")))]
 impl RunContext {
     fn destination_address(&self) -> &str {
         self.run_mode.bus_name()
@@ -77,8 +72,10 @@ impl RunContext {
     }
 }
 
+#[cfg(not(any(feature = "flatpak", feature = "appimage")))]
 static RUN_CONTEXT: OnceLock<RunContext> = OnceLock::new();
 
+#[cfg(not(any(feature = "flatpak", feature = "appimage")))]
 fn run_context<'a>() -> &'a RunContext {
     let run_mode = RunMode::Normal;
     RUN_CONTEXT.get_or_init(|| RunContext { run_mode })
@@ -107,7 +104,10 @@ pub async fn init_proxy_async(run_mode: RunMode) -> Result<(), SystemdErrors> {
     Ok(())
 }
 
+#[cfg(not(any(feature = "flatpak", feature = "appimage")))]
 pub(crate) async fn init_proxy_async2() -> Result<(), SystemdErrors> {
+    use std::time::Duration;
+    use tokio::time::sleep;
     let unit_name = sysd_proxy_service_name();
     let level = UnitDBusLevel::System;
     let manager = systemd_manager_async(level).await?;
@@ -116,7 +116,7 @@ pub(crate) async fn init_proxy_async2() -> Result<(), SystemdErrors> {
     const SLEEP_TIME: u64 = 500;
     for _ in 0..max_tries {
         match manager
-            .start_unit(&unit_name, StartStopMode::Fail.as_str())
+            .start_unit(&unit_name, crate::enums::StartStopMode::Fail.as_str())
             .await
         {
             Ok(job_id) => {
@@ -131,7 +131,7 @@ pub(crate) async fn init_proxy_async2() -> Result<(), SystemdErrors> {
                     continue;
                 };
 
-                match timeout(
+                match tokio::time::timeout(
                     Duration::from_secs(6),
                     wait_job_remove(job_remove_stream, &unit_name),
                 )
@@ -162,8 +162,9 @@ pub(crate) async fn init_proxy_async2() -> Result<(), SystemdErrors> {
     Err(SystemdErrors::ProxyUnknown(unit_name))
 }
 
+#[cfg(not(any(feature = "flatpak", feature = "appimage")))]
 async fn wait_job_remove(
-    mut job_remove_stream: JobRemovedStream,
+    mut job_remove_stream: dbus_proxies::JobRemovedStream,
     unit_name: &str,
 ) -> Result<String, SystemdErrors> {
     while let Some(msg) = job_remove_stream.next().await {
@@ -179,6 +180,7 @@ async fn wait_job_remove(
     Err(SystemdErrors::Custom("Job Remove return None".to_string()))
 }
 
+#[cfg(not(any(feature = "flatpak", feature = "appimage")))]
 pub fn sysd_proxy_service_name() -> String {
     run_context().proxy_service_name()
 }
@@ -209,7 +211,10 @@ pub async fn shut_down_sysd_proxy() -> Result<(), SystemdErrors> {
         return Ok(());
     }
 
-    match unit_info_proxy.stop(StartStopMode::Fail.as_str()).await {
+    match unit_info_proxy
+        .stop(crate::enums::StartStopMode::Fail.as_str())
+        .await
+    {
         Ok(job_id) => info!("Send stop request for unit {sysd_proxy_unit_name}, job id {job_id}"),
         Err(error) => {
             error!("Error stopping unit {sysd_proxy_unit_name}: {error:?}");
