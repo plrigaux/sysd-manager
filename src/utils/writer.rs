@@ -301,4 +301,12 @@ impl UnitInfoWriter {
     pub fn char_count(&self) -> i32 {
         self.buffer.char_count()
     }
+
+    pub fn create_mark_here(&self, mark_name: &str, left_gravity: bool) -> gtk::TextMark {
+        let mut it = self.buffer.end_iter();
+        if !left_gravity {
+            it.backward_char();
+        }
+        self.buffer.create_mark(Some(mark_name), &it, left_gravity)
+    }
 }
