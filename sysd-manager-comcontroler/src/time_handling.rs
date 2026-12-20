@@ -235,6 +235,8 @@ const USEC_PER_HOUR: u64 = SEC_PER_HOUR * USEC_PER_SEC;
 const USEC_PER_MINUTE: u64 = SEC_PER_MINUTE * USEC_PER_SEC;
 pub const USEC_PER_MSEC: u64 = 1000;
 pub const NSEC_PER_USEC: u64 = 1_000;
+pub const MIN_SHOW_SEC_TRIGGER: u64 = 5 * SEC_PER_MINUTE;
+pub const HOUR_SHOW_MIN_TRIGGER: u64 = 6 * SEC_PER_HOUR;
 
 pub fn format_timestamp_relative_full(timestamp_usec: u64) -> String {
     let since_time = get_date_local(timestamp_usec);
@@ -257,6 +259,16 @@ pub fn format_timestamp_relative_duration(
     let delta = to_time.signed_duration_since(since_time);
 
     format_timestamp_relative_full_delta(delta, false)
+}
+
+pub fn get_delta(from_time: u64) -> u64 {
+    let since_time = get_date_local(from_time);
+
+    let now = Local::now();
+
+    let delta = now.signed_duration_since(since_time).abs();
+
+    delta.num_seconds() as u64
 }
 
 ///from systemd
@@ -316,14 +328,14 @@ fn format_timestamp_relative_full_delta(delta: TimeDelta, show_suffix: bool) -> 
     } else if d >= 25 * SEC_PER_HOUR {
         let hours = (d - SEC_PER_DAY) / SEC_PER_HOUR;
         swrite!(out, "1 {} {hours}h {suffix}", plur_day!(1));
-    } else if d >= 6 * SEC_PER_HOUR {
+    } else if d >= HOUR_SHOW_MIN_TRIGGER {
         let hours = d / SEC_PER_HOUR;
         swrite!(out, "{hours}h {suffix}");
     } else if d >= SEC_PER_HOUR {
         let hours = d / SEC_PER_HOUR;
         let mins = (d % SEC_PER_HOUR) / SEC_PER_MINUTE;
         swrite!(out, "{hours}h {mins}min {suffix}");
-    } else if d >= 5 * SEC_PER_MINUTE {
+    } else if d >= MIN_SHOW_SEC_TRIGGER {
         let mins = d / SEC_PER_MINUTE;
         swrite!(out, "{mins}min {suffix}");
     } else if d >= SEC_PER_MINUTE {

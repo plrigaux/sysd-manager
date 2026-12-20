@@ -1,6 +1,3 @@
-use std::collections::{BTreeMap, HashMap};
-use std::fmt::{Debug, Write};
-
 use crate::consts::{TIME_NEXT_ELAPSE_USEC_MONOTONIC, TIME_NEXT_ELAPSE_USEC_REALTIME, U64MAX};
 use crate::systemd::{
     self,
@@ -12,23 +9,34 @@ use crate::utils::writer::{
     SPECIAL_GLYPH_TREE_VERTICAL, UnitInfoWriter,
 };
 use crate::utils::ztool::{get_array_str, value_some, value_to, value_to_def};
+use crate::widget::unit_status::imp::UnitStatusPanelImp;
 use crate::widget::{
     preferences::data::PREFERENCES, unit_status::construct_info::systemd::timestamp_is_set,
 };
 use base::enums::UnitDBusLevel;
-use systemd::time_handling::calc_next_elapse;
+use gtk::prelude::TextBufferExt;
+use std::time::Duration;
+use std::{
+    collections::{BTreeMap, HashMap},
+    fmt::{Debug, Write},
+};
+use systemd::time_handling::{
+    HOUR_SHOW_MIN_TRIGGER, MIN_SHOW_SEC_TRIGGER, format_timestamp_relative_full, get_delta,
+};
 use systemd::{
     enums::ActiveState,
     swrite,
-    time_handling::{self, TimestampStyle},
+    time_handling::{self, TimestampStyle, calc_next_elapse},
 };
-use tracing::{debug, warn};
+use tracing::{debug, error, warn};
 use zbus::{OwnedVariant, Str, Variant};
 
 pub(crate) fn fill_all_info(
+    this: &UnitStatusPanelImp,
     unit: &UnitInfo,
     unit_writer: &mut UnitInfoWriter,
 ) -> HashMap<String, OwnedVariant> {
+    this.remove_ids();
     //let mut unit_info_tokens = Vec::new();
     fill_name_description(unit_writer, unit);
 
@@ -45,7 +53,7 @@ pub(crate) fn fill_all_info(
     fill_load_state(unit_writer, &map, unit);
     fill_transient(unit_writer, &map);
     fill_dropin(unit_writer, &map);
-    fill_active_state(unit_writer, &map, unit, timestamp_style);
+    fill_active_state(this, unit_writer, &map, unit, timestamp_style);
     fill_invocation(unit_writer, &map);
     fill_triggered_by(unit_writer, &map, level);
     fill_device(unit_writer, &map);
@@ -169,6 +177,7 @@ fn fill_dropin(unit_writer: &mut UnitInfoWriter, map: &HashMap<String, OwnedVari
 }
 
 fn fill_active_state(
+    this: &UnitStatusPanelImp,
     unit_writer: &mut UnitInfoWriter,
     map: &HashMap<String, OwnedVariant>,
     unit: &UnitInfo,
@@ -195,8 +204,39 @@ fn fill_active_state(
         unit_writer.insert(&state_text);
     };
 
-    if let Some(since) = add_since(map, state.as_str(), timestamp_style) {
-        unit_writer.insert(&format!(" since {}; {}\n", since.0, since.1));
+    let state_str = state.as_str();
+    if let Some((since, passed_time)) = add_since(map, state_str, timestamp_style) {
+        unit_writer.insert(" since ");
+        unit_writer.insert(&since);
+        unit_writer.insert("; ");
+
+        let start = unit_writer.create_mark_here("passed-time-start", true);
+        unit_writer.insert(&passed_time);
+        unit_writer.newline();
+        let end = unit_writer.create_mark_here("passed-time-end", false);
+
+        let buffer = unit_writer.buffer.clone();
+        let from_time = get_duration(map, state_str);
+        let timeout_duration = match get_delta(from_time) {
+            ..MIN_SHOW_SEC_TRIGGER => 1,
+            MIN_SHOW_SEC_TRIGGER..HOUR_SHOW_MIN_TRIGGER => 60,
+            _ => 0,
+        };
+        if timeout_duration > 0 {
+            let source_id =
+                glib::timeout_add_local(Duration::from_secs(timeout_duration), move || {
+                    let new_passed_time = format_timestamp_relative_full(from_time);
+                    debug!("Active since {}", new_passed_time);
+
+                    let mut start_iter = buffer.iter_at_mark(&start);
+                    let mut end_iter = buffer.iter_at_mark(&end);
+                    buffer.delete(&mut start_iter, &mut end_iter);
+                    buffer.insert(&mut start_iter, &new_passed_time);
+                    glib::ControlFlow::Continue
+                });
+
+            this.add_source_id(source_id);
+        }
         fill_duration(unit_writer, map, unit);
     } else {
         unit_writer.newline();
@@ -237,6 +277,17 @@ fn add_since(
     state: &str,
     timestamp_style: TimestampStyle,
 ) -> Option<(String, String)> {
+    let duration = get_duration(map, state);
+
+    if duration != 0 {
+        let since = time_handling::get_since_and_passed_time(duration, timestamp_style);
+        Some(since)
+    } else {
+        None
+    }
+}
+
+fn get_duration(map: &HashMap<String, OwnedVariant>, state: &str) -> u64 {
     let key = match state {
         "active" | "reloading" | "refreshing" => "ActiveEnterTimestamp",
         "inactive" | "failed" => "InactiveEnterTimestamp",
@@ -245,13 +296,7 @@ fn add_since(
     };
 
     let duration = value_some(map.get(key));
-
-    if duration != 0 {
-        let since = time_handling::get_since_and_passed_time(duration, timestamp_style);
-        Some(since)
-    } else {
-        None
-    }
+    duration
 }
 
 fn fill_description(

@@ -58,6 +58,8 @@ pub struct UnitStatusPanelImp {
     app_window: OnceCell<AppWindow>,
 
     text_search_entry: OnceCell<TextSearchEntry>,
+
+    source_ids: RefCell<Vec<glib::SourceId>>,
 }
 
 #[gtk::template_callbacks]
@@ -87,6 +89,12 @@ impl UnitStatusPanelImp {
         self.set_sensitivity();
     }
 
+    pub(super) fn remove_ids(&self) {
+        while let Some(source_id) = self.source_ids.borrow_mut().pop() {
+            source_id.remove();
+        }
+    }
+
     fn set_sensitivity(&self) {
         if self.unit.borrow().is_some() {
             self.show_all_button.set_sensitive(true);
@@ -104,7 +112,7 @@ impl UnitStatusPanelImp {
 
         let mut info_writer = UnitInfoWriter::new(buf, start_iter);
 
-        let map = fill_all_info(unit, &mut info_writer);
+        let map = fill_all_info(self, unit, &mut info_writer);
 
         self.on_new_text();
 
@@ -231,6 +239,10 @@ impl UnitStatusPanelImp {
 
         text_search_entry.set_text_view(self.unit_status_textview.as_ref());
     }
+
+    pub(crate) fn add_source_id(&self, source_id: glib::SourceId) {
+        self.source_ids.borrow_mut().push(source_id);
+    }
 }
 
 // The central trait for subclassing a GObject
@@ -275,8 +287,8 @@ impl ObjectImpl for UnitStatusPanelImp {
         //Menu item label for status menu
         let menu_label = pgettext("menu", "Wrap Word");
         let wrap_word_toggle_menu = gio::MenuItem::new(Some(&menu_label), None);
-        let action_name = String::from("win.") + KEY_PREF_UNIT_DESCRIPTION_WRAP;
-        wrap_word_toggle_menu.set_action_and_target_value(Some(&action_name), None);
+        let action_name = constcat::concat!("win.", KEY_PREF_UNIT_DESCRIPTION_WRAP);
+        wrap_word_toggle_menu.set_action_and_target_value(Some(action_name), None);
         section_menu.append_item(&wrap_word_toggle_menu);
 
         menu.append_section(None, &section_menu);
