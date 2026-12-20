@@ -5,11 +5,12 @@
 #
 msgid ""
 msgstr ""
-"Project-Id-Version:\n"
+"Project-Id-Version: \n"
 "Report-Msgid-Bugs-To: \n"
 "POT-Creation-Date: 2026-12-18 12:34-0500\n"
-"PO-Revision-Date: 2025-09-26 15:40+0000\n"
-"Last-Translator: linusmuth <tropedat@mailbox.org>\n"
+"PO-Revision-Date: 2026-12-21 18:51+0000\n"
+"Last-Translator: Maximilian Vincent von Lindern "
+"<mavolin@users.noreply.hosted.weblate.org>\n"
 "Language-Team: German <https://hosted.weblate.org/projects/sysd-manager/"
 "translation/de/>\n"
 "Language: de\n"
@@ -17,32 +18,34 @@ msgstr ""
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=2; plural=n != 1;\n"
-"X-Generator: Weblate 5.17-dev\n"
+"X-Generator: Weblate 2027.1.0.dev0\n"
 
 #. Desktop File Name please do not translate
 #: data/applications/io.github.plrigaux.sysd-manager.desktop:3
 #: data/metainfo/io.github.plrigaux.sysd-manager.metainfo.xml:9
+#, fuzzy
 msgid "SysD Manager"
-msgstr ""
+msgstr "SysD Manager"
 
 #. Desktop File GenericName
 #: data/applications/io.github.plrigaux.sysd-manager.desktop:6
 msgid "Service manager"
-msgstr ""
+msgstr "Service-Manager"
 
 #. Desktop File Comment
 #: data/applications/io.github.plrigaux.sysd-manager.desktop:9
 msgid "A user-friendly application to manage systemd's units"
-msgstr "Eine bedienerfreundliche Anwendung um Systemd Units zu verwalten"
+msgstr "Eine einfach bedienbare Anwendung um Systemd-Units zu verwalten"
 
 #. Desktop File Keywords
 #: data/applications/io.github.plrigaux.sysd-manager.desktop:12
+#, fuzzy
 msgid "Systemd;Systemctl;Services;log;"
-msgstr ""
+msgstr "Systemd;Systemctl;Services;log;"
 
 #: data/metainfo/io.github.plrigaux.sysd-manager.metainfo.xml:10
 msgid "Manage systemd units with ease"
-msgstr ""
+msgstr "Verwalten Sie Systemd-Units mit Leichtigkeit"
 
 #: data/metainfo/io.github.plrigaux.sysd-manager.metainfo.xml:12
 msgid ""
@@ -50,42 +53,43 @@ msgid ""
 "disable, stop and start them. Also, you can view their config file and peak "
 "at their journal logs."
 msgstr ""
-"Verwalten Sie ihre Services, Timers, Sockets und andere Units. Sie können "
-"sie einschalten, ausschalten, stoppen und starten. Außerdem können Sie die "
-"jeweiligen Konfigurationsdateien und Journal Protokolle ansehen."
+"Verwalten Sie Ihre Services, Timers, Sockets und andere Units. Sie können "
+"sie einschalten, ausschalten, stoppen und starten. Außerdem können Sie ihre "
+"Konfigurationsdateien und Journal-Protokolle ansehen."
 
 #: data/metainfo/io.github.plrigaux.sysd-manager.metainfo.xml:43
 #: data/metainfo/io.github.plrigaux.sysd-manager.metainfo.xml:48
-#, fuzzy
 msgid "Unit Status"
-msgstr "Lade alle Units neu"
+msgstr "Unit-Status"
 
 #: data/metainfo/io.github.plrigaux.sysd-manager.metainfo.xml:53
 #: data/metainfo/io.github.plrigaux.sysd-manager.metainfo.xml:58
 msgid "Unit Dependencies"
-msgstr ""
+msgstr "Unit-Abhängigkeiten"
 
 #: data/metainfo/io.github.plrigaux.sysd-manager.metainfo.xml:63
 #: data/metainfo/io.github.plrigaux.sysd-manager.metainfo.xml:68
 msgid "Unit File"
-msgstr ""
+msgstr "Unit-Datei"
 
 #: data/metainfo/io.github.plrigaux.sysd-manager.metainfo.xml:73
 #: data/metainfo/io.github.plrigaux.sysd-manager.metainfo.xml:78
 msgid "Unit Journal"
-msgstr ""
+msgstr "Unit-Protokoll"
 
 #: sysd-manager-proxy/data/io.github.plrigaux.SysDManager.policy:6
 msgid ""
 "Authentication is required to run privileged systemd calls via the SysD "
 "Manager Proxy"
 msgstr ""
+"Authentifizierung ist erforderlich, um privilegierte Systemd-Aufrufe über "
+"den SysD Manager Proxy auszuführen"
 
 #. top button tooltip
 #: data/interfaces/app_window.ui:42
 msgctxt "main"
 msgid "Open Search Bar"
-msgstr ""
+msgstr "Suchleiste öffnen"
 
 #. Tooltip on Combo box to select instance
 #: data/interfaces/app_window.ui:53
@@ -109,7 +113,7 @@ msgstr ""
 #: data/interfaces/app_window.ui:68
 msgctxt "main"
 msgid "Refresh Unit List"
-msgstr ""
+msgstr "Unit-Liste neu laden"
 
 #. button
 #. Message answer
@@ -122,19 +126,19 @@ msgstr ""
 #: data/interfaces/clean_dialog.ui:64
 msgctxt "clean"
 msgid "Cancel"
-msgstr ""
+msgstr "Abbrechen"
 
 #. entry title
 #: data/interfaces/control_action_dialog.ui:28
 msgctxt "enable unit file"
 msgid "Unit file"
-msgstr ""
+msgstr "Unit-Datei"
 
 #. tooltip
 #: data/interfaces/control_action_dialog.ui:38
 msgctxt "enable unit file"
 msgid "Use Selected Unit"
-msgstr ""
+msgstr "Ausgewählte Unit verwenden"
 
 #. tooltip
 #: data/interfaces/control_action_dialog.ui:46
@@ -146,19 +150,19 @@ msgstr ""
 #: data/interfaces/control_action_dialog.ui:54
 msgctxt "enable unit file"
 msgid "DBus Level"
-msgstr ""
+msgstr "DBus-Level"
 
 #. subtitle
 #: data/interfaces/control_action_dialog.ui:59
 msgctxt "enable unit file"
 msgid "Whether the unit shall be enabled for runtime only"
-msgstr ""
+msgstr "Ob die Unit nur für die Laufzeit aktiviert werden soll"
 
 #. title
 #: data/interfaces/control_action_dialog.ui:60
 msgctxt "enable unit file"
 msgid "Runtime"
-msgstr ""
+msgstr "Laufzeit"
 
 #. subtitle
 #: data/interfaces/control_action_dialog.ui:65
@@ -167,12 +171,14 @@ msgid ""
 "Control whether symlinks pointing to other units shall be replaced if "
 "necessary"
 msgstr ""
+"Verwalten, ob Symlinks, die auf andere Units zeigen – falls nötig – ersetzt "
+"werden"
 
 #. title
 #: data/interfaces/control_action_dialog.ui:66
 msgctxt "enable unit file"
 msgid "Force"
-msgstr ""
+msgstr "Erzwingen"
 
 #. subtitle
 #: data/interfaces/control_action_dialog.ui:71
@@ -181,6 +187,8 @@ msgid ""
 "Add or remove the symlinks in /etc/systemd/system.attached and /run/systemd/"
 "system.attached"
 msgstr ""
+"Hinzufügen oder entfernen von Symlinks in /etc/systemd/system.attached und /"
+"run/systemd/system.attached"
 
 #. title
 #: data/interfaces/control_action_dialog.ui:73
@@ -192,41 +200,41 @@ msgstr ""
 #: data/interfaces/control_action_dialog.ui:87
 msgctxt "enable unit file"
 msgid "Start Unit just after being enabled"
-msgstr ""
+msgstr "Unit direkt nach Aktivierung starten"
 
 #. title
 #: data/interfaces/control_action_dialog.ui:88
 msgctxt "enable unit file"
 msgid "Run now"
-msgstr ""
+msgstr "Jetzt ausführen"
 
 #. title
 #: data/interfaces/control_action_dialog.ui:93
 msgctxt "enable unit file"
 msgid "Starting mode options"
-msgstr ""
+msgstr "Startoptionen"
 
 #. title
 #: data/interfaces/control_action_dialog.ui:94
 msgctxt "enable unit file"
 msgid "Run mode"
-msgstr ""
+msgstr "Startmodus"
 
 #. button
 #: data/interfaces/control_action_dialog.ui:106
 msgctxt "enable unit file"
 msgid "Reset"
-msgstr ""
+msgstr "Zurücksetzen"
 
 #. button
 #: data/interfaces/control_action_dialog.ui:114
 msgctxt "enable unit file"
 msgid "Enable"
-msgstr ""
+msgstr "Aktivieren"
 
 #: data/interfaces/creator/Creator.ui:22
 msgid "How to jailbreak"
-msgstr ""
+msgstr "Wie man »jailbreaket«"
 
 #. Flatpak jail break info
 #: data/interfaces/creator/Creator.ui:24
@@ -237,13 +245,17 @@ msgid ""
 "You need to \"jailbreak\" your Flatpak application to allow it to run sub-"
 "programs or to save files on the host system."
 msgstr ""
+"Die »Create Unit« benötigt einige Zugriffsrechte, um korrekt zu "
+"funktionieren.\n"
+"\n"
+"Sie müssen Ihre Flatpak-App »jailbreaken«, damit sie Unterprogramme "
+"ausführen oder Dateien auf dem Host-System speichern kann."
 
 #. info subtitle
 #: data/interfaces/creator/create_first.ui:35
-#, fuzzy
 msgctxt "create_unit"
 msgid "Create a task"
-msgstr "Lade alle Units neu"
+msgstr "Aufgabe erstellen"
 
 #. Unit type selection
 #. Panel title
@@ -253,26 +265,25 @@ msgstr "Lade alle Units neu"
 #: data/interfaces/creator/creator_page_service.ui:100
 msgctxt "create_unit"
 msgid "Service"
-msgstr ""
+msgstr "Service"
 
 #. info subtitle
 #: data/interfaces/creator/create_first.ui:49
-#, fuzzy
 msgctxt "create_unit"
 msgid "Create a scheduled task"
-msgstr "Lade alle Units neu"
+msgstr "Geplante Aufgabe erstellen"
 
 #. Unit type selection
 #: data/interfaces/creator/create_first.ui:50
 msgctxt "create_unit"
 msgid "Service with Timer"
-msgstr ""
+msgstr "Service mit Timer"
 
 #. info subtitle
 #: data/interfaces/creator/create_first.ui:63
 msgctxt "create_unit"
 msgid "Trigger an existing task (service)"
-msgstr ""
+msgstr "Bestehende Aufgabe (Service) auslösen"
 
 #. Unit type selection
 #. Prefererence group
@@ -280,14 +291,13 @@ msgstr ""
 #: data/interfaces/creator/creator_page_timer.ui:139
 msgctxt "create_unit"
 msgid "Timer"
-msgstr ""
+msgstr "Timer"
 
 #. info subtitle
 #: data/interfaces/creator/create_first.ui:77
-#, fuzzy
 msgctxt "unit creation"
 msgid "Create a mount unit"
-msgstr "Lade alle Units neu"
+msgstr "Mount-Unit erstellen"
 
 #. Unit type selection
 #. Panel Title
@@ -297,83 +307,83 @@ msgstr "Lade alle Units neu"
 #: data/interfaces/creator/creator_page_mount.ui:90
 msgctxt "create_unit"
 msgid "Mount"
-msgstr ""
+msgstr "Mount"
 
 #. Group title
 #: data/interfaces/creator/create_first.ui:92
 msgctxt "create_unit"
 msgid "Process Management Modes"
-msgstr ""
+msgstr "Prozessverwaltungsmodi"
 
 #. Unit type selection
 #: data/interfaces/creator/create_first.ui:96
 msgctxt "create_unit"
 msgid "Create unit at System level"
-msgstr ""
+msgstr "Unit auf Systemebene erstellen"
 
 #: data/interfaces/creator/create_first.ui:97
 msgid "System"
-msgstr ""
+msgstr "System"
 
 #. Unit type selection
 #: data/interfaces/creator/create_first.ui:110
 msgctxt "create_unit"
 msgid "Create unit at User level"
-msgstr ""
+msgstr "Unit auf Nutzerebene erstellen"
 
 #. Unit type selection
 #: data/interfaces/creator/create_first.ui:111
 msgctxt "create_unit"
 msgid "User Session"
-msgstr ""
+msgstr "Nutzer-Session"
 
 #. info subtitle
 #: data/interfaces/creator/creator_end_page.ui:21
 msgctxt "create_unit"
 msgid "Runtime units are discarded at next reboot"
-msgstr ""
+msgstr "Laufzeit-Units werden beim nächsten Neustart verworfen"
 
 #. info subtitle
 #: data/interfaces/creator/creator_end_page.ui:22
 msgctxt "create_unit"
 msgid "Runtime"
-msgstr ""
+msgstr "Laufzeit"
 
 #. Prefererence group after creation options
 #: data/interfaces/creator/creator_end_page.ui:34
 msgctxt "create_unit"
 msgid "After creation"
-msgstr ""
+msgstr "Nach Erstellung"
 
 #. switch row subtitle
 #: data/interfaces/creator/creator_end_page.ui:39
 msgctxt "create_unit"
 msgid "Reload systemd config"
-msgstr ""
+msgstr "Systemd-Konfiguration neu laden"
 
 #. switch row title
 #: data/interfaces/creator/creator_end_page.ui:40
 msgctxt "create_unit"
 msgid "Daemon Reload"
-msgstr ""
+msgstr "Dienst-Neustart"
 
 #. Switch row subtitle
 #: data/interfaces/creator/creator_end_page.ui:51
 msgctxt "create_unit"
 msgid "Start Unit after creation"
-msgstr ""
+msgstr "Unit nach Erstellung starten"
 
 #. Option to start after creation
 #: data/interfaces/creator/creator_end_page.ui:52
 msgctxt "create_unit"
 msgid "Start"
-msgstr ""
+msgstr "Start"
 
 #. Creation end page action row subtitle
 #: data/interfaces/creator/creator_end_page.ui:57
 msgctxt "create_unit"
 msgid "Close this window after successful creation"
-msgstr ""
+msgstr "Dieses Fenster nach erfolgreicher Erstellung schließen"
 
 #. Creation end page action row title
 #: data/interfaces/creator/creator_end_page.ui:58
@@ -381,7 +391,7 @@ msgctxt ""
 "create_unit\n"
 "\n"
 msgid "Close on create"
-msgstr ""
+msgstr "Nach Erstellung schließen"
 
 #. Button tooltip for the button that appears when the unit name is wrong
 #: data/interfaces/creator/creator_page_mount.ui:37
@@ -389,7 +399,7 @@ msgstr ""
 #: data/interfaces/creator/creator_page_timer.ui:36
 msgctxt "creator"
 msgid "Automatically fix the unit name"
-msgstr ""
+msgstr "Unit-Namen-Fehler automatisch beheben"
 
 #. Preference section title
 #. Prefererence group
@@ -401,13 +411,14 @@ msgstr ""
 #: src/widget/creator/creator_page_launch/imp.rs:320
 msgctxt "create_unit"
 msgid "Unit"
-msgstr ""
+msgstr "Unit"
 
 #. Preference Section title
 #: data/interfaces/creator/creator_page_mount.ui:133
+#, fuzzy
 msgctxt "create_unit"
 msgid "Mount Advanced"
-msgstr ""
+msgstr "Mount Erweitert"
 
 #. Preference Section title
 #. Prefererence group
@@ -417,37 +428,37 @@ msgstr ""
 #: data/interfaces/creator/creator_page_timer.ui:163
 msgctxt "create_unit"
 msgid "Install"
-msgstr ""
+msgstr "Installieren"
 
 #. Prefererence group
 #: data/interfaces/creator/creator_page_service.ui:214
 msgctxt "create_unit"
 msgid "Resource Control"
-msgstr ""
+msgstr "Ressourcenverwaltung"
 
 #. split button tooltip
 #: data/interfaces/creator/creator_page_timer.ui:92
 msgctxt "creator"
 msgid "Add a monotonic timer"
-msgstr ""
+msgstr "Monotonen Timer hinzufügen"
 
 #. Button to add Realtime timer
 #: data/interfaces/creator/creator_page_timer.ui:100
 msgctxt "create_unit"
 msgid "Real-time Timer"
-msgstr ""
+msgstr "Echtzeit-Timer"
 
 #. split button tooltip
 #: data/interfaces/creator/creator_page_timer.ui:108
 msgctxt "creator"
 msgid "Add a real-time timer"
-msgstr ""
+msgstr "Einen Echtzeit-Timer hinzufügen"
 
 #. Prefererence group title
 #: data/interfaces/creator/creator_page_timer.ui:126
 msgctxt "create_unit"
 msgid "Timer Triggers"
-msgstr ""
+msgstr "Timer-Auslöser"
 
 #: data/interfaces/creator/creator_page_timer.ui:147
 msgid "Catch up missed runs after boot "
@@ -459,31 +470,34 @@ msgstr ""
 #. It should be phrased as a verb
 #: data/interfaces/creator/mydrop.ui:30 src/widget/creator/dropdown.rs:459
 msgid "Search"
-msgstr ""
+msgstr "Suchen"
 
 #: data/interfaces/creator/nav_row.ui:28
 msgid ""
 "🙏🏻 Please donate — every contribution helps me to prove to my wife that "
 "this project is more than just “another coding hobby”"
 msgstr ""
+"🙏🏻 Bitte spenden – jeder Beitrag hilft mir, meiner Frau zu beweisen, dass "
+"dieses Projekt mehr als nur “ein weiteres Programmier-Hobby” ist"
 
 #. Navigation Button
 #: data/interfaces/creator/nav_row.ui:48
+#, fuzzy
 msgctxt "create_unit"
 msgid "Previous"
-msgstr ""
+msgstr "Vorherige"
 
 #. Navigation Button
 #: data/interfaces/creator/nav_row.ui:79
 msgctxt "create_unit"
 msgid "File"
-msgstr ""
+msgstr "Datei"
 
 #. Navigation Button
 #: data/interfaces/creator/nav_row.ui:101
 msgctxt "create_unit"
 msgid "Next"
-msgstr ""
+msgstr "Nächste"
 
 #: data/interfaces/ex_menu_button.ui:40
 msgctxt "extented menu button"
@@ -497,24 +511,24 @@ msgstr ""
 #: data/interfaces/unit_status_panel.ui:20 src/widget/text_search/mod.rs:60
 msgctxt "text_find"
 msgid "Find in Text"
-msgstr ""
+msgstr "Im Text suchen"
 
 #. button
 #: data/interfaces/journal_panel.ui:28
 msgctxt "journal"
 msgid "Refresh"
-msgstr ""
+msgstr "Neu laden"
 
 #: data/interfaces/journal_panel.ui:33
 msgctxt "journal"
 msgid "Clear journal events and refetch them"
-msgstr ""
+msgstr "Journal-Events verwerfen und neu laden"
 
 #. checkbox to follow logs
 #: data/interfaces/journal_panel.ui:39
 msgctxt "journal"
 msgid "Follow"
-msgstr ""
+msgstr "Folgen"
 
 #: data/interfaces/journal_panel.ui:40
 msgctxt "journal"
