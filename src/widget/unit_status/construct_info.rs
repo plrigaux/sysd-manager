@@ -28,7 +28,7 @@ use systemd::{
     swrite,
     time_handling::{self, TimestampStyle, calc_next_elapse},
 };
-use tracing::{debug, error, warn};
+use tracing::{debug, warn};
 use zbus::{OwnedVariant, Str, Variant};
 
 pub(crate) fn fill_all_info(
@@ -217,14 +217,14 @@ fn fill_active_state(
 
         let buffer = unit_writer.buffer.clone();
         let from_time = get_duration(map, state_str);
-        let timeout_duration = match get_delta(from_time) {
+        let refresh_rate_in_sec = match get_delta(from_time) {
             ..MIN_SHOW_SEC_TRIGGER => 1,
             MIN_SHOW_SEC_TRIGGER..HOUR_SHOW_MIN_TRIGGER => 60,
             _ => 0,
         };
-        if timeout_duration > 0 {
+        if refresh_rate_in_sec > 0 {
             let source_id =
-                glib::timeout_add_local(Duration::from_secs(timeout_duration), move || {
+                glib::timeout_add_local(Duration::from_secs(refresh_rate_in_sec), move || {
                     let new_passed_time = format_timestamp_relative_full(from_time);
                     debug!("Active since {}", new_passed_time);
 
@@ -295,8 +295,7 @@ fn get_duration(map: &HashMap<String, OwnedVariant>, state: &str) -> u64 {
         _ => "ActiveExitTimestamp",
     };
 
-    let duration = value_some(map.get(key));
-    duration
+    value_some(map.get(key))
 }
 
 fn fill_description(
