@@ -26,6 +26,7 @@ use std::{
     cell::{Cell, OnceCell, Ref, RefCell},
     collections::BTreeSet,
     path::PathBuf,
+    str::FromStr,
 };
 use systemd::{errors::SystemdErrors, format2};
 use tracing::{debug, error, info, warn};
@@ -120,7 +121,7 @@ impl UnitCreatorWindowImp {
     }
 
     pub(super) fn init_unit_creation(&self, unit_type: &str) {
-        let page = match UnitCreateType::try_from(unit_type) {
+        let page = match UnitCreateType::from_str(unit_type) {
             Ok(unit_create_type) => {
                 self.set_creation_unit_type(unit_create_type);
                 match unit_create_type {

@@ -19,6 +19,7 @@ use std::{
     fmt::{self, Debug, Display},
     hash::Hash,
     rc::Rc,
+    str::FromStr,
 };
 use systemd::enums::{ActiveState, LoadState, Preset, UnitFileStatus, UnitType};
 use tokio::fs;
@@ -60,13 +61,13 @@ impl Display for UnitPropertyFilterType {
 impl TryFrom<String> for UnitPropertyFilterType {
     type Error = String;
     fn try_from(value: String) -> Result<Self, Self::Error> {
-        value.as_str().try_into()
+        UnitPropertyFilterType::from_str(value.as_str())
     }
 }
 
-impl TryFrom<&str> for UnitPropertyFilterType {
-    type Error = String;
-    fn try_from(value: &str) -> Result<Self, Self::Error> {
+impl FromStr for UnitPropertyFilterType {
+    type Err = String;
+    fn from_str(value: &str) -> Result<Self, Self::Err> {
         match value {
             "bool" => Ok(UnitPropertyFilterType::Bool),
             "text" => Ok(UnitPropertyFilterType::Text),
@@ -1520,7 +1521,8 @@ pub(crate) fn load_filters(
             continue;
         };
 
-        let ftype: Result<UnitPropertyFilterType, String> = saved_filter.ftype.as_str().try_into();
+        let ftype: Result<UnitPropertyFilterType, String> =
+            UnitPropertyFilterType::from_str(saved_filter.ftype.as_str());
         let Ok(ftype) = ftype.inspect_err(|str_err| warn!("Error {str_err}")) else {
             continue;
         };

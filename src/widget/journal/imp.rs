@@ -437,7 +437,7 @@ impl JournalPanelImp {
         let (oldest_event_time, newest_event_time) = self
             .journal_event_times
             .get()
-            .map_or_else(|| (None, None), |(a, b)| (Some(a), Some(b)));
+            .map_or((None, None), |(a, b)| (Some(a), Some(b)));
 
         debug!("Call from time old {oldest_event_time:?} new {newest_event_time:?}");
 
@@ -666,7 +666,7 @@ impl JournalPanelImp {
         let (oldest_event_time, newest_event_time) = self
             .journal_event_times
             .get()
-            .map_or_else(|| (None, None), |(a, b)| (Some(a), Some(b)));
+            .map_or((None, None), |(a, b)| (Some(a), Some(b)));
 
         let range = EventRange::new(
             WhatGrab::Newer,
