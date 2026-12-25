@@ -451,9 +451,10 @@ impl UnitListPanelImp {
                     | UnitCuratedList::Sockets
                     | UnitCuratedList::Services
             ) {
-                let unit_list_panel = unit_list_panel.clone();
+                let unit_list_panel = unit_list_panel.imp().downgrade();
                 glib::spawn_future_local(async move {
-                    unit_list_panel.imp().fill_store(None);
+                    let this = upgrade!(unit_list_panel);
+                    this.fill_store(None);
                 });
             }
         });
@@ -1546,7 +1547,10 @@ impl UnitListPanelImp {
                 return;
             }
 
-            info!("!!! Fetching custom unit properties !!!");
+            info!(
+                "!!! Fetching custom unit properties ({})!!!",
+                current_property_list.len()
+            );
             let mut property_list_send = HashSet::with_capacity(current_property_list.len());
 
             for (_, unit_property_selection) in current_property_list.iter() {
@@ -1675,7 +1679,12 @@ impl UnitListPanelImp {
             list_store.items_changed(position, 1, 1);
         }
 
-        info!("Fetching properties FINISHED");
+        info!("--- Fetching properties FINISHED ---");
+
+        //FIXME to be able to display custom parameters
+        let cols = self.construct_column_view();
+        self.set_new_columns(cols, false, true);
+        // ---------------------------------------------------- Remove above
 
         if self.unit_filter_count() == 0 {
             if self.list_store().n_items() == 0 {
