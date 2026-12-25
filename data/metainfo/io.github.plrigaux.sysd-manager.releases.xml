@@ -101,7 +101,7 @@ triggered Services [Issue 93]</li>
 		<description>
 			<p>Added</p>
 			<ul>
-				<li>Can edit the Systemd Manger folloing items : Log Leveol, Log Target, and
+				<li>Can edit the Systemd Manger folloing items : Log Level, Log Target, and
 Environmental Variables</li>
 			</ul>
 			<p>Changed</p>

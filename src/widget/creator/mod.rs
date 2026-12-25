@@ -21,7 +21,7 @@ use constcat::concat;
 use gettextrs::pgettext;
 use glib::object::IsA;
 use gtk::glib::{self};
-use std::{cell::Ref, collections::BTreeSet, path::PathBuf};
+use std::{cell::Ref, collections::BTreeSet, path::PathBuf, str::FromStr};
 use systemd::{errors::SystemdErrors, format2};
 use tracing::{error, warn};
 
@@ -207,9 +207,9 @@ const MOUNT: &str = "mount";
 //     }
 // }
 
-impl TryFrom<&str> for UnitCreateType {
-    type Error = String;
-    fn try_from(value: &str) -> Result<UnitCreateType, Self::Error> {
+impl FromStr for UnitCreateType {
+    type Err = String;
+    fn from_str(value: &str) -> Result<UnitCreateType, Self::Err> {
         match value {
             SERVICE => Ok(UnitCreateType::Service),
             TIMER => Ok(UnitCreateType::Timer),
@@ -228,14 +228,14 @@ impl TryFrom<&str> for UnitCreateType {
 impl TryFrom<String> for UnitCreateType {
     type Error = String;
     fn try_from(value: String) -> Result<UnitCreateType, Self::Error> {
-        value.as_str().try_into()
+        UnitCreateType::from_str(value.as_str())
     }
 }
 
 impl TryFrom<glib::GString> for UnitCreateType {
     type Error = String;
     fn try_from(value: glib::GString) -> Result<UnitCreateType, Self::Error> {
-        value.as_str().try_into()
+        UnitCreateType::from_str(value.as_str())
     }
 }
 impl TryFrom<&glib::Variant> for UnitCreateType {

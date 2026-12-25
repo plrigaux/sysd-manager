@@ -70,7 +70,7 @@ If this project saves you or your company time, consider [sponsoring](https://gi
 ## [2.27.0] - 2026-12-01
 
 ### Added
-- Can edit the Systemd Manger folloing items : Log Leveol, Log Target, and Environmental Variables
+- Can edit the Systemd Manger folloing items : Log Level, Log Target, and Environmental Variables
 
 ### Changed
 - Polish translation
