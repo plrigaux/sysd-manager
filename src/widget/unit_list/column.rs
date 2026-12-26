@@ -240,6 +240,21 @@ impl SysdColumn {
         matches!(self, SysdColumn::Custom(_,))
     }
 
+    pub(crate) fn is_derived(&self) -> bool {
+        matches!(
+            self,
+            SysdColumn::AutomountIdleTimeOut
+                | SysdColumn::TimerTimePassed
+                | SysdColumn::TimerTimeLast
+                | SysdColumn::TimerTimeNextElapseRT
+                | SysdColumn::TimerTimeLeftElapseMono
+                | SysdColumn::SocketListen
+                | SysdColumn::SocketListenType
+                | SysdColumn::PathCondition
+                | SysdColumn::AutomountMounted
+        )
+    }
+
     pub(crate) fn verify(
         unit_column_config: &UnitColumn,
     ) -> Result<SysdColumn, (SysdColumnNonConformity, SysdColumn)> {

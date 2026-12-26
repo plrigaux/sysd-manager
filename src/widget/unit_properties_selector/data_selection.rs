@@ -106,6 +106,10 @@ impl UnitPropertySelection {
         self.imp().is_custom()
     }
 
+    pub fn is_derived(&self) -> bool {
+        self.imp().is_derived()
+    }
+
     pub fn copy(&self) -> Self {
         let this_object: Self = glib::Object::new();
         self.copy_to(&this_object);
@@ -209,6 +213,10 @@ mod imp2 {
     impl UnitPropertySelectionImpl {
         pub fn is_custom(&self) -> bool {
             self.sysd_column.borrow().is_custom()
+        }
+
+        pub fn is_derived(&self) -> bool {
+            self.sysd_column.borrow().is_derived()
         }
 
         fn interface(&self) -> String {

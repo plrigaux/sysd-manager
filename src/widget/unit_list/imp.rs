@@ -1682,8 +1682,21 @@ impl UnitListPanelImp {
         info!("--- Fetching properties FINISHED ---");
 
         //FIXME to be able to display custom parameters
-        let cols = self.construct_column_view();
-        self.set_new_columns(cols, false, true);
+        // let cols = self.construct_column_view();
+        // self.set_new_columns(cols, false, true);
+        // list_store.items_changed(0, list_store.n_items(), list_store.n_items());
+        for unit_property_selection in self
+            .current_columns()
+            .values()
+            .filter(|c| c.is_custom() || c.is_derived())
+        {
+            let column_view_column = unit_property_selection.column();
+            if let Some(f) = column_view_column.factory() {
+                column_view_column.set_factory(None::<&gtk::ListItemFactory>);
+                column_view_column.set_factory(Some(&f));
+            }
+        }
+
         // ---------------------------------------------------- Remove above
 
         if self.unit_filter_count() == 0 {
