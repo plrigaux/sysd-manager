@@ -67,7 +67,7 @@ test-base = { version = "0.1", path = "./sysd-manager-test-base", package = "sys
 tokio = { version = "1", features = ["full"] }
 tokio-stream = { version = "0.1", features = ["sync", "time"] }
 tokio-util = "0.7"
-toml = "1"
+toml = "1.2"
 tracing = "0.1"
 tracing-subscriber = { version = "0.3", features = [
   "ansi",
