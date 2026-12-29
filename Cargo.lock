@@ -1709,10 +1709,12 @@ checksum = "9d5393684dfd5427b4d4082e58d89fcbf1d7ed781ccb099fa4abd2274a77c2ec"
 dependencies = [
  "jiff-core",
  "jiff-static",
+ "jiff-tzdb-platform",
  "log",
  "portable-atomic",
  "portable-atomic-util",
  "serde_core",
+ "windows-link 0.2.1",
 ]
 
 [[package]]
@@ -1734,6 +1736,21 @@ dependencies = [
  "proc-macro2",
  "quote",
  "syn 3.0.12",
+]
+
+[[package]]
+name = "jiff-tzdb"
+version = "1.0.0"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "12e71a1b68a875a44a33bb7a1dd84392cb77145a3367a552a3cfe6a4f5cf3afc"
+
+[[package]]
+name = "jiff-tzdb-platform"
+version = "1.0.0"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "dc65b284afcfa8f6cf189c7274c805505314a7ab975c60e1f548bff56525420e"
+dependencies = [
+ "jiff-tzdb",
 ]
 
 [[package]]
@@ -3086,9 +3103,8 @@ checksum = "38e2e59f9899319b8392d162b49e5c1aa92bea310f46378de43eba6e47f5aebb"
 
 [[package]]
 name = "sysd-manager"
-version = "2.29.0"
+version = "2.29.1"
 dependencies = [
- "chrono",
  "clap",
  "constcat",
  "dotenv",
@@ -3105,6 +3121,7 @@ dependencies = [
  "gtk4",
  "indexmap",
  "itertools 0.16.0",
+ "jiff",
  "libadwaita",
  "libc",
  "pango",
@@ -3136,6 +3153,7 @@ dependencies = [
  "constcat",
  "gettext-rs",
  "glib",
+ "jiff",
  "libc",
  "serde",
  "strum",
@@ -3162,7 +3180,6 @@ dependencies = [
 name = "sysd-manager-comcontroler"
 version = "2.29.0"
 dependencies = [
- "chrono",
  "enumflags2",
  "flagset",
  "formatx",
@@ -3170,6 +3187,7 @@ dependencies = [
  "gettext-rs",
  "gio",
  "glib",
+ "jiff",
  "libc",
  "regex",
  "serde",
@@ -3540,7 +3558,6 @@ version = "0.3.24"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "9e98ad6ef3fc67ef03a0d0907ced80cb96de58862a9bcca4cb7b97405178c213"
 dependencies = [
- "chrono",
  "matchers",
  "nu-ansi-term",
  "once_cell",

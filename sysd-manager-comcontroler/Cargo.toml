@@ -18,7 +18,6 @@ appimage = []
 
 [dependencies]
 base.workspace = true
-chrono.workspace = true
 enumflags2.workspace = true
 flagset.workspace = true
 formatx.workspace = true
@@ -26,6 +25,7 @@ futures-util = "0.3"
 gettext-rs.workspace = true
 glib.workspace = true
 gio.workspace = true
+jiff.workspace = true
 libc.workspace = true
 regex.workspace = true
 serde.workspace = true

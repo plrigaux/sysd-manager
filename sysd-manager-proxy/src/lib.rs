@@ -2,7 +2,7 @@ mod file;
 mod interface;
 mod sysdcom;
 use base::{
-    RunMode,
+    JiffTimer, RunMode,
     consts::{DBUS_NAME, DBUS_NAME_DEV, DBUS_PATH, MAX_HEART_BEAT_ELAPSE, MIN_HEART_BEAT_ELAPSE},
 };
 use tokio::{
@@ -21,7 +21,7 @@ use std::{
     time::Duration,
 };
 use tracing::{debug, info, trace, warn};
-use tracing_subscriber::{EnvFilter, fmt};
+use tracing_subscriber::EnvFilter;
 use zbus::{Connection, message::Header};
 use zbus_polkit::policykit1::{AuthorityProxy, CheckAuthorizationFlags, Subject};
 
@@ -117,11 +117,11 @@ impl SysDManagerProxy {
 }
 
 pub fn init_tracing() {
-    let timer = fmt::time::ChronoLocal::new("%Y-%m-%d %H:%M:%S%.3f".to_owned());
+    // let timer = fmt::time::ChronoLocal::new("%Y-%m-%d %H:%M:%S%.3f".to_owned());
     //let timer = fmt::time::ChronoLocal::rfc_3339();
 
     tracing_subscriber::fmt()
-        .with_timer(timer)
+        .with_timer(JiffTimer)
         //.with_max_level(tracing ::Level::DEBUG)
         .with_env_filter(EnvFilter::from_default_env())
         .with_line_number(true)

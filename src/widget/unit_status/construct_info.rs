@@ -241,8 +241,8 @@ fn calculate_refresh_rate(from_time: u64) -> u32 {
     calculate_refresh_rate_delta(delta)
 }
 
-fn calculate_refresh_rate_delta(delta: chrono::TimeDelta) -> u32 {
-    let delta = delta.num_seconds().unsigned_abs();
+fn calculate_refresh_rate_delta(delta: jiff::Span) -> u32 {
+    let delta = delta.get_seconds().unsigned_abs();
 
     match delta {
         ..MIN_SHOW_SEC_TRIGGER => 1,
@@ -936,9 +936,9 @@ fn auto_update_trigger_time(
         buffer.delete(&mut start_iter, &mut end_iter);
         buffer.insert(&mut start_iter, &trigger_delay);
 
-        debug!("Trigger delta {}", delta.num_seconds());
+        debug!("Trigger delta {}", delta.get_seconds());
 
-        if delta < chrono::TimeDelta::zero() {
+        if delta.is_negative() {
             let new_refresh_rate_in_sec = calculate_refresh_rate_delta(delta);
             if refresh_rate_in_sec != new_refresh_rate_in_sec {
                 let this = upgrade!(this_down, glib::ControlFlow::Break);
@@ -1216,8 +1216,6 @@ fn human_bytes(bytes: u64) -> String {
 #[cfg(test)]
 mod tests {
 
-    use chrono::Local;
-
     use super::*;
     #[test]
     fn test1() {
@@ -1231,29 +1229,6 @@ mod tests {
         println!("{}", human_bytes(1950));
 
         println!("{}", human_bytes(2_048_000));
-    }
-
-    #[test]
-    fn test_timer_mono() {
-        let local_result = chrono::TimeZone::timestamp_millis_opt(&Local, 86400000000);
-        let fmt = "%b %d %T %Y";
-        let date = match local_result {
-            chrono::offset::LocalResult::Single(l) => l.format(fmt).to_string(),
-            chrono::offset::LocalResult::Ambiguous(a, _b) => a.format(fmt).to_string(),
-            chrono::offset::LocalResult::None => "NONE".to_owned(),
-        };
-
-        println!("date {date}");
-
-        let local_result = chrono::TimeZone::timestamp_millis_opt(&Local, 173787328907);
-        let fmt = "%b %d %T %Y";
-        let date = match local_result {
-            chrono::offset::LocalResult::Single(l) => l.format(fmt).to_string(),
-            chrono::offset::LocalResult::Ambiguous(a, _b) => a.format(fmt).to_string(),
-            chrono::offset::LocalResult::None => "NONE".to_owned(),
-        };
-
-        println!("date {date}");
     }
 
     #[test]

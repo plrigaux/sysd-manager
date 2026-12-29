@@ -437,7 +437,9 @@ mod imp {
         bind!(col4factory, bada);
         let bada = |child: gtk::Label, boot: Ref<Rc<BootCol>>| {
             let duration =
-                systemd::time_handling::format_timestamp_relative_duration(boot.first, boot.last);
+                systemd::time_handling::format_timestamp_relative_duration(boot.first, boot.last)
+                    .inspect_err(|e| warn!("Timme Err {:?}", e))
+                    .unwrap_or_default();
             child.set_text(&duration);
         };
         bind!(col5factory, bada);

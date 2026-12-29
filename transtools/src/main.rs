@@ -77,7 +77,10 @@ enum Commands {
 fn main() {
     // Force log level
 
-    let timer = tracing_subscriber::fmt::time::ChronoLocal::new("%Y-%m-%d %H:%M:%S%.3f".to_owned());
+    // let timer = tracing_subscriber::fmt::time::LocalTime::new("%Y-%m-%d %H:%M:%S%.3f");
+
+    let timer = tracing_subscriber::fmt::time::OffsetTime::local_rfc_3339()
+        .expect("could not get local offset");
     tracing_subscriber::fmt()
         .with_timer(timer)
         .with_line_number(true)

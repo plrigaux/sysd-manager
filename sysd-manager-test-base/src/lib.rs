@@ -9,8 +9,11 @@ static TRACING: OnceLock<()> = OnceLock::new();
 
 pub fn init_logs() {
     TRACING.get_or_init(|| {
-        let timer =
-            tracing_subscriber::fmt::time::ChronoLocal::new("%Y-%m-%d %H:%M:%S%.3f".to_owned());
+        // let timer =
+        //     tracing_subscriber::fmt::time::ChronoLocal::new("%Y-%m-%d %H:%M:%S%.3f".to_owned());
+
+        let timer = tracing_subscriber::fmt::time::OffsetTime::local_rfc_3339()
+            .expect("could not get local offset");
 
         if let Err(err) = tracing_subscriber::fmt()
             .with_timer(timer)
