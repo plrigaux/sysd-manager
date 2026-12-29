@@ -15,6 +15,10 @@ If this project saves you or your company time, consider [sponsoring](https://gi
 - Realtime Active Unit time delay
 - Realtime Trigger delay
 
+### Changed
+- German translation
+- Russian translation
+
 ### Fixed
 - Daemon Reload in the Toast Message
 - Some not displayed properties in the browser
