@@ -8,6 +8,7 @@ pub enum ToolError {
     NoOption,
     CargoNotFound,
     Custom(&'static str),
+    CustomStr(String),
 }
 
 impl From<std::io::Error> for ToolError {
@@ -19,5 +20,11 @@ impl From<std::io::Error> for ToolError {
 impl From<FromUtf8Error> for ToolError {
     fn from(value: FromUtf8Error) -> Self {
         Self::Utf8Error(value)
+    }
+}
+
+impl From<usize> for ToolError {
+    fn from(value: usize) -> Self {
+        Self::CustomStr(value.to_string())
     }
 }

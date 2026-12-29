@@ -19,6 +19,6 @@ default = []
 [dependencies]
 clap.workspace = true
 regex.workspace = true
-quick-xml = "0.42"
+quick-xml = "0.43"
 tracing-subscriber.workspace = true
 tracing.workspace = true
