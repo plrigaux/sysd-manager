@@ -29,6 +29,7 @@ use gtk::{
         },
     },
 };
+use indexmap::IndexMap;
 use std::cell::OnceCell;
 use std::{cell::RefCell, rc::Rc};
 use tracing::{debug, warn};
@@ -59,7 +60,7 @@ pub struct UnitStatusPanelImp {
 
     text_search_entry: OnceCell<TextSearchEntry>,
 
-    source_ids: RefCell<Vec<glib::SourceId>>,
+    source_ids: RefCell<IndexMap<u32, glib::SourceId>>,
 }
 
 #[gtk::template_callbacks]
@@ -90,8 +91,11 @@ impl UnitStatusPanelImp {
     }
 
     pub(super) fn remove_ids(&self) {
-        while let Some(source_id) = self.source_ids.borrow_mut().pop() {
-            source_id.remove();
+        let main_context = glib::MainContext::default();
+        while let Some((_, source_id)) = self.source_ids.borrow_mut().pop() {
+            if let Some(_f) = main_context.find_source_by_id(&source_id) {
+                source_id.remove();
+            }
         }
     }
 
@@ -106,7 +110,7 @@ impl UnitStatusPanelImp {
     }
 
     /// Updates the associated journal `TextView` with the contents of the unit's journal log.
-    fn update_unit_status_panel(&self, unit: &UnitInfo) {
+    pub fn update_unit_status_panel(&self, unit: &UnitInfo) {
         let buf = self.clear();
         let start_iter = buf.start_iter();
 
@@ -241,7 +245,9 @@ impl UnitStatusPanelImp {
     }
 
     pub(crate) fn add_source_id(&self, source_id: glib::SourceId) {
-        self.source_ids.borrow_mut().push(source_id);
+        self.source_ids
+            .borrow_mut()
+            .insert(source_id.as_raw(), source_id);
     }
 }
 
