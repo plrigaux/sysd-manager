@@ -15,7 +15,7 @@ use crate::{
     systemd_gui::set_is_dark,
 };
 use adw::prelude::AdwApplicationExt;
-use base::{RunMode, consts::APP_ID, enums::UnitDBusLevel};
+use base::{JiffTimer, RunMode, consts::APP_ID, enums::UnitDBusLevel};
 use clap::{Parser, Subcommand};
 use dotenv::dotenv;
 use gettextrs::gettext;
@@ -46,9 +46,12 @@ fn main() -> glib::ExitCode {
 
     dotenv().ok();
 
-    let timer = tracing_subscriber::fmt::time::ChronoLocal::new("%Y-%m-%d %H:%M:%S%.3f".to_owned());
+    // let timer = tracing_subscriber::fmt::time::OffsetTime::local_rfc_3339()
+    // let timer = tracing_subscriber::fmt::time::OffsetTime::local_rfc_3339()
+    // .expect("could not get local offset");
+    // let timer = tracing_subscriber::fmt::time::ChronoLocal::new("%Y-%m-%d %H:%M:%S%.3f".to_owned());
     tracing_subscriber::fmt()
-        .with_timer(timer)
+        .with_timer(JiffTimer)
         .with_line_number(true)
         .with_env_filter(EnvFilter::from_default_env())
         .with_ansi(true)

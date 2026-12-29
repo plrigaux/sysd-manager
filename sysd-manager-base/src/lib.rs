@@ -6,6 +6,7 @@ pub mod proxy;
 use std::env;
 
 use tracing::info;
+use tracing_subscriber::fmt::{format::Writer, time::FormatTime};
 
 #[derive(Debug, PartialEq, Eq, Clone, Copy)]
 pub enum RunMode {
@@ -68,5 +69,16 @@ impl RunMode {
         };
 
         bus_name
+    }
+}
+
+pub struct JiffTimer;
+
+impl FormatTime for JiffTimer {
+    fn format_time(&self, w: &mut Writer<'_>) -> std::fmt::Result {
+        // Use Zoned::now().datetime() for local time without timezone offset,
+        // or jiff::Timestamp::now() for UTC.
+        let now = jiff::ZonedDateTime::now();
+        write!(w, "{}", now.strftime("%Y-%m-%d %H:%M:%S%.3f"))
     }
 }

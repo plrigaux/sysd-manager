@@ -1,12 +1,12 @@
-use chrono::{DateTime, Local, TimeDelta, TimeZone, Utc};
 use gettextrs::pgettext;
 use glib;
-use strum::EnumIter;
-
+use jiff::{Span, Timestamp, ZonedDateTime, tz::TimeZone};
 use std::{
     ffi::CStr,
     fmt::{Display, Write},
 };
+use strum::EnumIter;
+use tracing::warn;
 
 #[derive(Debug, Copy, Clone, PartialEq, Eq, EnumIter)]
 pub enum TimestampStyle {
@@ -79,16 +79,14 @@ impl TimestampStyle {
         match self {
             TimestampStyle::Pretty => pretty(timestamp_usec, "%a, %d %b %Y %H:%M:%S"),
             TimestampStyle::PrettyUsec => pretty(timestamp_usec, "%a, %d %b %Y %H:%M:%S%.6f"),
-            TimestampStyle::Utc => {
-                let since_local = get_date_utc(timestamp_usec);
-                since_local.format("%a, %d %b %Y %H:%M:%S %Z").to_string()
-            }
-            TimestampStyle::UtcUsec => {
-                let since_local = get_date_utc(timestamp_usec);
-                since_local
-                    .format("%a, %d %b %Y %H:%M:%S%.6f %Z")
-                    .to_string()
-            }
+            TimestampStyle::Utc => get_date_utc(timestamp_usec)
+                .map(|t| t.strftime("%a, %d %b %Y %H:%M:%S %Z").to_string())
+                .inspect_err(|e| warn!("Time Error: {:?}", e))
+                .unwrap_or_default(),
+            TimestampStyle::UtcUsec => get_date_utc(timestamp_usec)
+                .map(|t| t.strftime("%a, %d %b %Y %H:%M:%S%.6f %Z").to_string())
+                .inspect_err(|e| warn!("Time Error: {:?}", e))
+                .unwrap_or_default(),
             TimestampStyle::Unix => {
                 let timestamp_sec = timestamp_usec / USEC_PER_SEC;
                 format!("@{timestamp_sec}")
@@ -158,24 +156,27 @@ fn pretty(timestamp_usec: u64, format: &str) -> String {
     let time_zone = unsafe { CStr::from_ptr(time.tm_zone) };
     let time_zone = match time_zone.to_str() {
         Ok(s) => s,
-        Err(_e) => &since_local.format("%Z").to_string(),
+        Err(_e) => &format_time(since_local.clone(), "%Z"),
     };
 
-    let formated_time = since_local.format(format).to_string();
+    let formated_time = format_time(since_local, format);
     format!("{formated_time} {time_zone}")
 }
 
-fn get_date_local(timestamp_usec: u64) -> DateTime<Local> {
-    let timestamp = get_date_utc(timestamp_usec);
-    DateTime::from(timestamp)
+fn format_time(since_local: Result<ZonedDateTime, jiff::Error>, format: &str) -> String {
+    since_local
+        .map(|t| t.strftime(format).to_string())
+        .inspect_err(|e| warn!("Time Error: {:?}", e))
+        .unwrap_or_default()
 }
 
-fn get_date_utc(timestamp_usec: u64) -> DateTime<Utc> {
-    match Utc.timestamp_micros(timestamp_usec as i64) {
-        chrono::offset::LocalResult::Single(a) => a,
-        chrono::offset::LocalResult::Ambiguous(a, _b) => a,
-        chrono::offset::LocalResult::None => panic!("timestamp_opt None"),
-    }
+fn get_date_local(timestamp_usec: u64) -> Result<ZonedDateTime, jiff::Error> {
+    let timestamp = get_date_utc(timestamp_usec)?;
+    Ok(timestamp.to_zoned_datetime(TimeZone::system()))
+}
+
+fn get_date_utc(timestamp_usec: u64) -> Result<Timestamp, jiff::Error> {
+    Timestamp::from_microsecond(timestamp_usec as i64)
 }
 
 macro_rules! plur {
@@ -248,14 +249,14 @@ pub fn format_timestamp_relative_full(timestamp_usec: u64) -> String {
 pub fn format_timestamp_relative_duration(
     begin_timestamp_usec: u64,
     finish_timestamp_usec: u64,
-) -> String {
-    let since_time = get_date_local(begin_timestamp_usec);
+) -> Result<String, jiff::Error> {
+    let since_time = get_date_local(begin_timestamp_usec)?;
 
-    let to_time = get_date_local(finish_timestamp_usec);
+    let to_time = get_date_local(finish_timestamp_usec)?;
 
-    let delta = to_time.signed_duration_since(since_time);
+    let delta = to_time.since(&since_time)?;
 
-    format_timestamp_relative_full_delta(delta, false)
+    Ok(format_timestamp_relative_full_delta(delta, false))
 }
 
 pub fn get_delta_sec(timestamp_usec: u64, absolute: bool) -> i64 {
@@ -265,20 +266,24 @@ pub fn get_delta_sec(timestamp_usec: u64, absolute: bool) -> i64 {
         delta = delta.abs();
     }
 
-    delta.num_seconds()
+    delta.get_seconds()
 }
 
-pub fn get_delta(timestamp_usec: u64) -> TimeDelta {
-    let since_time = get_date_local(timestamp_usec);
+pub fn get_delta(timestamp_usec: u64) -> Span {
+    let since_time = get_date_local(timestamp_usec)
+        .inspect_err(|e| warn!("Delta {:?}", e))
+        .unwrap_or_default();
 
-    let now = Local::now();
+    let now = ZonedDateTime::now();
 
-    now.signed_duration_since(since_time)
+    now.since(&since_time)
+        .inspect_err(|e| warn!("Delta {:?}", e))
+        .unwrap_or_default()
 }
 
 ///from systemd
-pub fn format_timestamp_relative_full_delta(delta: TimeDelta, show_suffix: bool) -> String {
-    let is_ago = delta.num_seconds() >= 0;
+pub fn format_timestamp_relative_full_delta(delta: Span, show_suffix: bool) -> String {
+    let is_ago = delta.get_seconds() >= 0;
     let suffix = if show_suffix {
         if is_ago { "ago" } else { "left" }
     } else {
@@ -287,7 +292,7 @@ pub fn format_timestamp_relative_full_delta(delta: TimeDelta, show_suffix: bool)
 
     let delta = delta.abs();
 
-    let d = delta.num_seconds() as u64;
+    let d = delta.get_seconds().unsigned_abs();
 
     let mut out = String::with_capacity(256);
 
@@ -349,8 +354,8 @@ pub fn format_timestamp_relative_full_delta(delta: TimeDelta, show_suffix: bool)
         swrite!(out, "{}min {}s {}", mins, sec, suffix);
     } else if d > 0 {
         swrite!(out, "{d}s {suffix}");
-    } else if let Some(d_us) = delta.num_microseconds() {
-        let d_us = d_us as u64;
+    } else {
+        let d_us = delta.get_microseconds().unsigned_abs();
         if d_us >= USEC_PER_MSEC {
             let ms = d_us / USEC_PER_MSEC;
             swrite!(out, "{ms}ms {suffix}");
@@ -359,8 +364,6 @@ pub fn format_timestamp_relative_full_delta(delta: TimeDelta, show_suffix: bool)
         } else {
             out.push_str("now");
         }
-    } else {
-        out.push_str("now");
     }
 
     out

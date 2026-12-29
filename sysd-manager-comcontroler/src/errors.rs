@@ -48,6 +48,7 @@ pub enum SystemdErrors {
     JobRemoved(String),
     ZFileNotFound(String),
     Systemd(sysd::Error),
+    Jiff(jiff::Error),
 }
 
 impl SystemdErrors {
@@ -281,5 +282,11 @@ impl From<SysdBaseError> for SystemdErrors {
 impl From<sysd::Error> for SystemdErrors {
     fn from(value: sysd::Error) -> Self {
         SystemdErrors::Systemd(value)
+    }
+}
+
+impl From<jiff::Error> for SystemdErrors {
+    fn from(value: jiff::Error) -> Self {
+        SystemdErrors::Jiff(value)
     }
 }

@@ -8,7 +8,8 @@ use crate::{
     time_handling::{TimestampStyle, USEC_PER_SEC},
 };
 use base::enums::UnitDBusLevel;
-use chrono::{Local, Utc};
+use jiff::{Timestamp, tz::TimeZone};
+// use chrono::{Local, Utc};
 use std::sync::mpsc::{self, TryRecvError};
 use sysd::{Journal, id128::Id128, journal::OpenOptions};
 use tracing::{debug, info, trace, warn};
@@ -96,7 +97,7 @@ pub(super) fn get_unit_journal_events(
 
         let boot_id = get_data(&mut journal_reader, KEY_BOOT_ID, default);
 
-        let prefix = make_prefix(time_in_usec, name, pid, timestamp_style);
+        let prefix = make_prefix(time_in_usec, name, pid, timestamp_style)?;
 
         let journal_event = JournalEvent::new_param(priority, time_in_usec, prefix, message);
 
@@ -274,7 +275,7 @@ pub fn get_unit_journal_events_continuous(
 
         let name = get_data(&mut journal_reader, KEY_COMM, &default);
 
-        let prefix = make_prefix(time_in_usec, name, pid, timestamp_style);
+        let prefix = make_prefix(time_in_usec, name, pid, timestamp_style)?;
 
         let journal_event = JournalEvent::new_param(priority, time_in_usec, prefix, message);
         info!("Push 1 event");
@@ -391,38 +392,30 @@ fn get_data(reader: &mut Journal, field: &str, default: &str) -> String {
 const FMT: &str = "%b %d %T";
 const FMT_USEC: &str = "%b %d %T%.6f";
 
-macro_rules! formated_time {
-    ($local_result:expr, $fmt:expr) => {
-        match $local_result {
-            chrono::offset::LocalResult::Single(l) => l.format($fmt).to_string(),
-            chrono::offset::LocalResult::Ambiguous(a, _b) => a.format($fmt).to_string(),
-            chrono::offset::LocalResult::None => "NONE".to_owned(),
-        }
-    };
-}
-
 fn make_prefix(
     timestamp_usec: u64,
     name: String,
     pid: String,
     timestamp_style: TimestampStyle,
-) -> String {
+) -> Result<String, SystemdErrors> {
     let date = match timestamp_style {
         TimestampStyle::Pretty => {
-            let local_result = chrono::TimeZone::timestamp_micros(&Local, timestamp_usec as i64);
-            formated_time!(local_result, FMT)
+            let ts = Timestamp::from_microsecond(timestamp_usec as i64)?;
+            let local = ts.to_zoned_datetime(TimeZone::system());
+            local.strftime(FMT).to_string()
         }
         TimestampStyle::PrettyUsec => {
-            let local_result = chrono::TimeZone::timestamp_micros(&Local, timestamp_usec as i64);
-            formated_time!(local_result, FMT_USEC)
+            let ts = Timestamp::from_microsecond(timestamp_usec as i64)?;
+            let local = ts.to_zoned_datetime(TimeZone::system());
+            local.strftime(FMT_USEC).to_string()
         }
         TimestampStyle::Utc => {
-            let local_result = chrono::TimeZone::timestamp_millis_opt(&Utc, timestamp_usec as i64);
-            formated_time!(local_result, FMT)
+            let ts = Timestamp::from_microsecond(timestamp_usec as i64)?;
+            ts.strftime(FMT).to_string()
         }
         TimestampStyle::UtcUsec => {
-            let local_result = chrono::TimeZone::timestamp_millis_opt(&Utc, timestamp_usec as i64);
-            formated_time!(local_result, FMT_USEC)
+            let ts = Timestamp::from_microsecond(timestamp_usec as i64)?;
+            ts.strftime(FMT_USEC).to_string()
         }
         TimestampStyle::Unix => {
             let timestamp = timestamp_usec / USEC_PER_SEC;
@@ -431,7 +424,7 @@ fn make_prefix(
         TimestampStyle::UnixUsec => format!("@{timestamp_usec}"),
     };
 
-    format!("{date} {name}[{pid}]: ")
+    Ok(format!("{date} {name}[{pid}]: "))
 }
 
 #[cfg(test)]
