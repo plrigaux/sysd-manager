@@ -11,7 +11,7 @@ use std::{
 
 use quick_xml::{
     Writer,
-    events::{BytesDecl, BytesText, Event},
+    events::{BytesComment, BytesDecl, BytesText, Event},
 };
 use regex::Regex;
 use tracing::{debug, info, warn};
@@ -162,12 +162,11 @@ pub fn write_releases_to_xml(file_path: &Path, logs: &[Release]) -> Result<(), T
 
     let file = File::create(file_path)?;
 
-    let mut writer = Writer::new_with_indent(file, b'\t', 1);
+    let mut writer = Writer::new_with_indent(file, '\t', 1);
 
     writer.write_event(Event::Decl(BytesDecl::new("1.0", Some("UTF-8"), None)))?;
-    writer.write_event(Event::Comment(BytesText::new(
-        "File generated from CHANGELOG.md",
-    )))?;
+    let comment = BytesComment::new("File generated from CHANGELOG.md")?;
+    writer.write_event(Event::Comment(comment))?;
     writer
         .create_element("releases")
         .write_inner_content(|writer| {
