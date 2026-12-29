@@ -17,7 +17,7 @@ use crate::{
     },
 };
 use adw::prelude::*;
-use base::file::determine_drop_in_path_dir;
+use base::{enums::UnitDBusLevel, file::determine_drop_in_path_dir};
 use gettextrs::{gettext, pgettext};
 use gtk::{
     TemplateChild,
@@ -215,7 +215,7 @@ impl UnitFilePanelImp {
 
                     file_panel
                         .imp()
-                        .handle_save_response(response, file_nav, &unit_name2, user_session)
+                        .handle_save_response(response, file_nav, &unit_name2, level)
                         .await;
                 });
             }
@@ -243,7 +243,7 @@ impl UnitFilePanelImp {
                     };
                     file_panel
                         .imp()
-                        .handle_save_response(response, file_nav, &unit_name2, user_session)
+                        .handle_save_response(response, file_nav, &unit_name2, level)
                         .await;
                 });
             }
@@ -256,7 +256,7 @@ impl UnitFilePanelImp {
         receiver: Result<T, SystemdErrors>,
         file_nav: FileNav,
         unit_name: &str,
-        user_session: bool,
+        level: UnitDBusLevel,
     ) {
         match receiver {
             Ok(_) => {
@@ -278,7 +278,7 @@ impl UnitFilePanelImp {
                 let action = Some(ToastAction::new_t(
                     ACTION_APP_DAEMON_RELOAD_BUS,
                     button_label,
-                    user_session.to_variant(),
+                    level.index().to_variant(),
                 ));
 
                 self.add_toast_message(&msg, true, action);

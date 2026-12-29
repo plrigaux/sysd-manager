@@ -224,7 +224,7 @@ pub const USEC_PER_SEC: u64 = 1_000_000;
 const USEC_PER_YEAR: u64 = 31_557_600 * USEC_PER_SEC;
 const SEC_PER_DAY: u64 = 24 * SEC_PER_HOUR;
 const SEC_PER_WEEK: u64 = SEC_PER_DAY * 7;
-const SEC_PER_HOUR: u64 = 60 * 60;
+pub const SEC_PER_HOUR: u64 = 60 * 60;
 pub const SEC_PER_MINUTE: u64 = 60;
 pub const MSEC_PER_SEC: u64 = 1000;
 
@@ -237,13 +237,10 @@ pub const USEC_PER_MSEC: u64 = 1000;
 pub const NSEC_PER_USEC: u64 = 1_000;
 pub const MIN_SHOW_SEC_TRIGGER: u64 = 5 * SEC_PER_MINUTE;
 pub const HOUR_SHOW_MIN_TRIGGER: u64 = 6 * SEC_PER_HOUR;
+pub const DAY_SHOW_MIN_TRIGGER: u64 = 25 * SEC_PER_HOUR;
 
 pub fn format_timestamp_relative_full(timestamp_usec: u64) -> String {
-    let since_time = get_date_local(timestamp_usec);
-
-    let now = Local::now();
-
-    let delta = now.signed_duration_since(since_time);
+    let delta = get_delta(timestamp_usec);
 
     format_timestamp_relative_full_delta(delta, true)
 }
@@ -261,18 +258,26 @@ pub fn format_timestamp_relative_duration(
     format_timestamp_relative_full_delta(delta, false)
 }
 
-pub fn get_delta(from_time: u64) -> u64 {
-    let since_time = get_date_local(from_time);
+pub fn get_delta_sec(timestamp_usec: u64, absolute: bool) -> i64 {
+    let mut delta = get_delta(timestamp_usec);
+
+    if absolute {
+        delta = delta.abs();
+    }
+
+    delta.num_seconds()
+}
+
+pub fn get_delta(timestamp_usec: u64) -> TimeDelta {
+    let since_time = get_date_local(timestamp_usec);
 
     let now = Local::now();
 
-    let delta = now.signed_duration_since(since_time).abs();
-
-    delta.num_seconds() as u64
+    now.signed_duration_since(since_time)
 }
 
 ///from systemd
-fn format_timestamp_relative_full_delta(delta: TimeDelta, show_suffix: bool) -> String {
+pub fn format_timestamp_relative_full_delta(delta: TimeDelta, show_suffix: bool) -> String {
     let is_ago = delta.num_seconds() >= 0;
     let suffix = if show_suffix {
         if is_ago { "ago" } else { "left" }
@@ -325,7 +330,7 @@ fn format_timestamp_relative_full_delta(delta: TimeDelta, show_suffix: bool) -> 
     } else if d >= 2 * SEC_PER_DAY {
         let days = d / SEC_PER_DAY;
         swrite!(out, "{days} {} {suffix}", plur_day!(days));
-    } else if d >= 25 * SEC_PER_HOUR {
+    } else if d >= DAY_SHOW_MIN_TRIGGER {
         let hours = (d - SEC_PER_DAY) / SEC_PER_HOUR;
         swrite!(out, "1 {} {hours}h {suffix}", plur_day!(1));
     } else if d >= HOUR_SHOW_MIN_TRIGGER {
@@ -337,11 +342,11 @@ fn format_timestamp_relative_full_delta(delta: TimeDelta, show_suffix: bool) -> 
         swrite!(out, "{hours}h {mins}min {suffix}");
     } else if d >= MIN_SHOW_SEC_TRIGGER {
         let mins = d / SEC_PER_MINUTE;
-        swrite!(out, "{mins}min {suffix}");
+        swrite!(out, "{}min {}", mins, suffix);
     } else if d >= SEC_PER_MINUTE {
         let mins = d / SEC_PER_MINUTE;
         let sec = d % SEC_PER_MINUTE;
-        swrite!(out, "{mins}min {sec}s {suffix}");
+        swrite!(out, "{}min {}s {}", mins, sec, suffix);
     } else if d > 0 {
         swrite!(out, "{d}s {suffix}");
     } else if let Some(d_us) = delta.num_microseconds() {

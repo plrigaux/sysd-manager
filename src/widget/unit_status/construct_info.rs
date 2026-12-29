@@ -4,6 +4,7 @@ use crate::systemd::{
     data::{UnitInfo, UnitProcess},
     enums::{LoadState, Preset},
 };
+use crate::upgrade;
 use crate::utils::writer::{
     HyperLinkType, SPECIAL_GLYPH_TREE_BRANCH, SPECIAL_GLYPH_TREE_RIGHT, SPECIAL_GLYPH_TREE_SPACE,
     SPECIAL_GLYPH_TREE_VERTICAL, UnitInfoWriter,
@@ -15,20 +16,19 @@ use crate::widget::{
 };
 use base::enums::UnitDBusLevel;
 use gtk::prelude::TextBufferExt;
-use std::time::Duration;
 use std::{
     collections::{BTreeMap, HashMap},
     fmt::{Debug, Write},
 };
 use systemd::time_handling::{
-    HOUR_SHOW_MIN_TRIGGER, MIN_SHOW_SEC_TRIGGER, format_timestamp_relative_full, get_delta,
+    DAY_SHOW_MIN_TRIGGER, HOUR_SHOW_MIN_TRIGGER, MIN_SHOW_SEC_TRIGGER, SEC_PER_HOUR, SEC_PER_MINUTE,
 };
 use systemd::{
     enums::ActiveState,
     swrite,
-    time_handling::{self, TimestampStyle, calc_next_elapse},
+    time_handling::{self, TimestampStyle},
 };
-use tracing::{debug, warn};
+use tracing::{debug, info, warn};
 use zbus::{OwnedVariant, Str, Variant};
 
 pub(crate) fn fill_all_info(
@@ -40,10 +40,7 @@ pub(crate) fn fill_all_info(
     //let mut unit_info_tokens = Vec::new();
     fill_name_description(unit_writer, unit);
 
-    let map = systemd::fetch_system_unit_info_native_map(unit).unwrap_or_else(|e| {
-        warn!("Fails to retrieve Unit info for {:?} {e:?}", unit.primary());
-        HashMap::new()
-    });
+    let map = fetch_all_properties(unit);
 
     let timestamp_style = PREFERENCES.timestamp_style();
 
@@ -57,7 +54,7 @@ pub(crate) fn fill_all_info(
     fill_invocation(unit_writer, &map);
     fill_triggered_by(unit_writer, &map, level);
     fill_device(unit_writer, &map);
-    fill_trigger(unit_writer, &map, unit, timestamp_style);
+    fill_trigger(this, unit_writer, &map, unit, timestamp_style);
     fill_triggers(unit_writer, &map, level);
     fill_where(unit_writer, &map);
     fill_what(unit_writer, &map);
@@ -217,29 +214,41 @@ fn fill_active_state(
 
         let buffer = unit_writer.buffer.clone();
         let from_time = get_duration(map, state_str);
-        let refresh_rate_in_sec = match get_delta(from_time) {
-            ..MIN_SHOW_SEC_TRIGGER => 1,
-            MIN_SHOW_SEC_TRIGGER..HOUR_SHOW_MIN_TRIGGER => 60,
-            _ => 0,
-        };
-        if refresh_rate_in_sec > 0 {
-            let source_id =
-                glib::timeout_add_local(Duration::from_secs(refresh_rate_in_sec), move || {
-                    let new_passed_time = format_timestamp_relative_full(from_time);
-                    debug!("Active since {}", new_passed_time);
+        let refresh_rate_in_sec = calculate_refresh_rate(from_time);
 
-                    let mut start_iter = buffer.iter_at_mark(&start);
-                    let mut end_iter = buffer.iter_at_mark(&end);
-                    buffer.delete(&mut start_iter, &mut end_iter);
-                    buffer.insert(&mut start_iter, &new_passed_time);
-                    glib::ControlFlow::Continue
-                });
+        if refresh_rate_in_sec > 0 {
+            let source_id = glib::timeout_add_seconds_local(refresh_rate_in_sec, move || {
+                let new_passed_time = time_handling::format_timestamp_relative_full(from_time);
+                debug!("Active since {}", new_passed_time);
+
+                let mut start_iter = buffer.iter_at_mark(&start);
+                let mut end_iter = buffer.iter_at_mark(&end);
+                buffer.delete(&mut start_iter, &mut end_iter);
+                buffer.insert(&mut start_iter, &new_passed_time);
+                glib::ControlFlow::Continue
+            });
 
             this.add_source_id(source_id);
         }
         fill_duration(unit_writer, map, unit);
     } else {
         unit_writer.newline();
+    }
+}
+
+fn calculate_refresh_rate(from_time: u64) -> u32 {
+    let delta = time_handling::get_delta(from_time);
+    calculate_refresh_rate_delta(delta)
+}
+
+fn calculate_refresh_rate_delta(delta: chrono::TimeDelta) -> u32 {
+    let delta = delta.num_seconds().unsigned_abs();
+
+    match delta {
+        ..MIN_SHOW_SEC_TRIGGER => 1,
+        MIN_SHOW_SEC_TRIGGER..HOUR_SHOW_MIN_TRIGGER => SEC_PER_MINUTE as u32,
+        HOUR_SHOW_MIN_TRIGGER..DAY_SHOW_MIN_TRIGGER => SEC_PER_HOUR as u32,
+        _ => 0,
     }
 }
 
@@ -862,6 +871,7 @@ struct TimersCalendar<'a> {
 }
 
 fn fill_trigger(
+    this: &UnitStatusPanelImp,
     unit_writer: &mut UnitInfoWriter,
     map: &HashMap<String, OwnedVariant>,
     unit: &UnitInfo,
@@ -874,18 +884,91 @@ fn fill_trigger(
     let next_elapse_realtime = value_some(map.get(TIME_NEXT_ELAPSE_USEC_REALTIME));
     let next_elapse_monotonic = value_some(map.get(TIME_NEXT_ELAPSE_USEC_MONOTONIC));
 
-    let next_elapse = calc_next_elapse(next_elapse_realtime, next_elapse_monotonic);
+    let next_elapse = time_handling::calc_next_elapse(next_elapse_realtime, next_elapse_monotonic);
 
-    let trigger_msg = if timestamp_is_set!(next_elapse) {
-        let (first, second) =
-            time_handling::get_since_and_passed_time(next_elapse, timestamp_style);
+    info!("Next elapse: {}", next_elapse);
+    const TRIGGER_LABEL: &str = "Trigger:";
+    if !timestamp_is_set!(next_elapse) {
+        fill_row(unit_writer, TRIGGER_LABEL, "n/a");
+        return;
+    }
 
-        format!("{first}; {second}")
-    } else {
-        "n/a".to_owned()
-    };
+    let since = time_handling::get_since_time(next_elapse, timestamp_style);
+    let relative = time_handling::format_timestamp_relative_full(next_elapse);
 
-    fill_row(unit_writer, "Trigger:", &trigger_msg);
+    write_key(unit_writer, TRIGGER_LABEL);
+    unit_writer.insert(&since);
+    unit_writer.insert("; ");
+    // let trigger_msg = format!("{since}; {relative}");
+
+    let start = unit_writer.create_mark_here("timer-relative-time-start", true);
+    unit_writer.insert(&relative);
+    unit_writer.newline();
+    let end = unit_writer.create_mark_here("timer-relative-time-end", false);
+
+    let buffer = unit_writer.buffer.clone();
+    auto_update_trigger_time(this, unit.clone(), next_elapse, start, end, buffer);
+}
+
+fn auto_update_trigger_time(
+    this: &UnitStatusPanelImp,
+    unit: UnitInfo,
+    next_elapse: u64,
+    start: gtk::TextMark,
+    end: gtk::TextMark,
+    buffer: gtk::TextBuffer,
+) {
+    let refresh_rate_in_sec = calculate_refresh_rate(next_elapse);
+
+    if refresh_rate_in_sec == 0 {
+        return;
+    }
+
+    debug!("refresh rate {}", refresh_rate_in_sec);
+    let this_down = this.downgrade();
+    let source_id = glib::timeout_add_seconds_local(refresh_rate_in_sec, move || {
+        let delta = time_handling::get_delta(next_elapse);
+        let trigger_delay = time_handling::format_timestamp_relative_full_delta(delta, true);
+        debug!("Trigger in {}", trigger_delay);
+
+        let mut start_iter = buffer.iter_at_mark(&start);
+        let mut end_iter = buffer.iter_at_mark(&end);
+        buffer.delete(&mut start_iter, &mut end_iter);
+        buffer.insert(&mut start_iter, &trigger_delay);
+
+        debug!("Trigger delta {}", delta.num_seconds());
+
+        if delta < chrono::TimeDelta::zero() {
+            let new_refresh_rate_in_sec = calculate_refresh_rate_delta(delta);
+            if refresh_rate_in_sec != new_refresh_rate_in_sec {
+                let this = upgrade!(this_down, glib::ControlFlow::Break);
+                auto_update_trigger_time(
+                    &this,
+                    unit.clone(),
+                    next_elapse,
+                    start.clone(),
+                    end.clone(),
+                    buffer.clone(),
+                );
+                glib::ControlFlow::Break
+            } else {
+                glib::ControlFlow::Continue
+            }
+        } else {
+            let this = upgrade!(this_down, glib::ControlFlow::Break);
+            this.update_unit_status_panel(&unit);
+            glib::ControlFlow::Break
+        }
+    });
+
+    this.add_source_id(source_id);
+}
+
+fn fetch_all_properties(unit: &UnitInfo) -> HashMap<String, OwnedVariant> {
+    systemd::fetch_system_unit_info_native_map(unit).unwrap_or_else(|e| {
+        warn!("Fails to retrieve Unit info for {:?} {e:?}", unit.primary());
+        HashMap::new()
+    })
 }
 
 #[derive(Clone, Variant, OwnedVariant)]
