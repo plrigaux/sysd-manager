@@ -14,15 +14,15 @@ jobs:
 
     steps:
       - name: Install RPM build tools
-        run: dnf install -y rpm-build rpmdevtools git tar gzip
+        run: dnf install -y rpm-build rpmdevtools git tar gzip cargo rust git tar xz copr-cli
 
       - name: Checkout repository
         uses: actions/checkout@v4
 
-      - name: Set up rpmbuild tree and source tarball
+      - name: Package source and vendor dependencies
         run: |
           rpmdev-setuptree
-          PKG_NAME="my-app"
+          PKG_NAME="sysd-manager"
           # Strip leading 'v' from tag, or fallback to 0.1.0
           PKG_VERSION="${GITHUB_REF_NAME#v}"
           [[ "$GITHUB_REF_TYPE" != "tag" ]] && PKG_VERSION="0.1.0"
@@ -31,8 +31,13 @@ jobs:
           git archive --format=tar.gz --prefix="${PKG_NAME}-${PKG_VERSION}/" \
             -o ~/rpmbuild/SOURCES/${PKG_NAME}-${PKG_VERSION}.tar.gz HEAD
 
-          # Copy spec file and update Version dynamically
-          cp packaging/${PKG_NAME}.spec ~/rpmbuild/SPECS/
+          # 2. Vendor dependencies and compress into Source1
+          cargo vendor vendor
+          tar -cJf ~/rpmbuild/SOURCES/${PKG_NAME}-${PKG_VERSION}-vendor.tar.xz vendor/
+          rm -rf vendor
+
+          # 3. Copy spec file and update Version dynamically
+          cp packaging/copr/${PKG_NAME}.spec ~/rpmbuild/SPECS/
           sed -i "s/^Version:.*/Version:        ${PKG_VERSION}/" ~/rpmbuild/SPECS/${PKG_NAME}.spec
 
       - name: Build SRPM
