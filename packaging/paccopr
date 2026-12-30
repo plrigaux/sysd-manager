@@ -1,0 +1,4 @@
+#!/usr/bin/env python3
+import copr.copr as copr
+
+copr.main()
