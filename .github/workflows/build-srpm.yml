@@ -21,6 +21,7 @@ jobs:
 
       - name: Package source and vendor dependencies
         run: |
+          git config --global --add safe.directory "$GITHUB_WORKSPACE"
           rpmdev-setuptree
           PKG_NAME="sysd-manager"
           # Strip leading 'v' from tag, or fallback to 0.1.0
