@@ -34,8 +34,11 @@ jobs:
           echo Current version is PKG_VERSION: $PKG_VERSION
           
           # Create the source tarball expected by Source0
-          git archive --format=tar.gz --prefix="${PKG_NAME}-${PKG_VERSION}/" \
-            -o ~/rpmbuild/SOURCES/${PKG_NAME}-${PKG_VERSION}.tar.gz HEAD
+          git archive \
+            --format=tar.gz 
+            --prefix="${PKG_NAME}-${PKG_VERSION}/" \
+            --output ~/rpmbuild/SOURCES/${PKG_NAME}-${PKG_VERSION}.crate \
+            HEAD
 
           echo archive made
           
