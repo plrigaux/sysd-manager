@@ -14,21 +14,24 @@ jobs:
 
     steps:
       - name: Install RPM build tools
-        run: dnf install -y rpm-build rpmdevtools git tar gzip cargo rust git tar xz copr-cli
+        run: dnf install -y rpm-build rpmdevtools git tar gzip cargo rust xz tree copr-cli
 
       - name: Checkout repository
         uses: actions/checkout@v4
+
+      - name: Check Cargo version
+        id: version-check
+        uses: joaommartins/cargo-version-check-action@v1
 
       - name: Package source and vendor dependencies
         run: |
           git config --global --add safe.directory "$GITHUB_WORKSPACE"
           rpmdev-setuptree
           PKG_NAME="sysd-manager"
-          # Strip leading 'v' from tag, or fallback to 0.1.0
-          PKG_VERSION="${GITHUB_REF_NAME#v}"
-          [[ "$GITHUB_REF_TYPE" != "tag" ]] && PKG_VERSION="0.1.0"
+          
+          PKG_VERSION="${{ steps.version-check.outputs.current-version }}"
 
-          echo PKG_VERSION: $PKG_VERSION
+          echo Current version is PKG_VERSION: $PKG_VERSION
           
           # Create the source tarball expected by Source0
           git archive --format=tar.gz --prefix="${PKG_NAME}-${PKG_VERSION}/" \
@@ -47,6 +50,7 @@ jobs:
 
       - name: Build SRPM
         run: |
+          tree
           rpmbuild -bs ~/rpmbuild/SPECS/sysd-manager.spec
           mkdir -p dist
           cp ~/rpmbuild/SRPMS/*.src.rpm dist/
