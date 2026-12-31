@@ -28,10 +28,14 @@ jobs:
           PKG_VERSION="${GITHUB_REF_NAME#v}"
           [[ "$GITHUB_REF_TYPE" != "tag" ]] && PKG_VERSION="0.1.0"
 
+          echo PKG_VERSION: $PKG_VERSION
+          
           # Create the source tarball expected by Source0
           git archive --format=tar.gz --prefix="${PKG_NAME}-${PKG_VERSION}/" \
             -o ~/rpmbuild/SOURCES/${PKG_NAME}-${PKG_VERSION}.tar.gz HEAD
 
+          echo archive made
+          
           # 2. Vendor dependencies and compress into Source1
           cargo vendor vendor
           tar -cJf ~/rpmbuild/SOURCES/${PKG_NAME}-${PKG_VERSION}-vendor.tar.xz vendor/
