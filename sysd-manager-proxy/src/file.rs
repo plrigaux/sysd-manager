@@ -100,15 +100,4 @@ pub async fn delete(file_path: &str) -> zbus::fdo::Result<()> {
 }
 
 #[cfg(test)]
-mod test {
-    use std::path::PathBuf;
-
-    #[test]
-    fn test_parent_dir() {
-        let p = PathBuf::from("/home/plr/../.config");
-
-        println!("p {} {}", p.display(), p.is_absolute());
-
-        println!("p {}", p.canonicalize().unwrap().display())
-    }
-}
+mod test {}
