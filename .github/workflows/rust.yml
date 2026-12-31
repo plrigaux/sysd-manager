@@ -43,3 +43,6 @@ jobs:
 
       - name: Run tests Proxy
         run: cargo test -p sysd-manager-proxy --verbose
+
+      - name: Run tests for Com Controler
+        run: cargo test -p sysd-manager-comcontroler
