@@ -42,7 +42,7 @@ jobs:
 
       - name: Build SRPM
         run: |
-          rpmbuild -bs ~/rpmbuild/SPECS/my-app.spec
+          rpmbuild -bs ~/rpmbuild/SPECS/sysd-manager.spec
           mkdir -p dist
           cp ~/rpmbuild/SRPMS/*.src.rpm dist/
 
