@@ -25,8 +25,8 @@ jobs:
               libssl-dev \
               libgtk-4-dev \
               libadwaita-1-dev \
-              libsystemd0 \
-              libgtksourceview-5-0 \
+              libsystemd-dev \
+              libgtksourceview-5-dev \
               build-essential
 
       - name: Install Rust toolchain
