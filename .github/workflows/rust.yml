@@ -1,22 +1,44 @@
-name: Rust
+name: Rust Tests
 
 on:
   push:
-    branches: [ "main" ]
+    branches: ["main"]
   pull_request:
-    branches: [ "main" ]
+    branches: ["main"]
 
 env:
   CARGO_TERM_COLOR: always
 
 jobs:
   build:
-
     runs-on: ubuntu-latest
 
     steps:
-    - uses: actions/checkout@v4
-    - name: Build
-      run: cargo build --verbose
-    - name: Run tests
-      run: cargo test --verbose
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Install system libraries
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y \
+              pkg-config \
+              libssl-dev \
+              libgtk-4-dev \
+              libadwaita-1-dev \
+              libsystemd0 \
+              libgtksourceview-5-0 \
+              build-essential
+
+      - name: Install Rust toolchain
+        uses: dtolnay/rust-toolchain@stable
+
+      - name: Build
+        run: |
+          cargo build --verbose
+          cargo build --verbose -p sysd-manager-proxy
+
+      - name: Run tests main
+        run: cargo test --verbose
+
+      - name: Run tests Proxy
+        run: cargo test -p sysd-manager-proxy --verbose
