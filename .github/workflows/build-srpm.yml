@@ -35,7 +35,7 @@ jobs:
           
           # Create the source tarball expected by Source0
           git archive \
-            --format=tar.gz 
+            --format=tar.gz \
             --prefix="${PKG_NAME}-${PKG_VERSION}/" \
             --output ~/rpmbuild/SOURCES/${PKG_NAME}-${PKG_VERSION}.crate \
             HEAD
